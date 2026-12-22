@@ -1,0 +1,56 @@
+import json
+import re
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from structdoc import Workspace
+from structdoc.web import create_http
+
+
+class TestHTTP(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.root=Path(self.temp.name)
+        (self.root/"a.md").write_text("# A\n\nold\n\n# A\n\nsecond\n",encoding="utf-8")
+        self.server,self.token=create_http(Workspace(self.root),0)
+        self.thread=threading.Thread(target=self.server.serve_forever,daemon=True)
+        self.thread.start()
+        self.url=f"http://127.0.0.1:{self.server.server_port}"
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join()
+        self.temp.cleanup()
+    def call(self,endpoint,args,token=None):
+        headers={"Content-Type":"application/json","X-Structdoc-Token":self.token if token is None else token}
+        req=Request(self.url+"/api/"+endpoint,json.dumps(args).encode(),headers,method="POST")
+        with urlopen(req,timeout=3) as res:
+            return json.load(res)
+    def test_http_workflow(self):
+        with urlopen(self.url) as res:
+            self.assertIn("StructDoc",res.read().decode())
+        i=self.call("index",{"file":"a.md"})
+        self.assertEqual(len(i["nodes"][0]["children"]),2)
+        r=self.call("read",{"file":"a.md","selector":["A"]})
+        self.assertEqual(r["match_count"],2)
+        args={"file":"a.md","selector":["A"],"content":"updated","version":r["version"]}
+        p=self.call("preview",args)
+        self.assertEqual(p["match_count"],2)
+        self.assertNotIn("updated",(self.root/"a.md").read_text())
+        a=self.call("apply",args)
+        self.assertEqual(a["match_count"],2)
+        self.assertEqual((self.root/"a.md").read_text().count("updated"),2)
+        with self.assertRaises(HTTPError) as e:
+            self.call("apply",args)
+        self.assertEqual(e.exception.code,409)
+    def test_request_token(self):
+        with self.assertRaises(HTTPError) as e:
+            self.call("files",{},token="bad")
+        self.assertEqual(e.exception.code,403)
+
+
+if __name__=="__main__":
+    unittest.main()

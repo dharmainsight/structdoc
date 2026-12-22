@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StructDoc</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#20312d;background:#f5f6f1;font-size:14px;--ink:#20312d;--muted:#64716b;--line:#dce2d8;--green:#296452;--paper:#fff}
+*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,select,input,textarea{border:1px solid var(--line);background:white;color:var(--ink);border-radius:7px}button,select{cursor:pointer;padding:7px 10px}button:hover{background:#edf3ec}button:disabled{opacity:.45;cursor:not-allowed}input,textarea{padding:9px 10px;width:100%}textarea{resize:vertical;min-height:100px;font-family:ui-monospace,Consolas,monospace;line-height:1.55}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover{background:#1a4e3e}.top{height:66px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;padding:0 28px;gap:12px}.logo{font-size:21px;font-weight:750;letter-spacing:-.035em}.mark{display:grid;place-items:center;width:30px;height:30px;background:#dcebe2;color:#296452;border-radius:8px;font-weight:bold}.top small,.muted{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);min-height:calc(100vh - 66px)}aside{border-right:1px solid var(--line);background:#fbfcf8;padding:20px 16px}main{padding:25px clamp(14px,3vw,42px);max-width:1080px;width:100%}h1,h2,h3,p{margin:0}h1{font-size:26px;margin:8px 0;letter-spacing:-.03em;overflow-wrap:anywhere}h2{font-size:15px}h3{font-size:13px}label{display:block;font-weight:650;margin-bottom:6px}.section{margin-bottom:22px}.heading-row,.toolbar,.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.heading-row{justify-content:space-between;margin-bottom:7px}.tree{margin-top:11px}.tree-item{display:flex;gap:5px;align-items:center;margin:2px 0}.tree-item button{border:none;background:transparent;padding:6px 3px;min-width:25px}.tree-item .label{flex:1;text-align:left;overflow-wrap:anywhere;padding:7px 5px}.tree-item.active{background:#deebe2;border-radius:7px}.tree-kids{margin-left:15px;border-left:1px solid var(--line);padding-left:7px}.count{font-size:11px;color:#376b55;background:#e6eee4;padding:2px 5px;border-radius:4px}.panel{background:white;border:1px solid var(--line);border-radius:10px;margin-top:18px;padding:18px;box-shadow:0 2px 8px #234a2e06}.entry{border-left:3px solid #d5e3d5;padding:10px 12px;margin:10px 0}.entry-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.entry-name{font-weight:650;overflow-wrap:anywhere}.kind{font-size:11px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;margin:8px 0 0;padding:9px 12px;background:#f6f7f3;border-radius:6px}pre.diff{background:#f4f6f6;color:#204237;max-height:320px;overflow:auto}.children{margin-left:8px}.hint{margin:8px 0;font-size:12px;color:var(--muted);line-height:1.5}.error{color:#a1362c;margin:10px 0;white-space:pre-wrap}.result{width:100%;display:block;text-align:left;margin:5px 0;padding:8px}.result strong{font-size:12px;overflow-wrap:anywhere}.result span{display:block;color:var(--muted);font:12px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}.crumb{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.spacer{flex:1}.inline-check{display:inline-flex;font-weight:400;align-items:center;gap:4px;margin:0}.inline-check input{width:auto}.success{color:var(--green);font-size:13px}.empty{padding:26px 6px;color:var(--muted)}#file{width:100%}#search-form{display:grid;gap:7px}#search-results{max-height:420px;overflow:auto}.leaf-pad{width:25px;flex:none}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.top{height:54px;padding:0 16px}aside{border-right:0;border-bottom:1px solid var(--line);padding:16px}main{padding:20px 14px}.panel{padding:13px}.tree{max-height:280px;overflow:auto}h1{font-size:22px}.top small{display:none}}
+.rendered{font-size:14px;line-height:1.7;overflow-wrap:anywhere}.rendered p,.rendered ul,.rendered ol,.rendered table,.rendered blockquote{margin:8px 0}.rendered table{border-collapse:collapse;max-width:100%}.rendered td,.rendered th{border:1px solid var(--line);padding:5px 8px}.rendered img{max-width:100%}.rendered blockquote{padding-left:10px;border-left:3px solid var(--line);color:var(--muted)}.rendered code{background:#f0f2ec;padding:1px 2px}.rendered pre code{background:transparent}.rendered a{color:var(--green)}
+</style>
+</head>
+<body>
+<header class="top"><div class="mark">≡</div><div class="logo">StructDoc</div><small>Markdown &amp; YAML</small></header>
+<div class="layout">
+<aside>
+<section class="section"><div class="heading-row"><h2>ファイル</h2><button id="refresh" title="再読み込み">更新</button></div>
+<select id="file" aria-label="ファイル"></select></section>
+<section class="section"><div class="heading-row"><h2>構造</h2><span class="muted">同名パスは集約</span></div><div id="tree" class="tree"></div></section>
+<section class="section"><h2>検索</h2><form id="search-form">
+<input id="query" aria-label="検索語" placeholder="名前・パス・本文を検索">
+<div class="flex"><label class="inline-check"><input type="checkbox" id="regex">正規表現</label><label class="inline-check"><input type="checkbox" id="all-files">全ファイル</label></div>
+<select id="search-scope" aria-label="検索範囲"><option value="all">すべて</option><option value="label">名前</option><option value="path">パス</option><option value="content">本文・値</option></select>
+<button type="submit">検索</button></form><div id="search-results"></div></section>
+</aside>
+<main>
+<div id="crumb" class="crumb"></div><h1 id="title">ファイルを選択</h1>
+<div class="toolbar"><span id="match" class="muted"></span><div class="spacer"></div><label for="depth" style="margin:0">読み込み深さ</label><select id="depth"><option value="0">0 · 選択ノード</option><option value="1">1 · 直下</option><option value="2">2 · 2階層</option><option value="-1">全階層（上限あり）</option></select></div>
+<div class="error" id="error" role="alert"></div>
+<section class="panel"><div class="heading-row"><h2>内容</h2><span id="budget" class="muted"></span></div><div id="content"><div class="empty">左のツリーから項目を選択してください。</div></div></section>
+<section class="panel" id="edit-panel" hidden><div class="heading-row"><h2>更新</h2><select id="operation" aria-label="操作"><option value="replace">置換</option><option value="append">追記</option><option value="prepend">先頭に追加</option></select></div>
+<div id="edit-hint" class="hint"></div><button id="load-source" hidden style="margin-bottom:8px">編集用ソースを読み込む</button><textarea id="edit" aria-label="更新する内容" spellcheck="false"></textarea>
+<div class="toolbar" style="margin-top:10px"><button id="preview">差分を確認</button><button class="primary" id="apply" disabled>変更を適用</button><span class="success" id="status"></span></div><pre class="diff" id="diff" hidden></pre>
+</section>
+</main>
+</div>
+<script>
+const token="__STRUCTDOC_TOKEN__";
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const key=p=>JSON.stringify(p);
+let file="",selected=[],version=null,format="",preview=null,currentRead=0,expanded=new Set();
+const api=async(name,args={})=>{
+ const res=await fetch("/api/"+name,{method:"POST",headers:{"Content-Type":"application/json","X-Structdoc-Token":token},body:JSON.stringify(args)});
+ const body=await res.json();if(!res.ok)throw Error(body.error||res.status);return body;
+};
+const fail=e=>{$("error").textContent=e.message||String(e)};
+function clearPreview(){preview=null;$("apply").disabled=true;$("diff").hidden=true;$("status").textContent=""}
+function pathText(p){return p.length?p.map(String).join(" / "):"（ルート）"}
+function group(nodes){const groups=new Map();for(const n of nodes){const k=key(n.selector);if(!groups.has(k))groups.set(k,{...n,n:0});const g=groups.get(k);g.n++;g.child_count=Math.max(g.child_count,n.child_count)}return [...groups.values()]}
+async function childrenAt(path){const d=await api("index",{file,selector:path,depth:1,max_nodes:1000});return {nodes:group(d.nodes.flatMap(n=>n.children||[])),truncated:d.truncated}}
+async function populateTree(parent,path=[]){
+ const atFile=file;const {nodes,truncated}=await childrenAt(path);if(atFile!==file)return;
+ parent.replaceChildren();
+ if(!path.length){const root=el("div",undefined,"tree-item");root.dataset.path="[]";if(!selected.length)root.classList.add("active");root.append(el("span",undefined,"leaf-pad"));const b=el("button","ファイル全体","label");b.onclick=()=>selectPath([]);root.append(b);parent.append(root)}
+ for(const n of nodes){
+  const outer=el("div");const row=el("div",undefined,"tree-item");
+  row.dataset.path=key(n.selector);if(key(selected)===row.dataset.path)row.classList.add("active");
+  const kids=el("div",undefined,"tree-kids");kids.hidden=true;
+  if(n.child_count){const t=el("button","›");t.setAttribute("aria-label","子階層を展開");t.onclick=async()=>{try{kids.hidden=!kids.hidden;t.textContent=kids.hidden?"›":"⌄";if(kids.hidden){expanded.delete(key(n.selector))}else{expanded.add(key(n.selector));await populateTree(kids,n.selector)}}catch(e){fail(e)}};row.append(t);
+   if(expanded.has(key(n.selector))){kids.hidden=false;t.textContent="⌄";populateTree(kids,n.selector).catch(fail)}
+  }else{row.append(el("span",undefined,"leaf-pad"))}
+  const label=el("button",n.label,"label");label.onclick=()=>selectPath(n.selector);row.append(label);
+  if(n.n>1)row.append(el("span","×"+n.n,"count"));
+  outer.append(row,kids);parent.append(outer);
+ }
+ if(truncated)parent.append(el("div","表示上限に達しました。検索で絞り込めます。","hint"));
+}
+function drawNode(n,parent){
+ const box=el("div",undefined,"entry");const heading=el("div",undefined,"entry-head");
+ heading.append(el("span",n.label,"entry-name"),el("span",n.kind+" · "+n.line+"行目 · #"+n.occurrence,"kind"));
+ if(n.child_count)heading.append(el("span",n.child_count+" 子","count"));box.append(heading);
+ if(n.html!==undefined&&n.content.trim()){const rendered=el("div",undefined,"rendered");rendered.innerHTML=n.html;rendered.querySelectorAll("a").forEach(a=>{a.target="_blank";a.rel="noopener noreferrer"});box.append(rendered)}
+ else if(n.content!==undefined&&n.content.trim())box.append(el("pre",n.content));
+ else box.append(el("div",n.kind==="mapping"||n.kind==="sequence"?"この階層には子ノードがあります。":"この階層に本文はありません。","hint"));
+ if(n.content_truncated)box.append(el("div","出力上限で本文を省略しました。","hint"));
+ if(n.children?.length){const kids=el("div",undefined,"children");for(const c of n.children)drawNode(c,kids);box.append(kids)}
+ parent.append(box);
+}
+async function selectPath(path){
+ selected=path;clearPreview();$("error").textContent="";
+ const request=++currentRead,atFile=file;
+ try{
+ const r=await api("read",{file,selector:path,depth:Number($("depth").value),max_chars:20000,max_nodes:300,render:true});
+ if(request!==currentRead||atFile!==file)return;
+ version=r.version;format=r.format;
+ $("crumb").textContent=file+"  /  "+pathText(path);$("title").textContent=path.length?String(path.at(-1)):file;
+ $("match").textContent=r.match_count+" 件の一致";$("budget").textContent=r.truncated?"表示上限あり":r.returned_nodes+" ノード";
+ const content=$("content");content.replaceChildren();r.nodes.forEach(n=>drawNode(n,content));
+ document.querySelectorAll(".tree-item").forEach(row=>row.classList.toggle("active",row.dataset.path===key(path)));
+ const editable=(format==="yaml"||path.length>0)&&!r.truncated;
+ $("edit-panel").hidden=!editable;
+ $("operation").value="replace";$("operation").querySelectorAll("option").forEach(o=>o.disabled=format==="yaml"&&o.value!=="replace");
+ $("edit").value=r.nodes.length===1?r.nodes[0].content||"":"";
+ $("load-source").hidden=!(format==="yaml"&&r.nodes[0]?.kind!=="scalar");
+ const hint=format==="yaml"?"YAML値または子ツリーを入力してください。マッピング・配列は必要な内容をまとめて置換します。":"選択した見出しの本文だけを編集します。子見出しは保持されます。";
+ $("edit-hint").textContent=(r.match_count>1?"同じパスの "+r.match_count+" 件すべてに適用します。 ":"")+hint;
+ }catch(e){if(request===currentRead)fail(e)}
+}
+async function openFile(f){file=f;selected=[];expanded.clear();clearPreview();$("error").textContent="";if(!file){$("tree").replaceChildren();return}await populateTree($("tree"));await selectPath([])}
+async function refresh(){
+ const r=await api("files");const old=file;
+ $("file").replaceChildren(el("option","ファイルを選択"));
+ $("file").firstChild.value="";
+ for(const f of r.files){const o=el("option",f);o.value=f;$("file").append(o)}
+ const next=r.files.includes(old)?old:r.files[0]||"";
+ $("file").value=next;await openFile(next);
+ if(r.truncated)fail(Error("ファイル一覧は上限1000件です。"));
+}
+$("file").onchange=()=>openFile($("file").value).catch(fail);
+$("refresh").onclick=()=>refresh().catch(fail);
+$("depth").onchange=()=>selectPath(selected);
+$("edit").oninput=clearPreview;$("operation").onchange=clearPreview;
+$("load-source").onclick=async()=>{
+ try{const atFile=file,path=[...selected],atVersion=version;
+ const r=await api("read",{file,selector:path,depth:-1,source:true,max_chars:200000});
+ if(atFile!==file||key(path)!==key(selected)||atVersion!==version)return;
+ if(r.truncated||r.version!==version)throw Error("ソースが上限を超えたか、ファイルが変更されました。更新してください。");
+ $("edit").value=r.nodes[0].content;clearPreview();
+ }catch(e){fail(e)}
+};
+$("preview").onclick=async()=>{
+ try{$("error").textContent="";clearPreview();
+ const args={file,selector:[...selected],content:$("edit").value,operation:$("operation").value,version};
+ const p=await api("preview",args);
+ if(args.file!==file||key(args.selector)!==key(selected)||args.content!==$("edit").value||args.operation!==$("operation").value||args.version!==version)return;
+ preview={args,p};
+ $("diff").textContent=p.diff||(p.changed?"（差分なし）":"変更なし");$("diff").hidden=false;
+ $("status").textContent=p.match_count+" 件 · "+(p.truncated?"差分の一部":"差分を確認");
+ $("apply").disabled=!p.changed||p.truncated;
+ }catch(e){fail(e)}
+};
+$("apply").onclick=async()=>{
+ if(!preview)return;const {args}=preview;$("apply").disabled=true;
+ try{const r=await api("apply",args);await populateTree($("tree"));await selectPath(args.selector);$("status").textContent=r.match_count+" 件を更新しました。"}catch(e){fail(e);clearPreview()}
+};
+$("search-form").onsubmit=async e=>{
+ e.preventDefault();
+ try{$("error").textContent="";const r=await api("search",{query:$("query").value,file:$("all-files").checked?null:file,regex:$("regex").checked,scope:$("search-scope").value});
+ const out=$("search-results");out.replaceChildren();
+ for(const m of r.matches){const b=el("button",undefined,"result");b.append(el("strong",(m.file===file?"":m.file+" · ")+pathText(m.selector)),el("span","#"+m.occurrence+" · "+m.snippet));b.onclick=async()=>{if(m.file!==file){$("file").value=m.file;await openFile(m.file)}await selectPath(m.selector)};out.append(b)}
+ if(!r.matches.length)out.append(el("div","一致する項目がありません。","hint"));
+ if(r.truncated||r.errors.length)out.append(el("div",(r.truncated?"結果に上限あり。 ":"")+r.errors.map(x=>x.file+": "+x.error).join("\n"),"hint"));
+ }catch(e){fail(e)}
+};
+refresh().catch(fail);
+</script>
+</body>
+</html>

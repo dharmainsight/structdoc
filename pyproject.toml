@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "structdoc-local"
+version = "0.1.0"
+description = "Local, structure-aware Markdown and YAML access for humans and agents"
+requires-python = ">=3.10"
+dependencies = ["markdown-it-py>=3,<5", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.29,<2"]
+
+[project.scripts]
+structdoc = "structdoc.cli:main"
+
+[tool.setuptools.package-data]
+structdoc = ["ui.html"]
+
+[tool.setuptools.packages.find]
+include = ["structdoc*"]

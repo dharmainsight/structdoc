@@ -1,0 +1,10 @@
+# 予約システムの設定
+system:
+  auth:
+    enabled: true  # 認証の有効化
+    methods:
+      - oauth
+      - api_key
+  database:
+    host: localhost
+    port: 5432
