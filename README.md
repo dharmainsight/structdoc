@@ -1,0 +1,162 @@
+# StructDoc
+
+MarkdownとYAMLを、ファイル内の構造を保ったまま読み書きするローカルツールです。人間はブラウザのツリーから、エージェントはCLIまたはMCPから同じ操作を利用します。既存のファイルを正本とします。専用DBへの移行や手動の索引管理は不要です。
+
+## 起動
+
+Python 3.10以上が必要です。ZIPを展開し、`structdoc` ディレクトリで実行してください。
+
+```sh
+python -m pip install -e .
+structdoc --root demo serve
+```
+
+Windowsで `python` が使えない場合は、インストール時に `py -3` を使用します。
+
+ブラウザで http://127.0.0.1:8765/ を開いてください。サンプルでは「システム設計 / 認証 / 権限管理」という同じパスに二つの見出しがあります。ツリーには一項目として表示され、選択すると両方の本文を読めます。「差分を確認」で更新対象を確認してから「変更を適用」を押すと、両方に変更が反映されます。
+
+`--root` に対象リポジトリのパスを指定すれば、その中のMarkdownとYAMLを操作できます。UIサーバーはループバックアドレスのみにバインドします。終了するには Ctrl+C を押してください。
+
+## 構造とアドレス
+
+パスはJSON配列で表します。Markdownでは見出し名の階層、YAMLではキーと配列インデックスを使用します。
+
+| ファイル | セレクター |
+|---|---|
+| design.md | `["システム設計","認証","権限管理"]` |
+| config.yaml | `["system","auth","enabled"]` |
+| config.yaml | `["system","auth","methods",0]` |
+
+空配列 `[]` は文書ルートです。Markdownの見出し名はインラインMarkdownを含む元の表記に完全一致させます。同じパスが複数ある場合は、既定で全件を取得・更新します。`occurrence=1` などを指定すれば、一件だけを対象にできます。出現番号は文書内の順序に対応するため、ファイルのバージョンによって変わることがあります。
+
+### 深さ
+
+| depth | 読み込み範囲 |
+|---:|---|
+| 0 | 対象自身 |
+| 1 | 対象自身と直下の子 |
+| 2 | さらに一階層下の子 |
+| -1 | 対象以下の全階層。出力上限あり |
+
+Markdownの本文は、その見出しの直後から次の見出しの直前までです。子見出しの本文を重複して含めません。YAMLのマッピングや配列は子ノードとして展開され、値を持つ末端ノードから元の記述を取得します。`index` は本文を返さず、ノード名・位置・子ノード数などの構造情報を返します。
+
+### 更新範囲
+
+Markdownは対象見出し自身の本文だけを置換・追記・先頭追加します。子見出しは保持されます。見出し構造を変える編集は拒否します。
+
+YAMLは指定ノードの値または子ツリーを置換します。元のテキストの範囲を特定し、その範囲だけを編集します。編集後に構文を解析し、意図した値以外の構造や値が変化していないか確認します。インラインの値に複雑な構造を入れる場合はフロー形式に変換することがあります。置換範囲内のコメントや書式の保持は保証しません。
+
+## CLI
+
+コマンドはJSONを返します。見やすく整形するには `--pretty` をコマンド名の前に指定します。以下の引用符はPOSIXシェルおよびPowerShell 7の構文を想定しています。
+
+### 構造を見る
+
+```sh
+structdoc --root demo --pretty index design.md --depth 1
+```
+
+### 部分読み込み
+
+```sh
+structdoc --root demo --pretty read design.md --selector '["システム設計","認証","権限管理"]' --depth 0
+structdoc --root demo --pretty read config.yaml --selector '["system","auth"]' --depth 1
+```
+
+YAMLの選択ノードを編集用のソースとして取得するには、明示的に `--source --depth -1` を指定します。
+
+```sh
+structdoc --root demo read config.yaml --selector '["system","auth"]' --source --depth -1
+```
+
+### 検索
+
+```sh
+structdoc --root demo search '権限' --file design.md --scope label
+structdoc --root demo search 'oauth|api_key' --regex --scope content --glob '*.yaml'
+```
+
+検索範囲は名前、パス、本文・値、またはすべてのいずれかです。ファイル指定を省略するとワークスペース内を検索します。`--selector` で検索対象の階層を絞れます。
+
+### 更新する
+
+まず差分を取得してください。
+
+```sh
+structdoc --root demo preview config.yaml --selector '["system","auth","enabled"]' --content false
+```
+
+差分と一致件数を確認し、返された `version` を使って更新します。
+
+```sh
+structdoc --root demo apply config.yaml --selector '["system","auth","enabled"]' --content false --version '<version>'
+```
+
+長い本文を入力する場合は `--content-file FILE` を使用できます。標準入力から受け取るには `--content-file -` を指定します。
+
+## MCP
+
+```sh
+python -m pip install -e ".[mcp]"
+```
+
+MCPクライアントが起動するコマンドは `structdoc --root <対象リポジトリ> mcp` です。絶対パスで設定する方が安全です。
+
+stdio方式の設定例です。
+
+```json
+{
+  "mcpServers": {
+    "structdoc": {
+      "command": "structdoc",
+      "args": ["--root", "C:/path/to/repository", "mcp"]
+    }
+  }
+}
+```
+
+設定の格納場所と形式はMCPクライアントごとに異なります。`structdoc` がPATHにない場合は、実行ファイルの絶対パスを指定してください。エージェント向けの運用ルール例は `AGENTS.example.md` を参照してください。
+
+## 共通API
+
+CLI、MCP、HTTP UIは同じ `Workspace` エンジンを使用します。
+
+| 操作 | 主な入力 |
+|---|---|
+| files | glob |
+| index | file, selector, depth, occurrence, max_nodes |
+| read | file, selector, depth, occurrence, max_chars, max_nodes, source |
+| search | query, file, glob, selector, regex, scope, limit |
+| preview | file, selector, content, operation, occurrence, version |
+| apply | file, selector, content, operation, occurrence, version |
+
+Pythonから利用する場合は次のように呼び出せます。
+
+```python
+from structdoc import Workspace
+
+w = Workspace("demo")
+r = w.read("design.md", ["システム設計", "認証", "権限管理"], depth=0)
+assert r["match_count"] == 2
+```
+
+HTTPのエンドポイントは `POST /api/{操作名}` です。引数をJSONオブジェクトにして送信します。ブラウザUIはルートページで取得するランダムなリクエストトークンを `X-Structdoc-Token` ヘッダーに指定します。外部UIが組み込む場合はPython APIを直接呼び出すか、同じローカルHTTPサーバーから配信するUIの実装を参考にしてください。
+
+読み込み結果の `nodes` には `selector`、`occurrence`、`kind`、`line`、`child_count` と必要に応じて `content`・`children` が含まれます。本文の文字数とノード数の出力上限を指定できます。上限で切り詰めた場合は `truncated: true` を返します。文字数上限は本文に対するもので、JSON全体のトークン数を厳密に保証するものではありません。MCPの応答はコンパクトなJSON文字列です。
+
+## 安全性と制約
+
+- 更新時はファイルのSHA-256を照合し、変更があれば拒否します。書き込みは一時ファイルからのアトミックな置換を使用します。別プロセスから同時に行われる書き込みの競合を完全には排除できません。
+- UTF-8、4 MiB以下のファイルが対象です。ワークスペース外へのアクセスを拒否します。
+- YAMLの複数文書、アンカー・エイリアス、複雑なマッピングキー、同名キーは未対応です。PyYAMLの型解釈に依存します。Markdownのfrontmatterは前置きとして保持しますが、個別のYAMLノードには展開しません。
+- 正規表現による検索はローカルの信頼できる入力を前提とします。検索時間の厳密な上限は設けていません。
+- ツール内部ではファイル全体を読み込みます。エージェントに返す情報の範囲だけを制限する設計であり、ディスクの部分読み込みやコンテキストからの既読情報削除を保証するものではありません。
+- 現バージョンは試作です。ブラウザUIはHTTP APIとJavaScript構文を検証しましたが、実ブラウザの描画確認は環境に実行可能なブラウザがないため実施できていません。Windows上の動作は未検証です。
+
+## テスト
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+構造取得、深さ指定、同名見出しの一括置換、子見出しの保持、YAMLのスカラーと子ツリーの置換、CRLF・コメントの保持、競合検知、検索、出力制限、HTTP経由の操作を検証するテストを同梱しています。
