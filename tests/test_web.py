@@ -46,6 +46,19 @@ class TestHTTP(unittest.TestCase):
         with self.assertRaises(HTTPError) as e:
             self.call("apply",args)
         self.assertEqual(e.exception.code,409)
+    def test_graph_and_snapshot(self):
+        (self.root / "sample.yaml").write_text(
+            "schema: structdoc.graph/v1\nnodes:\n  A:\n    summary: example\n", encoding="utf-8")
+        args = {"file": "sample.yaml", "node": "A"}
+        self.assertEqual(self.call("graph", args)["summary"], "example")
+        with self.assertRaises(HTTPError) as e:
+            self.call("map", args, token="bad")
+        self.assertEqual(e.exception.code, 403)
+        html = self.call("map", args)["html"]
+        self.assertNotIn(self.token, html)
+        self.assertNotIn("__MAP_DATA__", html)
+        self.assertIn("example", html)
+
     def test_request_token(self):
         with self.assertRaises(HTTPError) as e:
             self.call("files",{},token="bad")

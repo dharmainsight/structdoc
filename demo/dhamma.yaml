@@ -1,0 +1,882 @@
+schema: structdoc.graph/v1
+pins:
+- 四聖諦
+- 三十七菩提分法
+- 正思惟
+nodes:
+  四聖諦:
+    summary: 苦を知り、集を断ち、滅を体験し、道を修める。
+    sources:
+    - SN56_11
+    - MN10
+    state:
+    - '[[苦諦]]'
+    origin:
+    - '[[集諦]]'
+    goal:
+    - '[[滅諦]]'
+    path:
+    - '[[道諦]]'
+  三十七菩提分法:
+    summary: 覚りに向けた実践を七組に整理したもの。共通の働きも、組ごとに数えて計37項目。
+    sources:
+    - MN77
+  苦諦:
+    summary: 生老病死など、要約すれば執着の対象となる五蘊は苦である。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[四聖諦]]'
+  集諦:
+    summary: 苦を生む渇愛。欲楽・存在・非存在を求める渇き。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[四聖諦]]'
+  滅諦:
+    summary: 渇愛を残りなく手放し、そこから解放されること。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[四聖諦]]'
+  道諦:
+    summary: 苦の滅に至る実践。具体的には八正道。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[四聖諦]]'
+    path:
+    - '[[八正道]]'
+  四念処:
+    summary: 身・受・心・法の四つの観察領域。
+    sources:
+    - MN77
+    - MN118
+    - SN45_8
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[三十七菩提分法]]'
+    - '[[正念]]'
+    - '[[念根]]'
+    - '[[念力]]'
+    parent_theme:
+    - '[[念]]'
+    condition_support:
+    - '[[呼吸への気づき]]'
+  身念処:
+    summary: 呼吸や姿勢など、身体を身体として観察する。
+    sources:
+    - MN77
+    - MN10
+    parent_part_of:
+    - '[[四念処]]'
+  受念処:
+    summary: 快・不快・どちらでもない感受を観察する。
+    sources:
+    - MN77
+    - MN10
+    parent_part_of:
+    - '[[四念処]]'
+  心念処:
+    summary: 貪りや怒りの有無など、心の状態を観察する。
+    sources:
+    - MN77
+    - MN10
+    parent_part_of:
+    - '[[四念処]]'
+  法念処:
+    summary: 五蓋・五取蘊・六内外処・七覚支・四聖諦を観察する。
+    sources:
+    - MN77
+    - MN10
+    parent_part_of:
+    - '[[四念処]]'
+    condition_object:
+    - '[[五取蘊]]'
+    - '[[四聖諦]]'
+    - '[[七覚支]]'
+    - '[[五蓋]]'
+    - '[[六内外処]]'
+  四正勤:
+    summary: 善と不善を、生じる前と後で捉える。
+    sources:
+    - MN77
+    - SN45_8
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[三十七菩提分法]]'
+    - '[[正精進]]'
+    - '[[精進根]]'
+    - '[[精進力]]'
+    parent_theme:
+    - '[[精進]]'
+  未生悪の防止:
+    summary: まだ生じていない不善を防ぐ。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[四正勤]]'
+  已生悪の断除:
+    summary: すでに生じた不善を捨てる。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[四正勤]]'
+  未生善の生起:
+    summary: まだ生じていない善を起こす。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[四正勤]]'
+  已生善の増長:
+    summary: すでに生じた善を保ち、育てる。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[四正勤]]'
+  四神足:
+    summary: 成就を支える四通りの集中と努力。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[三十七菩提分法]]'
+  欲神足:
+    summary: 意欲を軸とした集中と努力を修める。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[四神足]]'
+  勤神足:
+    summary: 精進を軸とした集中と努力を修める。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[四神足]]'
+    parent_theme:
+    - '[[精進]]'
+  心神足:
+    summary: 心を注ぐことを軸とした集中と努力を修める。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[四神足]]'
+  観神足:
+    summary: 吟味を軸とした集中と努力を修める。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[四神足]]'
+  五根:
+    summary: 修行を導く五つの能力。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[三十七菩提分法]]'
+  信根:
+    summary: 仏陀の覚りに信頼を置く。
+    sources:
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[五根]]'
+    parent_theme:
+    - '[[信]]'
+    condition_object:
+    - '[[如来の覚り]]'
+  精進根:
+    summary: 不善を捨て善を育てる努力を続ける。
+    sources:
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[五根]]'
+    parent_theme:
+    - '[[精進]]'
+  念根:
+    summary: 覚えておくべきことを忘れず、気づきを保つ。
+    sources:
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[五根]]'
+    parent_theme:
+    - '[[念]]'
+  定根:
+    summary: 心を一つに集める。
+    sources:
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[五根]]'
+    parent_theme:
+    - '[[定]]'
+  慧根:
+    summary: 生滅を見抜き、苦の終わりへ向かう。
+    sources:
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[五根]]'
+    parent_theme:
+    - '[[慧]]'
+    condition_object:
+    - '[[四聖諦]]'
+  五力:
+    summary: 五つの能力を揺らがない力として見る。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[三十七菩提分法]]'
+  信力:
+    summary: 不信に揺らがない信の力。
+    sources:
+    - MN77
+    - SN48_43
+    - SN48_10
+    parent_part_of:
+    - '[[五力]]'
+    parent_theme:
+    - '[[信]]'
+    condition_object:
+    - '[[如来の覚り]]'
+  精進力:
+    summary: 怠りに揺らがない努力の力。
+    sources:
+    - MN77
+    - SN48_43
+    - SN48_10
+    parent_part_of:
+    - '[[五力]]'
+    parent_theme:
+    - '[[精進]]'
+  念力:
+    summary: 対象を忘れずに保つ力。
+    sources:
+    - MN77
+    - SN48_43
+    - SN48_10
+    parent_part_of:
+    - '[[五力]]'
+    parent_theme:
+    - '[[念]]'
+  定力:
+    summary: 散乱に揺らがない集中の力。
+    sources:
+    - MN77
+    - SN48_43
+    - SN48_10
+    parent_part_of:
+    - '[[五力]]'
+    parent_theme:
+    - '[[定]]'
+  慧力:
+    summary: 無知に流されず見抜く力。
+    sources:
+    - MN77
+    - SN48_43
+    - SN48_10
+    parent_part_of:
+    - '[[五力]]'
+    parent_theme:
+    - '[[慧]]'
+    condition_object:
+    - '[[四聖諦]]'
+  七覚支:
+    summary: 覚りを支える七つの働き。
+    sources:
+    - MN77
+    - MN118
+    - MN10
+    parent_part_of:
+    - '[[三十七菩提分法]]'
+    condition_support:
+    - '[[四念処]]'
+  念覚支:
+    summary: 観察対象を忘れずに保つ。
+    sources:
+    - MN118
+    parent_part_of:
+    - '[[七覚支]]'
+    parent_theme:
+    - '[[念]]'
+  択法覚支:
+    summary: 観察した法を智慧で調べる。
+    sources:
+    - MN118
+    parent_part_of:
+    - '[[七覚支]]'
+    condition_support:
+    - '[[念覚支]]'
+    parent_theme:
+    - '[[慧]]'
+  精進覚支:
+    summary: たゆまず努力を起こす。
+    sources:
+    - MN118
+    parent_part_of:
+    - '[[七覚支]]'
+    condition_support:
+    - '[[択法覚支]]'
+    parent_theme:
+    - '[[精進]]'
+  喜覚支:
+    summary: 感覚的な欲に依存しない喜びが生じる。
+    sources:
+    - MN118
+    parent_part_of:
+    - '[[七覚支]]'
+    condition_support:
+    - '[[精進覚支]]'
+  軽安覚支:
+    summary: 身と心が静まる。
+    sources:
+    - MN118
+    parent_part_of:
+    - '[[七覚支]]'
+    condition_support:
+    - '[[喜覚支]]'
+  定覚支:
+    summary: 安楽を得た心が集中する。
+    sources:
+    - MN118
+    parent_part_of:
+    - '[[七覚支]]'
+    condition_support:
+    - '[[軽安覚支]]'
+    parent_theme:
+    - '[[定]]'
+  捨覚支:
+    summary: 集中した心を偏りなく見守る。
+    sources:
+    - MN118
+    parent_part_of:
+    - '[[七覚支]]'
+    condition_support:
+    - '[[定覚支]]'
+  八正道:
+    summary: 苦の滅に至る八つの実践。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[三十七菩提分法]]'
+  正見:
+    summary: 苦・集・滅・道について知る。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[八正道]]'
+    condition_object:
+    - '[[四聖諦]]'
+    parent_theme:
+    - '[[慧]]'
+  正思惟:
+    summary: 何を意図するかを、離欲・無瞋・無害の三方向から捉える。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[八正道]]'
+  正語:
+    summary: 嘘・仲違いさせる言葉・粗暴な言葉・無益な話を避ける。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[八正道]]'
+  正業:
+    summary: 殺生・盗み・不適切な性行為を避ける。
+    sources:
+    - SN45_8
+    - MN117
+    parent_part_of:
+    - '[[八正道]]'
+  正命:
+    summary: 生計を立てる手段を見直す。経文の二つの動作に分けて表示。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[八正道]]'
+  正精進:
+    summary: 四正勤に沿って善を育て、不善を除く。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[八正道]]'
+    parent_theme:
+    - '[[精進]]'
+  正念:
+    summary: 身・受・心・法を観察し、気づきを保つ。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[八正道]]'
+    parent_theme:
+    - '[[念]]'
+  正定:
+    summary: 初禅から第四禅までの集中を修める。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[八正道]]'
+    parent_theme:
+    - '[[定]]'
+  信:
+    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
+    sources:
+    - MN77
+    - SN48_10
+  精進:
+    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
+    sources:
+    - MN77
+    - SN48_10
+  念:
+    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
+    sources:
+    - MN77
+    - SN48_10
+  定:
+    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
+    sources:
+    - MN77
+    - SN48_10
+  慧:
+    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
+    sources:
+    - MN77
+    - SN48_10
+  離欲:
+    summary: 欲に引かれて追い求めることから離れようとする。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[正思惟]]'
+  無瞋:
+    summary: 相手への敵意や恨みを手放そうとする。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[正思惟]]'
+  無害:
+    summary: 他者を傷つけずにいようとする。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[正思惟]]'
+  不妄語:
+    summary: 事実に反することを、知りながら言わない。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[正語]]'
+  不両舌:
+    summary: 人の仲を裂く言葉を避ける。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[正語]]'
+  不悪口:
+    summary: 相手を傷つける荒い言葉を避ける。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[正語]]'
+  不綺語:
+    summary: 目的のないむだ話を慎む。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[正語]]'
+  不殺生:
+    summary: 生き物の命を奪わない。
+    sources:
+    - MN117
+    parent_part_of:
+    - '[[正業]]'
+  不偸盗:
+    summary: 与えられていないものを取らない。
+    sources:
+    - MN117
+    parent_part_of:
+    - '[[正業]]'
+  不邪淫:
+    summary: 性に関する不適切な行為を慎む。ここでは中部117の分類を採用。
+    sources:
+    - MN117
+    parent_part_of:
+    - '[[正業]]'
+  邪命を離れる:
+    summary: 人を欺いたり不当に利益を得たりする生計の手段をやめる。
+    sources:
+    - SN45_8
+    - MN117
+    parent_part_of:
+    - '[[正命]]'
+  正しく生計を立てる:
+    summary: 正しい手段で暮らしを維持する。
+    sources:
+    - SN45_8
+    parent_part_of:
+    - '[[正命]]'
+  初禅:
+    summary: 欲と不善から離れ、尋・伺を伴い、離れることから生じる喜びと楽がある。
+    sources:
+    - SN45_8
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[正定]]'
+    - '[[定根]]'
+    - '[[定力]]'
+  第二禅:
+    summary: 尋・伺が静まり、心が一つになり、集中から喜びと楽が生じる。
+    sources:
+    - SN45_8
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[正定]]'
+    - '[[定根]]'
+    - '[[定力]]'
+  第三禅:
+    summary: 喜びが薄れ、平静と気づきを保ち、身に楽を感じる。
+    sources:
+    - SN45_8
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[正定]]'
+    - '[[定根]]'
+    - '[[定力]]'
+  第四禅:
+    summary: 苦と楽を離れ、平静によって気づきが清らかになる。
+    sources:
+    - SN45_8
+    - SN48_10
+    - SN48_43
+    parent_part_of:
+    - '[[正定]]'
+    - '[[定根]]'
+    - '[[定力]]'
+  生:
+    summary: 生まれること。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[苦諦]]'
+  老:
+    summary: 老いて衰えること。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[苦諦]]'
+  死:
+    summary: 命が終わること。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[苦諦]]'
+  怨憎会苦:
+    summary: 好まないものに出会う苦しみ。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[苦諦]]'
+  愛別離苦:
+    summary: 大切なものと別れる苦しみ。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[苦諦]]'
+  求不得苦:
+    summary: 望むものが得られない苦しみ。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[苦諦]]'
+  五取蘊:
+    summary: 執着の対象となる五つの集まり。苦を要約する観点。
+    sources:
+    - SN56_11
+    - MN10
+    parent_part_of:
+    - '[[苦諦]]'
+  欲愛:
+    summary: 感覚の快さを求める渇き。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[集諦]]'
+  有愛:
+    summary: 存在や特定のあり方を求める渇き。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[集諦]]'
+  無有愛:
+    summary: 存在の断滅を求める渇き。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[集諦]]'
+  渇愛の消滅:
+    summary: 渇愛を残さず放棄し、そこから自由になること。
+    sources:
+    - SN56_11
+    parent_part_of:
+    - '[[滅諦]]'
+  呼吸:
+    summary: 入息と出息、その長短や静まりに気づく。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[身念処]]'
+  姿勢:
+    summary: 歩く・立つ・座る・横たわる姿勢を知る。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[身念処]]'
+  日常動作:
+    summary: 動く、食べる、話すといった動作を自覚する。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[身念処]]'
+  身体の各部:
+    summary: 身体を髪・爪・皮膚などの部分から観察する。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[身念処]]'
+  四界:
+    summary: 身体の性質を地・水・火・風の四つから観察する。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[身念処]]'
+  身体の変化:
+    summary: 遺体の変化を通して、この身体にも同じ変化があると観察する。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[身念処]]'
+  楽受:
+    summary: 快いと感じていることに気づく。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[受念処]]'
+  苦受:
+    summary: 不快と感じていることに気づく。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[受念処]]'
+  不苦不楽受:
+    summary: 快でも不快でもない感受に気づく。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[受念処]]'
+  貪の有無:
+    summary: 貪りがあるか、離れているか。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[心念処]]'
+  瞋の有無:
+    summary: 怒りがあるか、離れているか。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[心念処]]'
+  痴の有無:
+    summary: 迷いがあるか、離れているか。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[心念処]]'
+  収縮と散乱:
+    summary: 心が縮こまっているか、散っているか。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[心念処]]'
+  広大さ:
+    summary: 心が広大か、そうでないか。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[心念処]]'
+  有上と無上:
+    summary: さらに上がある心か、それを超えるものがない心か。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[心念処]]'
+  集中の有無:
+    summary: 心が集中しているか、していないか。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[心念処]]'
+  解放の有無:
+    summary: 心が解放されているか、されていないか。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[心念処]]'
+  五蓋:
+    summary: 心の働きを妨げる五つの状態。
+    sources:
+    - MN10
+  六内外処:
+    summary: 六つの感覚器官とそれぞれの対象、両者に依存して生じる束縛を調べる。
+    sources:
+    - MN10
+  欲貪:
+    summary: 感覚的な欲を追い求める。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五蓋]]'
+  瞋恚:
+    summary: 敵意が生じる。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五蓋]]'
+  惛沈睡眠:
+    summary: 心身が沈み、眠気に覆われる。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五蓋]]'
+  掉挙悪作:
+    summary: 落ち着かず、後悔にとらわれる。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五蓋]]'
+  疑:
+    summary: 迷って判断が定まらない。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五蓋]]'
+  色:
+    summary: 身体など物質的な側面。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五取蘊]]'
+  受:
+    summary: 快・不快などの感受。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五取蘊]]'
+  想:
+    summary: 対象の特徴を捉えて識別する働き。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五取蘊]]'
+  行:
+    summary: 意志をはじめとする形成作用。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五取蘊]]'
+  識:
+    summary: 対象を識る働き。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[五取蘊]]'
+  眼と色:
+    summary: 視覚と見えるもの。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[六内外処]]'
+  耳と声:
+    summary: 聴覚と音。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[六内外処]]'
+  鼻と香:
+    summary: 嗅覚とにおい。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[六内外処]]'
+  舌と味:
+    summary: 味覚と味。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[六内外処]]'
+  身と触:
+    summary: 身体感覚と触れられるもの。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[六内外処]]'
+  意と法:
+    summary: 心と心が捉える対象。
+    sources:
+    - MN10
+    parent_part_of:
+    - '[[六内外処]]'
+  如来の覚り:
+    summary: 信根の説明で、信頼の対象として示されるもの。
+    sources:
+    - SN48_10
+  意欲による集中:
+    summary: 意欲を軸に心を一つに集める。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[欲神足]]'
+  精進による集中:
+    summary: 精進を軸に心を一つに集める。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[勤神足]]'
+  心による集中:
+    summary: 心を軸に心を一つに集める。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[心神足]]'
+  吟味による集中:
+    summary: 吟味を軸に心を一つに集める。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[観神足]]'
+  努力の実践:
+    summary: 四神足のそれぞれで、集中とともに修める努力。
+    sources:
+    - MN77
+    parent_part_of:
+    - '[[欲神足]]'
+    - '[[勤神足]]'
+    - '[[心神足]]'
+    - '[[観神足]]'
+  明と解脱:
+    summary: 七覚支を修めることで、明らかに知ることと解放が満たされる。
+    sources:
+    - MN118
+    condition_support:
+    - '[[七覚支]]'
+  呼吸への気づき:
+    summary: 入息と出息に気づく実践。中部118では四念処の完成を支える。
+    sources:
+    - MN118
+    condition_object:
+    - '[[呼吸]]'

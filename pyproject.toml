@@ -16,7 +16,7 @@ mcp = ["mcp>=1.29,<2"]
 structdoc = "structdoc.cli:main"
 
 [tool.setuptools.package-data]
-structdoc = ["ui.html"]
+structdoc = ["ui.html", "map.html"]
 
 [tool.setuptools.packages.find]
 include = ["structdoc*"]

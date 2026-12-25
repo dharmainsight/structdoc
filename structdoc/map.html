@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#060c17" />
+    <title>StructDoc　｜　関係マップ</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --gold: #204ca1;
+        --faint: #63758b;
+        --rule: #dbe3eb;
+        --glass: #ffffffef;
+        --serif: inherit;
+      }
+      body {
+        font:
+          14px/1.65 -apple-system,
+          BlinkMacSystemFont,
+          "Yu Gothic Medium",
+          "Hiragino Sans",
+          "Noto Sans CJK JP",
+          sans-serif;
+        margin: 0;
+        color: #172c45;
+        background: #f3f7fb;
+        overflow: hidden;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      #sky {
+        pointer-events: none;
+      }
+      button,
+      input {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        outline-offset: 4px;
+        border-radius: 9px;
+        background: none;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      button {
+        padding: 0 10px;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      button:hover:not(:disabled) {
+        background: #eaf0f8;
+        color: #172c45;
+      }
+      button:disabled {
+        opacity: 0.32;
+        cursor: default;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .glass {
+        background: var(--glass);
+        box-shadow:
+          0 12px 48px #20335b10,
+          inset 0 1px #ffffff05;
+        border: 1px solid var(--rule);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+      }
+      header,
+      .row,
+      .tools,
+      nav,
+      .brand,
+      .group {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 78px;
+        padding: 0 28px;
+        gap: 28px;
+        background: linear-gradient(#fff, #f7f9fcde, transparent);
+        pointer-events: none;
+      }
+      header > * {
+        pointer-events: auto;
+      }
+      .brand {
+        gap: 13px;
+        padding: 0;
+        color: var(--gold);
+      }
+      .brand svg {
+        width: 40px;
+        height: 40px;
+        stroke-width: 1;
+      }
+      .brand strong {
+        display: block;
+        color: #13253e;
+        font:
+          600 21px/1.2 system-ui,
+          sans-serif;
+        letter-spacing: 0.16em;
+      }
+      .brand small {
+        font: 10px system-ui;
+        letter-spacing: 0.22em;
+        color: #55708f;
+        display: block;
+        margin-top: 5px;
+      }
+      nav {
+        gap: 5px;
+        border-left: 1px solid var(--rule);
+        padding-left: 18px;
+      }
+      nav button {
+        font-size: 13px;
+        color: #4c607a;
+      }
+      nav .sel {
+        color: var(--gold);
+        background: #e0ecff;
+      }
+      .tools {
+        margin-left: auto;
+        gap: 7px;
+      }
+      .ico {
+        min-width: 36px;
+        padding: 0;
+        color: #3c526e;
+      }
+      .search {
+        gap: 12px;
+        border: 1px solid var(--rule);
+        background: #fff;
+        color: #526780;
+        font-size: 13px;
+        min-width: 178px;
+        justify-content: flex-start;
+        padding: 0 12px;
+      }
+      kbd {
+        margin-left: auto;
+        font: 13px monospace;
+        border: 1px solid #a6ccf033;
+        border-radius: 4px;
+        padding: 1px 6px;
+      }
+      #hist {
+        position: absolute;
+        left: 26px;
+        top: 89px;
+        gap: 6px;
+        font-size: 12px;
+        color: #546782;
+      }
+      #hist button {
+        min-height: 31px;
+        padding: 0 6px;
+        min-width: 30px;
+      }
+      #crumb {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      #crumb svg {
+        width: 12px;
+        opacity: 0.55;
+      }
+      #crumb button:last-child {
+        color: #22395a;
+      }
+      #detail {
+        position: absolute;
+        top: 91px;
+        bottom: 100px;
+        right: 25px;
+        width: clamp(265px, 22vw, 318px);
+        border-radius: 22px;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #425369 transparent;
+        padding: 22px 21px;
+        user-select: text;
+        transition:
+          transform 0.28s,
+          opacity 0.23s;
+      }
+      #detail.hidden {
+        transform: translateX(115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .minor {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        color: var(--faint);
+      }
+      .rc {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #detail .ico {
+        min-height: 27px;
+        min-width: 27px;
+      }
+      h1 {
+        font:
+          600 28px/1.6 system-ui,
+          sans-serif;
+        letter-spacing: 0.06em;
+        margin: 10px 0 1px;
+        color: #1e304a;
+      }
+      p {
+        font-size: 13px;
+        line-height: 1.94;
+        margin: 10px 0 19px;
+        color: #354c66;
+      }
+      .line {
+        height: 1px;
+        background: linear-gradient(90deg, #d1dce9, #d1dce9);
+        margin: 17px 0;
+      }
+      #desc .rel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        font-size: 14px;
+        text-align: left;
+        padding: 6px 3px;
+        gap: 4px;
+        min-height: 40px;
+        border-bottom: 1px solid #e9eef4;
+        border-radius: 4px;
+      }
+      .rel b {
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .rel small {
+        font-size: 11px;
+        white-space: normal;
+        text-align: right;
+        line-height: 1.6;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: none;
+        display: inline-block;
+        flex: none;
+      }
+      a {
+        color: #234776;
+        text-underline-offset: 4px;
+        text-decoration-color: #9bb4c379;
+        font-size: 12px;
+        margin-right: 9px;
+      }
+      details {
+        margin-top: 15px;
+        color: #556882;
+        font-size: 12px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        padding: 10px;
+        background: #eef3f9;
+        user-select: text;
+      }
+      #foot {
+        position: absolute;
+        bottom: 20px;
+        left: 26px;
+        right: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        pointer-events: none;
+      }
+      #foot > * {
+        pointer-events: auto;
+      }
+      .group {
+        border-radius: 15px;
+        padding: 5px;
+        gap: 2px;
+      }
+      #filters button {
+        font-size: 13px;
+        gap: 9px;
+      }
+      .off {
+        opacity: 0.44;
+        text-decoration: line-through;
+      }
+      .div {
+        height: 20px;
+        width: 1px;
+        background: var(--rule);
+        margin: 0 4px;
+      }
+      #depth button {
+        font: 14px system-ui;
+        min-width: 32px;
+        padding: 0;
+      }
+      .lit {
+        color: var(--gold);
+        background: #e0ecff;
+        box-shadow: inset 0 0 0 1px #d8e9fc;
+      }
+      #depth label {
+        margin: 0 8px;
+        font-size: 12px;
+        color: #425774;
+      }
+      #zoom {
+        font: 13px system-ui;
+        color: #364c65;
+        min-width: 46px;
+      }
+      #hint {
+        position: absolute;
+        bottom: 86px;
+        left: 0;
+        pointer-events: none;
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        color: #526a83;
+        background: #f4f7faf0;
+      }
+      #pill {
+        display: none;
+      }
+      #stage {
+        outline: none;
+      }
+      dialog {
+        padding: 20px;
+        width: min(560px, 94vw);
+        color: #172c45;
+        border-radius: 20px;
+        max-height: 82dvh;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      dialog::backdrop {
+        background: #010613b8;
+        backdrop-filter: blur(7px);
+      }
+      input {
+        cursor: text;
+        width: 100%;
+        padding: 12px;
+        background: #f3f6fa;
+        border: 1px solid var(--rule);
+        margin: 10px 0;
+        outline-color: var(--gold);
+      }
+      h2 {
+        font:
+          600 21px system-ui,
+          sans-serif;
+        color: var(--gold);
+        margin: 0;
+      }
+      #hits button {
+        margin: 2px;
+        border: 1px solid #ced8e6;
+        font-size: 13px;
+      }
+      #hits .minor {
+        margin: 12px 0 4px;
+      }
+      #help p {
+        margin: 13px 0;
+      }
+      #help b {
+        color: #172c45;
+      }
+      #toast {
+        position: absolute;
+        left: 50%;
+        top: 115px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        background: #1a263aef;
+        padding: 8px 16px;
+        border-radius: 22px;
+        color: #efdbba;
+        opacity: 0;
+        transition: opacity 0.2s;
+        white-space: nowrap;
+      }
+      #sheetbg {
+        display: none;
+      }
+      @media (max-width: 1110px) {
+        header {
+          gap: 15px;
+          padding: 0 16px;
+        }
+        #detail {
+          right: 13px;
+          width: 249px;
+          padding: 16px;
+        }
+        nav {
+          padding-left: 9px;
+          gap: 0;
+        }
+        nav button {
+          padding: 0 8px;
+        }
+        .search {
+          min-width: 150px;
+        }
+        #foot {
+          left: 13px;
+          right: 13px;
+        }
+        #hist {
+          left: 13px;
+        }
+        #filters button {
+          padding: 0 7px;
+        }
+      }
+      @media (max-width: 970px) {
+        .search {
+          min-width: 36px;
+          padding: 0 8px;
+        }
+        .search span,
+        kbd {
+          display: none;
+        }
+        #detail {
+          width: min(365px, 94vw);
+          top: 78px;
+          bottom: 18px;
+          z-index: 6;
+          background: #fff;
+        }
+        #sheetbg.on {
+          display: block;
+          position: absolute;
+          inset: 0;
+          background: #01071477;
+          z-index: 5;
+        }
+        #foot {
+          bottom: 12px;
+        }
+        #hint {
+          bottom: 69px;
+        }
+        #filters button {
+          gap: 6px;
+        }
+        #depth label {
+          margin: 0 4px;
+        }
+        #depth button {
+          min-width: 27px;
+        }
+        #controls .ico {
+          min-width: 32px;
+        }
+        #controls .div {
+          margin: 0 1px;
+        }
+      }
+      @media (max-width: 780px) {
+        header {
+          height: 61px;
+          gap: 3px;
+          padding: 0 12px;
+        }
+        .brand {
+          gap: 8px;
+        }
+        .brand strong {
+          font-size: 17px;
+        }
+        .brand small {
+          font-size: 8px;
+        }
+        .brand svg {
+          width: 32px;
+          height: 32px;
+        }
+        .tools {
+          gap: 1px;
+        }
+        .tools .ico {
+          min-width: 33px;
+        }
+        nav {
+          position: absolute;
+          top: 60px;
+          left: 10px;
+          padding: 0;
+          border: 0;
+        }
+        nav button {
+          font-size: 12px;
+          min-height: 30px;
+        }
+        #hist {
+          right: 10px;
+          left: auto;
+          top: 60px;
+          gap: 2px;
+        }
+        #crumb,
+        #hint {
+          display: none;
+        }
+        #foot {
+          left: 0;
+          right: 0;
+          bottom: max(10px, env(safe-area-inset-bottom));
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 6px 9px;
+        }
+        #filters {
+          order: 3;
+          width: 94%;
+          justify-content: space-around;
+        }
+        #filters button {
+          font-size: 12px;
+        }
+        #depth {
+          order: 1;
+        }
+        #controls {
+          order: 2;
+        }
+        .group {
+          padding: 3px;
+          gap: 0;
+          border-radius: 12px;
+        }
+        .group button {
+          min-height: 33px;
+        }
+        #controls .ico {
+          min-width: 29px;
+        }
+        #zoom {
+          font-size: 12px;
+          min-width: 37px;
+          padding: 0;
+        }
+        #depth label {
+          font-size: 11px;
+          margin: 0 4px;
+        }
+        #depth button {
+          min-width: 24px;
+        }
+        #pill {
+          display: flex;
+          position: absolute;
+          bottom: calc(108px + env(safe-area-inset-bottom));
+          left: 50%;
+          transform: translateX(-50%);
+          font-size: 12px;
+          color: var(--gold);
+          gap: 6px;
+          max-width: 94vw;
+          overflow: hidden;
+          border-radius: 30px;
+          padding: 0 17px;
+        }
+        #detail {
+          top: auto;
+          bottom: 0;
+          right: 0;
+          left: 0;
+          width: 100%;
+          border-radius: 24px 24px 0 0;
+          height: 64dvh;
+          padding: 20px 24px calc(25px + env(safe-area-inset-bottom));
+        }
+        #detail.hidden {
+          transform: translateY(110%);
+        }
+      }
+      @media (max-width: 370px) {
+        #zoom,
+        #full {
+          display: none;
+        }
+        nav button {
+          padding: 0 5px;
+        }
+        #depth button {
+          min-width: 22px;
+        }
+      }
+      @media (max-height: 560px) {
+        header {
+          height: 49px;
+        }
+        .brand small,
+        #pill,
+        #hint,
+        #hist {
+          display: none;
+        }
+        nav {
+          top: 50px;
+        }
+        #detail {
+          top: 53px;
+          height: auto;
+          bottom: 0;
+        }
+        #foot {
+          bottom: 4px;
+        }
+        #filters {
+          width: auto;
+        }
+        #depth label {
+          display: none;
+        }
+        .group {
+          padding: 2px;
+        }
+        .group button {
+          min-height: 29px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      header {
+        background: #fff;
+        border-bottom: 1px solid var(--rule);
+        height: 69px;
+      }
+      .brand strong {
+        letter-spacing: -0.04em;
+        font-weight: 730;
+      }
+      .brand small {
+        letter-spacing: 0.14em;
+        font-weight: 550;
+        font-size: 9px;
+      }
+      .brand svg {
+        width: 32px;
+        height: 32px;
+      }
+      h1 {
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+      #detail {
+        border-radius: 14px;
+      }
+      #hint {
+        background: none;
+        letter-spacing: 0;
+      }
+      .minor {
+        letter-spacing: 0.05em;
+      }
+      #desc .rel {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        gap: 6px;
+      }
+      #desc .rel b {
+        min-width: 0;
+        max-width: 63%;
+      }
+      #desc .rel small {
+        flex: none;
+        font-size: 11px;
+      }
+      .group,
+      .glass {
+        border-radius: 11px;
+      }
+      #detail .line {
+        margin: 15px 0;
+      }
+      #agent {
+        background: #eef3fc;
+        font-size: 12px;
+        margin-top: 16px;
+        width: 100%;
+        color: #214f90;
+      }
+      nav button,
+      #crumb button {
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: inline-block;
+      }
+      @media (max-width: 780px) {
+        header {
+          height: 56px;
+        }
+        nav button {
+          font-size: 11px;
+          padding: 0 6px;
+          max-width: 94px;
+        }
+        #filters button {
+          font-size: 12px;
+        }
+        #pill {
+          background: #fff;
+        }
+        #detail {
+          border-radius: 16px 16px 0 0;
+        }
+      }
+      @media (max-width: 380px) {
+        nav button:nth-child(3) {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="sky"></canvas
+      ><canvas
+        id="stage"
+        tabindex="0"
+        aria-label="関係マップ。ドラッグで回転、スクロールでズーム。検索からも各項目を選べます。"
+      ></canvas>
+      <header>
+        <button class="brand" onclick="home()" title="開始位置に戻る">
+          <svg viewBox="-22 -22 44 44" id="crest"></svg>
+          <div><strong>StructDoc</strong><small>KNOWLEDGE MAP</small></div>
+        </button>
+        <nav></nav>
+        <div class="tools">
+          <button class="search" onclick="indexOpen()" aria-label="項目を検索" data-i="search">
+            <span>項目を検索</span><kbd>/</kbd>
+          </button>
+          <button class="ico" data-i="info" title="操作と凡例" onclick="help.showModal()"></button>
+          <button class="ico" data-i="panel" title="解説を開閉" onclick="panel()"></button>
+          <button id="full" class="ico" data-i="full" title="全画面" onclick="fullscreen()"></button>
+        </div>
+      </header>
+      <div id="hist" class="row">
+        <button class="glass" data-i="back" title="戻る" id="prev" onclick="step(-1)"></button
+        ><button class="glass" data-i="forward" title="進む" id="next" onclick="step(1)"></button>
+        <div id="crumb"></div>
+      </div>
+      <div id="hint">クリックで移動　 ·　 ドラッグで回転　 ·　 スクロールで拡大</div>
+      <div id="foot">
+        <div class="glass group" id="filters"></div>
+        <div class="glass group" id="depth"><label>奥行き</label></div>
+        <div class="glass group" id="controls">
+          <button class="ico" data-i="minus" title="縮小" onclick="zoomBy(1 / 1.2)"></button
+          ><button id="zoom" title="等倍" onclick="zoomBy(0)">100%</button
+          ><button class="ico" data-i="plus" title="拡大" onclick="zoomBy(1.2)"></button>
+          <i class="div"></i
+          ><button class="ico" data-i="center" title="正面に戻す" onclick="resetView()"></button>
+          <button id="motion" class="ico" title="動きを切り替え" onclick="toggleMotion()"></button>
+        </div>
+      </div>
+      <button id="pill" class="glass" onclick="panel(true)"></button>
+      <div id="sheetbg" onclick="panel(false)"></div>
+      <aside id="detail" class="glass hidden">
+        <div class="rc">
+          <span class="minor">選択中の項目</span
+          ><button class="ico" title="解説を閉じる" onclick="panel(false)" data-i="close"></button>
+        </div>
+        <div id="desc"></div>
+      </aside>
+      <div id="toast" role="status"></div>
+      <dialog id="indexDialog" class="glass">
+        <div class="rc">
+          <h2>項目の索引</h2>
+          <button class="ico" data-i="close" title="閉じる" onclick="indexDialog.close()"></button>
+        </div>
+        <input
+          id="query"
+          type="search"
+          placeholder="項目名・説明から探す"
+          aria-label="検索"
+          oninput="renderIndex()"
+        />
+        <div id="hits"></div>
+      </dialog>
+      <dialog id="help" class="glass">
+        <div class="rc">
+          <h2>地図の歩き方</h2>
+          <button class="ico" data-i="close" title="閉じる" onclick="help.close()"></button>
+        </div>
+        <p>
+          項目を選ぶと中心に移動します。中央の項目を押すと解説とYAMLを開閉できます。奥の小さな項目にも直接移動できます。
+        </p>
+        <p>
+          ドラッグで視点を回し、ホイールやピンチで拡大・縮小。照準ボタンで正面に戻ります。奥行きの数字は、中心から何本先の関係まで表示するかを表します。
+        </p>
+        <div id="key"></div>
+        <p>
+          同じ項目を結ぶ複数の関係は平行線で示します。最大180項目を描画します。手前の関係にカーソルを置くと、両端の役割を確認できます。
+        </p>
+        <p>
+          「構成」は親から子、「索引」は編集上の分類です。「対象」は認識の対象から、認識する側へ向かいます。「支え」は成立を助ける関係で、必然性を意味しません。
+        </p>
+        <p>
+          右の解説から、選択中の要約と直近の関係だけを JSON
+          でコピーできます。マップの表示範囲はエージェントへの出力範囲に影響しません。
+        </p>
+      </dialog>
+    </div>
+    <script>
+      "use strict";
+      const { nodes: D, source: Y, pins, focus, edges: links } = __MAP_DATA__;
+      const $ = (id) => document.getElementById(id),
+        names = Object.keys(D),
+        root = focus || pins[0],
+        C = ["#ac5a12", "#2060bf", "#007969"],
+        family = ["分析", "包含", "条件"];
+      const keys = {
+        state: [0, "状態"],
+        origin: [0, "発生"],
+        goal: [0, "目的"],
+        path: [0, "手段"],
+        parent_part_of: [1, "構成"],
+        parent_theme: [1, "索引"],
+        condition_object: [2, "対象"],
+        condition_support: [2, "支え"],
+      };
+      const E = links.map(({ from: a, to: b, type: k }) => ({ a, b, k, i: keys[k][0], l: keys[k][1] }));
+      const escapeText = (s) =>
+        String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      document.querySelector("nav").innerHTML =
+        pins
+          .slice(0, 3)
+          .map((n) => `<button onclick="go('${n}')">${n}</button>`)
+          .join("") + '<button onclick="indexOpen()">索引</button>';
+      const path = {
+        back: "M15 5l-7 7 7 7",
+        forward: "M9 5l7 7-7 7",
+        info: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18M12 11v5m0-9v.1",
+        panel: "M3 4h18v16H3zM14 4v16",
+        full: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
+        search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6",
+        close: "M6 6l12 12M18 6L6 18",
+        minus: "M5 12h14",
+        plus: "M5 12h14M12 5v14",
+        center: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5",
+        play: "M7 4v16l12-8z",
+        pause: "M8 5v14m8-14v14",
+      };
+      const icon = (k) =>
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path[k] + '"/></svg>';
+      document
+        .querySelectorAll("[data-i]")
+        .forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.i)));
+      $("crest").innerHTML =
+        '<rect x="-21" y="-21" width="42" height="42" rx="11" fill="#2056b6"/><g stroke="white" stroke-width="2.4"><path d="M-9 -9V9L9 0Z"/><circle cx="-9" cy="-9" r="3.5" fill="white"/><circle cx="-9" cy="9" r="3.5" fill="white"/><circle cx="9" cy="0" r="3.5" fill="white"/></g>';
+      const stage = $("stage"),
+        ctx = stage.getContext("2d"),
+        sky = $("sky"),
+        bg = sky.getContext("2d"),
+        { sin, cos, PI, abs, max, min, round, sqrt, hypot, pow } = Math,
+        tau = 2 * PI,
+        clamp = (x, l = 0, h = 1) => max(l, min(x, h)),
+        mix = (a, b, t) => a + (b - a) * t;
+      const sans = '"Hiragino Sans","Noto Sans CJK JP","Yu Gothic",sans-serif';
+      let W,
+        H,
+        X,
+        Z,
+        rx,
+        ry,
+        r0,
+        r1,
+        dpr,
+        sm,
+        wide,
+        openPanel = innerWidth > 970,
+        cur = root,
+        trail = [root],
+        at = 0,
+        level = 3,
+        active = [true, true, true],
+        moving = !matchMedia("(prefers-reduced-motion:reduce)").matches,
+        hot = "",
+        hoverEdge = "",
+        zoom = 1,
+        aim = 1,
+        yaw = 0,
+        pitch = 0,
+        spin = 0,
+        tilt = 0,
+        dirty = true,
+        now = 0,
+        seed = 43;
+      function rnd() {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      }
+      function circ(c, x, y, r, col, fill = false, w = 1) {
+        c.beginPath();
+        c.arc(x, y, r, 0, tau);
+        if (fill) {
+          c.fillStyle = col;
+          c.fill();
+        } else {
+          c.strokeStyle = col;
+          c.lineWidth = w;
+          c.stroke();
+        }
+      }
+      function paintSky() {
+        bg.fillStyle = "#f5f8fb";
+        bg.fillRect(0, 0, W, H);
+        for (let y = 8; y < H; y += 21)
+          for (let x = 9; x < W; x += 21) circ(bg, x, y, 0.82, "#d6e0eb", true);
+      }
+      let dist = {},
+        targets = {},
+        edges = [],
+        lastFrame = {},
+        flight = null,
+        selected = [],
+        rects = [],
+        bonds = [],
+        viewW,
+        topY,
+        botY;
+      function scenes() {
+        W = $("app").clientWidth;
+        H = $("app").clientHeight;
+        sm = W <= 780;
+        wide = W > 970;
+        dpr = min(2.4, max(1, devicePixelRatio));
+        for (const c of [sky, stage]) {
+          c.width = round(W * dpr);
+          c.height = round(H * dpr);
+          c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        viewW = W - (wide && openPanel ? $("detail").offsetWidth + 30 : 0);
+        X = round(viewW * 0.5);
+        topY = H < 561 ? 76 : sm ? 99 : 105;
+        botY = H - (H < 561 ? 60 : sm ? 153 : 110);
+        Z = round((topY + botY) / 2 + max(0, botY - topY) * 0.035);
+        $("hint").style.width = viewW + "px";
+        paintSky();
+        layout(false);
+        dirty = true;
+      }
+      function layout(animate = true) {
+        const usable = E.filter((e) => active[e.i]),
+          d = Object.assign(Object.create(null), { [cur]: 0 }),
+          parents = {},
+          order = [cur];
+        for (const n of order) {
+          if (d[n] >= level) continue;
+          for (const { a, b } of usable) {
+            const v = a === n ? b : b === n ? a : null;
+            if (v && !(v in d) && order.length < 180) {
+              d[v] = d[n] + 1;
+              parents[v] = n;
+              order.push(v);
+            }
+          }
+        }
+        selected = order.filter((n) => d[n] === 1);
+        const count = selected.length,
+          compact = sm && W < 540,
+          sp = botY - topY;
+        r0 = clamp(min(sp * 0.127, viewW * 0.095), compact ? 42 : 48, 83);
+        r1 = clamp(r0 * 0.71, compact ? 32 : 35, 60);
+        rx = min(viewW * 0.39, viewW / 2 - r1 - 14, sp * 0.75);
+        ry = min(sp * 0.42, sp * 0.5 - r1 - 8, rx * (compact ? 2 : 1.44));
+        if (compact) {
+          rx = min(viewW / 2 - r1 - 9, viewW * 0.39);
+          ry = min(sp / 2 - r1 - 5, rx * 1.53);
+        }
+        const F = max(560, viewW * 0.84, sp * 1.38),
+          M = {},
+          placed = [];
+        const front = (n, x, y, z) => {
+          M[n] = { x: x * (1 + z / F), y: y * (1 + z / F), z };
+          placed.push({ n, x, y });
+        };
+        front(cur, 0, 0, 0);
+        let angles = [];
+        if (count === 1) angles = [compact ? -PI / 2 : -0.25];
+        else if (count === 2) angles = compact ? [-1.93, 1.21] : [-0.26, PI - 0.26];
+        else if (count === 3) angles = compact ? [-PI / 2, 0.72, PI - 0.72] : [PI + 0.26, -0.68, 0.71];
+        else if (count === 4)
+          angles = compact ? [-2.32, -0.82, 0.82, PI - 0.82] : [-2.52, -0.62, 0.68, PI - 0.68];
+        else
+          for (let j = 0; j < count; j++)
+            angles.push(-PI / 2 + ((j + (count % 2 ? 0 : 0.5)) * tau) / count);
+        const oneToThree =
+          count === 4 &&
+          selected.filter((n) => usable.some((e) => e.i === 1 && e.a === cur && e.b === n)).length ===
+            3 &&
+          selected.some((n) => usable.some((e) => e.i === 1 && e.a === n && e.b === cur));
+        let childSlot = -2;
+        for (let [j, n] of selected.entries()) {
+          if (oneToThree) {
+            const up = usable.some((e) => e.i === 1 && e.a === n && e.b === cur);
+            if (!up) childSlot++;
+            const x = compact ? (up ? 0 : childSlot * rx) : up ? -rx : rx * 0.86;
+            const y = compact ? (up ? -ry * 0.87 : ry * 0.85) : up ? 0 : childSlot * ry * 0.93;
+            front(n, x, y, F * (up ? 0.18 : 0.06 * childSlot));
+            continue;
+          }
+          let a = angles[j],
+            z = F * (0.1 + 0.12 * cos(2 * a + 1.4));
+          front(n, rx * cos(a), ry * sin(a), z);
+        }
+        // A constrained projection keeps the labels of distant nodes out of the foreground.
+        seed = 741;
+        for (let n of order.slice(1 + count)) {
+          let p = placed.find((v) => v.n === parents[n]),
+            best = -1e9,
+            bx,
+            by,
+            h = d[n],
+            pad = min(75, n.length * (sm ? 5 : 6) + 10);
+          for (let q = 0; q < 150; q++) {
+            let x = (rnd() * 2 - 1) * (viewW / 2 - pad),
+              y = topY - Z + 18 + rnd() * (sp - 38);
+            if (!sm && y + Z < 139 && x + X < 370) continue;
+            let clearance = 999,
+              ray = 999;
+            for (let v of placed) {
+              let dx = x - v.x,
+                dy = y - v.y,
+                dr = hypot(dx, dy);
+              clearance = min(
+                clearance,
+                d[v.n] < 2 ? dr - (v.n === cur ? r0 * 1.48 : r1 * 1.13) : hypot(dx * 0.74, dy) - 10,
+              );
+              if (d[v.n] === 1) {
+                let f = clamp((v.x * x + v.y * y) / (v.x * v.x + v.y * v.y));
+                ray = min(ray, hypot(x - v.x * f, y - v.y * f));
+              }
+            }
+            let score =
+              min(compact ? 42 : 88, clearance) * 3.32 +
+              min(ray, 48) * 1.3 -
+              hypot(x - p.x, y - p.y) * (h === 2 ? 0.27 : 0.128) +
+              min(1.23, hypot(x / rx, y / ry)) * (compact ? 43 : 77);
+            if (score > best) {
+              best = score;
+              bx = x;
+              by = y;
+            }
+          }
+          front(n, bx, by, F * ((h - 1) * 0.39 + 0.18 * rnd() + 0.09));
+        }
+        const byPair = new Map();
+        for (const e of usable) {
+          if (!(e.a in d && e.b in d)) continue;
+          const key = e.a + "~" + e.b;
+          if (!byPair.has(key)) byPair.set(key, { a: e.a, b: e.b, list: [] });
+          byPair.get(key).list.push(e);
+        }
+        const A = [...byPair.values()];
+        if (animate && moving && Object.keys(lastFrame).length) {
+          const fly = lastFrame[cur] || { x: rx * 0.96, y: -ry * 0.4, z: F * 0.78 };
+          let begin = {},
+            end = {},
+            nodes = new Set([...Object.keys(lastFrame), ...order]);
+          for (let n of nodes) {
+            let t = M[n],
+              s = lastFrame[n];
+            if (s && s.alpha < 0.015 && !t) continue;
+            begin[n] = s || {
+              x: fly.x + t.x * 0.72,
+              y: fly.y + t.y * 0.72,
+              z: fly.z + t.z * 0.9 + F * 0.4,
+              alpha: 0,
+              rank: d[n] + 1,
+              r: 0,
+            };
+            end[n] = t
+              ? { ...t, rank: d[n], alpha: 1, r: size(n, d[n], t.z) }
+              : {
+                  x: (s.x - fly.x) * 1.48,
+                  y: (s.y - fly.y) * 1.48,
+                  z: s.z + F * 0.35,
+                  alpha: 0,
+                  rank: s.rank + 1,
+                  r: 0,
+                };
+          }
+          flight = { begin, end, start: performance.now(), old: edges, fly, F };
+        } else flight = null;
+        targets = M;
+        dist = d;
+        edges = A;
+        dirty = true;
+      }
+      function size(n, h, z) {
+        return h === 0
+          ? r0
+          : h === 1
+            ? r1 * (1.04 - (z / max(viewW, 600)) * 0.32)
+            : h === 2
+              ? 6
+              : h === 3
+                ? 4
+                : 2.7;
+      }
+      function rotate(x, y, z, ay, ax) {
+        const a = x * cos(ay) + z * sin(ay),
+          b = z * cos(ay) - x * sin(ay);
+        return { x: a, y: y * cos(ax) - b * sin(ax), z: y * sin(ax) + b * cos(ax) };
+      }
+      function sides(e) {
+        return e.i === 1 ? ["親", "子"] : e.i === 2 ? ["条件", "成立"] : ["分析", e.l];
+      }
+      function dims(n, r, s) {
+        const isFocus = s < 0.5,
+          tall = n.length > (sm ? 4 : 7);
+        return [
+          r * (isFocus ? 1.04 : 1),
+          min(r * 0.78, (isFocus ? 32 : 23) * (tall ? 1.24 : 1) * pow(zoom, 0.5)),
+        ];
+      }
+      function border(n, ux, uy) {
+        if (n.s > 1.5) return n.r;
+        const [w, h] = dims(n.n, n.r, n.s);
+        return min(w / max(0.001, abs(ux)), h / max(0.001, abs(uy)));
+      }
+      function diagram(t, clock) {
+        const F = max(560, viewW * 0.84, (botY - topY) * 1.38),
+          P = {},
+          rel = [],
+          nodes = [],
+          textAreas = [],
+          captions = [];
+        let delta = flight ? clamp((clock - flight.start) / 930) : 1;
+        if (delta >= 1) flight = null;
+        const ease = delta * delta * (3 - 2 * delta),
+          lift = sin(PI * ease);
+        ctx.clearRect(0, 0, W, H);
+        rects = [];
+        bonds = [];
+        lastFrame = {};
+        for (let n of Object.keys(flight ? flight.end : targets)) {
+          let p = targets[n],
+            r,
+            s = dist[n],
+            opacity = 1;
+          if (flight) {
+            let u = flight.begin[n],
+              v = flight.end[n];
+            p = {
+              x: mix(u.x, v.x, ease),
+              y: mix(u.y, v.y, ease),
+              z: mix(u.z, v.z, ease) + lift * F * (n === cur ? -0.11 : 0.2),
+            };
+            p = rotate(p.x, p.y, p.z, 0.19 * lift, 0.08 * lift);
+            r = mix(u.r, v.r, ease);
+            s = mix(u.rank, v.rank, ease);
+            opacity = mix(u.alpha, v.alpha, ease);
+          } else r = size(n, s, p.z);
+          lastFrame[n] = { ...p, r, rank: s, alpha: opacity };
+          let q = rotate(p.x, p.y, p.z, yaw, pitch),
+            den = F + q.z;
+          let scale = (F / max(F * 0.29, den)) * zoom,
+            alpha = opacity * clamp((den / F - 0.19) * 4),
+            x = X + q.x * scale,
+            y = Z + q.y * scale;
+          if (s > 1) alpha *= mix(1, 0.55 * pow(sm ? 0.59 : 0.68, max(0, s - 2)), clamp(s - 1));
+          if (n === hot) alpha = 1;
+          r = clamp(r * pow(max(0.1, scale * (1 + p.z / F)), 0.65), 0.6, 160);
+          P[n] = { n, x, y, r, s, z: q.z, alpha, scale };
+          nodes.push(P[n]);
+        }
+        function join(arr, fade) {
+          for (let e of arr) {
+            let a = P[e.a],
+              b = P[e.b];
+            if (!a || !b) continue;
+            let distant = max(a.s, b.s) > 1.35 || min(a.s, b.s) > 0.7,
+              lit = hot === e.a || hot === e.b || hoverEdge === e.a + "~" + e.b;
+            let dx = b.x - a.x,
+              dy = b.y - a.y,
+              L = hypot(dx, dy);
+            if (L < 4) continue;
+            let ux = dx / L,
+              uy = dy / L,
+              A = border(a, ux, uy) + 1,
+              B = border(b, ux, uy) + 1,
+              len = L - A - B;
+            if (len < 4) continue;
+            const pos = (u, h = 0) => [
+              a.x + (u * len + A) * ux - uy * h,
+              a.y + (u * len + A) * uy + ux * h,
+            ];
+            let color = C[e.list[0].i],
+              alpha =
+                fade *
+                min(a.alpha, b.alpha) *
+                (lit ? 1 : distant ? 0.57 : hot || hoverEdge ? 0.53 : 0.94);
+            if (!distant || lit) bonds.push({ a: pos(0), b: pos(1), e });
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            for (let [j, edge] of e.list.entries()) {
+              let col = C[edge.i],
+                offset = (j - (e.list.length - 1) / 2) * (sm ? 5 : 7);
+              let start = pos(0, offset),
+                end = pos(1, offset);
+              ctx.beginPath();
+              ctx.moveTo(...start);
+              ctx.lineTo(...end);
+              ctx.strokeStyle = col + "14";
+              ctx.lineWidth = distant ? 1.8 : lit ? 6 : 4;
+              ctx.stroke();
+              ctx.setLineDash(edge.i === 0 ? [] : edge.i === 1 ? [6, 4] : [1.2, 4]);
+              ctx.lineCap = "round";
+              ctx.strokeStyle = col;
+              ctx.lineWidth = distant ? 0.85 : lit ? 2.1 : 1.45;
+              ctx.stroke();
+              ctx.setLineDash([]);
+              let dt = (t * 0.13 + j * 0.4 + names.indexOf(e.b) * 0.263) % 1;
+              let [px, py] = pos(dt, offset);
+              if (moving && !distant) {
+                circ(ctx, px, py, 2.35, col, true);
+              }
+              let [cx, cy] = pos(0.5, offset);
+              let ar = distant ? 3 : sm ? 4.3 : 5.4;
+              ctx.save();
+              ctx.translate(cx, cy);
+              ctx.rotate(Math.atan2(uy, ux));
+              ctx.beginPath();
+              ctx.moveTo(ar, 0);
+              ctx.lineTo(-ar, -ar * 0.7);
+              ctx.lineTo(-ar * 0.6, 0);
+              ctx.lineTo(-ar, ar * 0.7);
+              ctx.closePath();
+              ctx.fillStyle = col;
+              ctx.fill();
+              ctx.restore();
+            }
+            if ((!distant || lit) && len > 12 && fade > 0.05) {
+              let e2 = e.list.at(-1),
+                base = sides(e2),
+                sz = sm ? 10.5 : 12,
+                h = sm ? 11 : 13;
+              if (e.list.length > 1) h += 3;
+              if (e2.i === 0) {
+                base = ["", e2.l];
+              }
+              let gap = sz * (base[0].length + base[1].length) + 16;
+              let side = ux < 0 ? 1 : -1;
+              if (len < gap && abs(uy) < 0.75) side = 1;
+              for (let j = 0; j < 2; j++) {
+                if (!base[j]) continue;
+                let [x, y] = pos(j ? 0.83 : 0.17, side * h);
+                if (e2.i === 1 && len > 42 && (selected.length > 6 || (selected.length === 4 && sm))) {
+                  [x, y] = pos(j ? 0.77 : 0.23, 0);
+                  if (len < 90) [x, y] = pos(j ? 0.82 : 0.18, 0);
+                }
+                if (len < gap && abs(uy) < 0.75 && j === 1) [x, y] = pos(0.8, -side * h);
+                if (len < gap && abs(uy) >= 0.75 && len < 36 && j === 1) [x, y] = pos(0.8, -side * h);
+                captions.push({ x, y, col: C[e2.i], msg: base[j], opacity: alpha, sz });
+              }
+              if (e.list.length > 1 && len > 70) {
+                let [x, y] = pos(0.52, -side * h);
+                captions.push({ x, y, col: color, msg: e.list[0].l, opacity: alpha, sz });
+              }
+            }
+            ctx.restore();
+          }
+        }
+        if (flight) join(flight.old, 1 - ease);
+        join(edges, ease);
+        function write(x, y, msg, color, size, alpha, bold = false) {
+          ctx.save();
+          ctx.font = (bold ? "600 " : "500 ") + size + "px " + sans;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.strokeStyle = "#f5f8fb";
+          ctx.lineWidth = 3.8;
+          ctx.lineJoin = "round";
+          ctx.globalAlpha = alpha;
+          ctx.strokeText(msg, x, y);
+          ctx.fillStyle = color;
+          ctx.fillText(msg, x, y);
+          ctx.restore();
+        }
+        nodes.sort((a, b) => b.s - a.s || b.z - a.z);
+        for (let v of nodes) if (v.s > 1.5) textAreas.push([v.x - 6, v.y - 6, v.x + 6, v.y + 6]);
+        for (let v of nodes)
+          if (v.s <= 1.5) textAreas.push([v.x - v.r - 4, v.y - v.r - 4, v.x + v.r + 4, v.y + v.r + 4]);
+        for (let b of captions) {
+          let { x, y, msg, sz, opacity, col } = b;
+
+          write(x, y, msg, col, sz, opacity, true);
+          let w = (msg.length * sz) / 2;
+          textAreas.push([x - w, y - 7, x + w, y + 7]);
+        }
+        let far = [];
+        for (let v of nodes) {
+          let { n, x, y, r, s, alpha } = v;
+          if (alpha < 0.015 || x < -150 || x > W + 150 || y < -150 || y > H + 150) continue;
+          let center = s < 0.5,
+            lit = n === hot,
+            link =
+              edges.find((e) => (e.a === n && e.b === cur) || (e.b === n && e.a === cur)) ||
+              edges.find((e) => e.b === n || e.a === n),
+            col = center ? "#1c3657" : C[link?.list[0].i ?? 1],
+            sub = link?.list.length > 1 ? C[link.list[1].i] : null;
+          if (
+            !center &&
+            hot &&
+            hot !== n &&
+            !edges.some((e) => (e.a === hot && e.b === n) || (e.b === hot && e.a === n))
+          )
+            alpha *= 0.61;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          if (s > 1.5 && r < 11) {
+            if (lit) r = max(r, 8);
+            circ(ctx, x, y, r * 0.86, col, true);
+            if (lit) circ(ctx, x, y, r * 1.4, col);
+            far.push({ ...v, col, r, alpha, lit });
+          } else {
+            const [w, h] = dims(n, r, s);
+            let lines = [n],
+              fs = min(center ? 23 : 17, r * 0.39, (1.74 * w) / n.length, h * 0.78);
+            if (fs < (sm ? 11 : 12) && n.length > 4) {
+              const k = Math.ceil(n.length / 2);
+              lines = [n.slice(0, k), n.slice(k)];
+              fs = min(15, r * 0.37, (w * 1.78) / k, h * 0.72);
+            }
+            ctx.beginPath();
+            ctx.roundRect(x - w, y - h, w * 2, h * 2, min(10, h * 0.33));
+            ctx.shadowColor = lit ? "#3772ab45" : "#234e7b19";
+            ctx.shadowBlur = lit ? 15 : 6;
+            ctx.shadowOffsetY = 3;
+            ctx.fillStyle = center ? "#172f53" : "#ffffff";
+            ctx.fill();
+            ctx.shadowBlur = ctx.shadowOffsetY = 0;
+            ctx.lineWidth = lit ? 2.6 : 1.25;
+            ctx.strokeStyle = center ? "#172f53" : col + "c2";
+            ctx.stroke();
+            if (sub) {
+              ctx.beginPath();
+              ctx.moveTo(x - w * 0.44, y + h);
+              ctx.lineTo(x + w * 0.44, y + h);
+              ctx.strokeStyle = sub;
+              ctx.lineWidth = 2.6;
+              ctx.stroke();
+            }
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = center ? "white" : "#192d46";
+            ctx.font = "600 " + fs + "px " + sans;
+            lines.forEach((line, i) =>
+              ctx.fillText(line, x, y + (i - (lines.length - 1) / 2) * fs * 1.16, w * 1.88),
+            );
+            if (dist[n] != null) rects.push({ x, y, n, r: h + 2, w: w + 2 });
+          }
+          ctx.restore();
+          if (s > 1.5 && dist[n] != null) rects.push({ x, y, n, r: sm ? 13 : 10 });
+        }
+        for (let v of far.sort((a, b) => b.lit - a.lit || a.s - b.s)) {
+          let { n, x, y, r, lit, alpha } = v;
+          if (!lit && sm && v.s >= 2.9 && far.length > 32) continue;
+          let sz = lit ? 14 : sm ? 10.5 : v.s < 2.5 ? 13 : 11.5,
+            w = (sz * n.length) / 2 + 3;
+          for (let [xx, yy] of [
+            [x, y + r + 12],
+            [x, y - r - 12],
+            [x + w + 10, y],
+            [x - w - 10, y],
+          ]) {
+            if (
+              (!sm && yy < 128 && xx < 370) ||
+              xx < w ||
+              xx > viewW - w ||
+              yy < topY - 5 ||
+              yy > botY + 5
+            )
+              continue;
+            if (
+              !lit &&
+              textAreas.some(([a, b, c, d]) => a < xx + w && b < yy + 8 && c > xx - w && d > yy - 8)
+            )
+              continue;
+            write(xx, yy, n, lit ? "#172f53" : "#364f6d", sz, min(1, alpha * 1.1));
+            textAreas.push([xx - w, yy - 8, xx + w, yy + 8]);
+            if (n in dist) rects.unshift({ n, x: xx, y: yy, w, r: 9 });
+            break;
+          }
+        }
+      }
+      let prevClock = 0;
+      function loop(clock) {
+        let dt = min(0.07, (clock - prevClock) / 1000);
+        if (
+          dirty ||
+          flight ||
+          (moving && dt >= 0.029) ||
+          abs(zoom - aim) + abs(yaw - spin) + abs(pitch - tilt) > 0.0001
+        ) {
+          prevClock = clock;
+          if (moving) now += dt;
+          let w = moving ? 1 - Math.exp(-dt * 15) : 1;
+          zoom = mix(zoom, aim, w);
+          yaw = mix(yaw, spin, w);
+          pitch = mix(pitch, tilt, w);
+          if (!moving) flight = null;
+          diagram(now, clock);
+          dirty = false;
+        }
+        requestAnimationFrame(loop);
+      }
+      function panel(f = !openPanel) {
+        openPanel = f;
+        $("detail").classList.toggle("hidden", !f);
+        $("detail").inert = !f;
+        $("sheetbg").classList.toggle("on", f && !wide);
+        if (wide) scenes();
+      }
+      function menu() {
+        $("prev").disabled = !at;
+        $("next").disabled = at >= trail.length - 1;
+        $("crumb").innerHTML = trail
+          .slice(max(0, at - 2), at + 1)
+          .map((n) => "<button onclick=\"go('" + n + "')\">" + n + "</button>")
+          .join(icon("forward"));
+        document
+          .querySelectorAll("nav button")
+          .forEach((b) => b.classList.toggle("sel", b.textContent === cur));
+        $("filters").innerHTML =
+          family
+            .map(
+              (f, i) =>
+                '<button class="' +
+                (active[i] ? "" : "off") +
+                '" aria-pressed="' +
+                active[i] +
+                '" onclick="filterEdge(' +
+                i +
+                ')"><span style="color:' +
+                C[i] +
+                '">' +
+                ["━━", "┄┄", "····"][i] +
+                "</span>" +
+                f +
+                "</button>",
+            )
+            .join("") + '<i class="div"></i><button onclick="filterEdge(-1)">全て</button>';
+        $("depth").innerHTML =
+          "<label>奥行き</label>" +
+          [1, 2, 3, 4]
+            .map(
+              (i) =>
+                '<button title="' +
+                i +
+                '本先まで" aria-pressed="' +
+                (level === i) +
+                '" class="' +
+                (level === i ? "lit" : "") +
+                '" onclick="depthTo(' +
+                i +
+                ')">' +
+                i +
+                "</button>",
+            )
+            .join("");
+        $("pill").innerHTML = cur + "　詳細 " + icon("forward");
+        let d = D[cur],
+          contents = "",
+          near = E.filter((e) => e.a === cur || e.b === cur);
+        for (let n of selected) {
+          let rel = near.filter((e) => active[e.i] && (e.a === n || e.b === n)),
+            c = C[rel[0].i],
+            side = rel
+              .map((e) => {
+                let [a, b] = sides(e),
+                  out = e.a === cur;
+                return (
+                  '<span style="color:' +
+                  C[e.i] +
+                  '">' +
+                  (e.i === 0
+                    ? (out ? "→ " : "← ") + e.l
+                    : (e.l === "索引" ? "索引 " : e.i === 2 ? e.l + " " : "") +
+                      (out ? a + " → " + b : b + " ← " + a)) +
+                  "</span>"
+                );
+              })
+              .join("<br>");
+          contents +=
+            '<button class="rel" data-node="' +
+            n +
+            '" onclick="go(\'' +
+            n +
+            '\')"><b><i class="dot" style="color:' +
+            c +
+            '"></i>' +
+            n +
+            "</b><small>" +
+            side +
+            "</small></button>";
+        }
+        const refs = (d.sources || [])
+          .map((s) =>
+            /^(?:MN|SN|AN|DN)\d+(?:_\d+)?$/.test(s)
+              ? '<a rel="noopener" href="https://www.dhammatalks.org/suttas/' +
+                s.slice(0, 2) +
+                "/" +
+                s +
+                '.html" target="_blank">' +
+                s.replace("_", ".") +
+                " ↗</a>"
+              : escapeText(s),
+          )
+          .join(" ");
+        $("desc").innerHTML =
+          "<h1>" +
+          cur +
+          "</h1><p>" +
+          escapeText(d.summary) +
+          '</p><div class="line"></div><div class="rc minor"><span>直接の関係</span><span>' +
+          selected.length +
+          " 件</span></div>" +
+          (contents || '<button class="rel" onclick="filterEdge(-1)">すべての関係を表示</button>') +
+          '<div class="line"></div>' +
+          (refs ? '<div class="minor">出典</div>' + refs : "") +
+          '<button id="agent" onclick="copyContext()">この項目と関係をコピー</button><details id="cli"><summary>エージェント用 JSON</summary><p>要約は320文字、関係先は11件まで。フィルターにかかわらず全種類が対象です。</p><pre></pre></details><details><summary>YAML を表示</summary><pre>' +
+          escapeText(Y[cur]) +
+          "</pre></details>";
+        $("cli").querySelector("pre").textContent = contextJSON();
+        $("detail").scrollTop = 0;
+        document.querySelectorAll(".rel[data-node]").forEach((b) => {
+          b.onpointerenter = () => highlight(b.dataset.node);
+          b.onpointerleave = () => highlight("");
+        });
+      }
+      function contextJSON() {
+        const distance = new Map([[cur, 0]]),
+          edges = [];
+        const original = Array.from(D[cur].summary);
+        let truncated = original.length > 320;
+        for (const edge of links) {
+          if (edge.from !== cur && edge.to !== cur) continue;
+          const neighbor = edge.from === cur ? edge.to : edge.from;
+          if (edges.length >= 24 || (!distance.has(neighbor) && distance.size >= 12)) {
+            truncated = true;
+            continue;
+          }
+          if (neighbor !== cur) distance.set(neighbor, 1);
+          edges.push(edge);
+        }
+        return JSON.stringify(
+          {
+            selector: ["nodes", cur],
+            summary: original.slice(0, 320).join(""),
+            distance: Object.fromEntries(distance),
+            edges,
+            truncated,
+          },
+          null,
+          2,
+        );
+      }
+      async function copyContext() {
+        try {
+          await navigator.clipboard.writeText(contextJSON());
+          msg("要約と関係をコピーしました");
+        } catch {
+          $("cli").open = true;
+          const range = document.createRange();
+          range.selectNodeContents($("cli").querySelector("pre"));
+          const sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          msg("選択したJSONをコピーしてください");
+        }
+      }
+      function go(n, add = true) {
+        if (!wide && openPanel) panel(false);
+        if (add && cur !== n) {
+          trail.splice(at + 1);
+          trail.push(n);
+          at++;
+        }
+        cur = n;
+        highlight("");
+        resetView();
+        layout();
+        menu();
+      }
+      function step(v) {
+        if (trail[at + v]) go(trail[(at += v)], false);
+      }
+      function home() {
+        active.fill(true);
+        level = 3;
+        go(root);
+      }
+      function filterEdge(i) {
+        if (i < 0) active.fill(true);
+        else {
+          active[i] = !active[i];
+          if (!active.some(Boolean)) active.fill(true);
+        }
+        highlight("");
+        layout();
+        menu();
+      }
+      function depthTo(i) {
+        level = i;
+        layout();
+        menu();
+      }
+      function zoomBy(f) {
+        aim = f ? clamp(aim * f, 0.45, 2.55) : 1;
+        $("zoom").textContent = round(aim * 100) + "%";
+        dirty = true;
+      }
+      function resetView() {
+        spin = tilt = 0;
+        zoomBy(0);
+      }
+      function highlight(n, id = "") {
+        hot = n;
+        hoverEdge = id;
+        dirty = true;
+        stage.style.cursor = n ? "pointer" : "grab";
+      }
+      function hit(x, y) {
+        let n = [...rects]
+          .reverse()
+          .find((p) =>
+            p.w ? abs(p.x - x) < p.w && abs(p.y - y) < p.r : hypot(x - p.x, y - p.y) < p.r,
+          );
+        if (n) return n.n;
+        return "";
+      }
+      function edgeHit(x, y) {
+        for (let { a, b, e } of bonds) {
+          let dx = b[0] - a[0],
+            dy = b[1] - a[1],
+            t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy));
+          if (hypot(a[0] + t * dx - x, a[1] + t * dy - y) < 9) return e;
+        }
+      }
+      let fingers = new Map(),
+        start = null,
+        pinch = 0;
+      const fingerGap = () => {
+        let [a, b] = fingers.values();
+        return hypot(a[0] - b[0], a[1] - b[1]);
+      };
+      stage.onpointerdown = (e) => {
+        let { clientX: x, clientY: y } = e;
+        stage.setPointerCapture(e.pointerId);
+        fingers.set(e.pointerId, [x, y]);
+        start = { x, y, n: hit(x, y), drag: fingers.size > 1 };
+        if (start.drag) pinch = fingerGap();
+        stage.style.cursor = "grabbing";
+      };
+      stage.onpointermove = (e) => {
+        let { clientX: x, clientY: y } = e,
+          p = fingers.get(e.pointerId);
+        if (!p) {
+          let n = hit(x, y),
+            ed = !n && edgeHit(x, y);
+          highlight(n, ed ? ed.a + "~" + ed.b : "");
+          stage.title = ed
+            ? ed.list
+                .map(
+                  (v) => v.a + "（" + sides(v)[0] + "）→ " + v.b + "（" + sides(v)[1] + "） · " + v.l,
+                )
+                .join("\n")
+            : n;
+          return;
+        }
+        fingers.set(e.pointerId, [x, y]);
+        if (fingers.size > 1) {
+          let g = fingerGap();
+          zoomBy(g / max(1, pinch));
+          pinch = g;
+          return;
+        }
+        if (!start) return;
+        if (hypot(x - start.x, y - start.y) > 4) start.drag = true;
+        if (start.drag) {
+          hot = hoverEdge = "";
+          spin = clamp(spin + (x - p[0]) * 0.005, -1.13, 1.13);
+          tilt = clamp(tilt - (y - p[1]) * 0.005, -1.03, 1.03);
+          dirty = true;
+        }
+      };
+      stage.onpointerup = (e) => {
+        let t = start;
+        fingers.delete(e.pointerId);
+        start = null;
+        highlight("");
+        if (t && !t.drag && t.n) {
+          if (t.n === cur) panel();
+          else go(t.n);
+        }
+      };
+      stage.onpointercancel = (e) => {
+        fingers.delete(e.pointerId);
+        start = null;
+      };
+      stage.onpointerleave = () => highlight("");
+      stage.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          zoomBy(Math.exp(-clamp(e.deltaY, -90, 90) * 0.0022));
+        },
+        { passive: false },
+      );
+      function indexOpen() {
+        $("query").value = "";
+        renderIndex();
+        $("indexDialog").showModal();
+        $("query").focus();
+      }
+      function renderIndex() {
+        let s = $("query").value.trim().toLowerCase(),
+          l = s
+            ? { 検索結果: names.filter((n) => (n + " " + D[n].summary).toLowerCase().includes(s)) }
+            : { 開始点: pins, 全項目: names };
+        $("hits").innerHTML = Object.entries(l)
+          .map(
+            ([h, v]) =>
+              '<div class="minor">' +
+              h +
+              "</div>" +
+              (v.length
+                ? v
+                    .map(
+                      (n) =>
+                        "<button onclick=\"indexDialog.close();go('" + n + "')\">" + n + "</button>",
+                    )
+                    .join("")
+                : "該当する項目がありません"),
+          )
+          .join("");
+      }
+      $("query").onkeydown = (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          $("hits").querySelector("button")?.click();
+        }
+      };
+      document.onkeydown = (e) => {
+        if (document.querySelector("dialog[open]")) return;
+        if (e.key === "/") {
+          e.preventDefault();
+          indexOpen();
+        }
+        if (e.key === "Escape" && openPanel) panel(false);
+        if (e.key === "0") resetView();
+        if (e.key === "ArrowLeft") step(-1);
+        if (e.key === "ArrowRight") step(1);
+      };
+      function fullscreen() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else
+          document.documentElement.requestFullscreen().catch(() => msg("全画面表示を利用できません"));
+      }
+      if (!document.fullscreenEnabled) $("full").style.display = "none";
+      let timer;
+      function msg(v) {
+        $("toast").textContent = v;
+        $("toast").style.opacity = 1;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($("toast").style.opacity = 0), 1700);
+      }
+      function toggleMotion(first = false) {
+        if (!first) moving = !moving;
+        $("motion").innerHTML = icon(moving ? "pause" : "play");
+        $("motion").title = moving ? "アニメーションを停止" : "アニメーションを再生";
+        dirty = true;
+        if (!first) msg(moving ? "アニメーションを再生" : "アニメーションを停止");
+      }
+      $("key").innerHTML = [
+        "分析　状態・発生条件・目的・手段",
+        "包含　親 → 子",
+        "条件　条件 → 成立する項目",
+      ]
+        .map((v, i) => '<div style="color:' + C[i] + ';margin:6px 0">' + v + "</div>")
+        .join("");
+      let resizeTimer;
+      onresize = () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (wide !== innerWidth > 970) panel(innerWidth > 970);
+          scenes();
+          menu();
+        }, 80);
+      };
+      scenes();
+      panel(openPanel);
+      menu();
+      toggleMotion(true);
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
