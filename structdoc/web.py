@@ -9,7 +9,13 @@ from .core import DocumentError, MAX_FILE_BYTES
 def create_http(workspace,port=0):
     token=secrets.token_urlsafe(32)
     page=files("structdoc").joinpath("ui.html").read_text(encoding="utf-8").replace("__STRUCTDOC_TOKEN__",token).encode()
-    operations={k:getattr(workspace,k) for k in ("files","index","read","search","preview","apply")}
+    from .graph import render_map
+    operations={k:getattr(workspace,k) for k in ("files","graph","index","read","search","preview","apply")}
+
+    def snapshot(file, node=None):
+        return {"html": render_map(workspace.load(file), node)}
+
+    operations["map"] = snapshot
 
     class Handler(BaseHTTPRequestHandler):
         def allowed(self):

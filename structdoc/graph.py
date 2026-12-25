@@ -1,0 +1,122 @@
+"""Bounded navigation and human-readable snapshots from a StructDoc YAML graph."""
+
+from collections import deque
+from graphlib import CycleError, TopologicalSorter
+from importlib.resources import files
+import json
+import re
+import yaml
+
+from .core import DocumentError
+
+# Edge direction: analysis -> role, parent -> child, condition -> dependent.
+FAMILIES = {
+    "analysis": ("state", "origin", "goal", "path"),
+    "containment": ("parent_part_of", "parent_theme"),
+    "condition": ("condition_object", "condition_support"),
+}
+RELATIONS = {key: family for family, keys in FAMILIES.items() for key in keys}
+ID = re.compile(r"[\w一-龥々ぁ-んァ-ヶー][\w .・()（）/+ー々-]{0,47}")
+
+
+def strings(values):
+    return isinstance(values, list) and all(isinstance(v, str) for v in values)
+
+
+def load_graph(doc):
+    if doc.format != "yaml":
+        raise DocumentError("Expected a StructDoc graph YAML file")
+    # Workspace.load has already rejected duplicate keys and aliases.
+    try:
+        data = yaml.safe_load(doc.source)
+    except yaml.YAMLError as e:
+        raise DocumentError("Invalid graph YAML") from e
+    if not isinstance(data, dict) or data.get("schema") != "structdoc.graph/v1":
+        raise DocumentError("Expected schema: structdoc.graph/v1")
+    nodes = data.get("nodes")
+    if not isinstance(nodes, dict) or not nodes:
+        raise DocumentError("Expected a non-empty nodes mapping")
+    pins = data.get("pins", [])
+    if not strings(pins) or any(n not in nodes for n in pins):
+        raise DocumentError("Invalid graph pins")
+    edges = []
+    parents = TopologicalSorter()
+    for name, row in nodes.items():
+        if (not isinstance(name, str) or not ID.fullmatch(name) or
+                name.strip() != name or name in {"__proto__", "prototype", "constructor"}):
+            raise DocumentError("Invalid node identifier")
+        if (not isinstance(row, dict) or not isinstance(row.get("summary"), str)
+                or not strings(row.get("sources", []))):
+            raise DocumentError(f"Invalid summary or sources in {name}")
+        for key, values in row.items():
+            if key in ("summary", "sources"):
+                continue
+            if key not in RELATIONS or not strings(values) or len(values) != len(set(values)):
+                raise DocumentError(f"Invalid relation in {name}")
+            for raw in values:
+                other = raw[2:-2]
+                if raw != f"[[{other}]]" or other not in nodes:
+                    raise DocumentError(f"Unresolved link in {name}.{key}")
+                a, b = (name, other) if RELATIONS[key] == "analysis" else (other, name)
+                edges.append({"from": a, "type": key, "to": b})
+                if RELATIONS[key] == "containment":
+                    parents.add(b, a)
+    try:
+        parents.prepare()
+    except CycleError as e:
+        raise DocumentError("Containment cycle") from e
+    return nodes, edges, pins
+
+
+def neighborhood(doc, node, depth=1, family="all", max_nodes=12, max_chars=320):
+    if not isinstance(node, str) or family not in ("all", *FAMILIES):
+        raise DocumentError("Invalid node or relation family")
+    for value, low, high in [(depth, 0, 3), (max_nodes, 1, 64), (max_chars, 0, 2000)]:
+        if type(value) is not int or not low <= value <= high:
+            raise DocumentError(f"Expected an integer in {low}..{high}")
+    nodes, edges, _ = load_graph(doc)
+    if node not in nodes:
+        raise DocumentError("Unknown graph node")
+    graph = {n: [] for n in nodes}
+    for edge in edges:
+        if family == "all" or RELATIONS[edge["type"]] == family:
+            for n in (edge["from"], edge["to"]):
+                graph[n].append(edge)
+    queue = deque([node])
+    seen = {node: 0}
+    links = []
+    used = set()
+    text = nodes[node]["summary"]
+    truncated = bool(max_chars and len(text) > max_chars)
+    while queue:
+        n = queue.popleft()
+        if seen[n] >= depth:
+            continue
+        for edge in graph[n]:
+            if id(edge) in used:
+                continue
+            other = edge["to"] if edge["from"] == n else edge["from"]
+            if len(links) >= 2 * max_nodes or (other not in seen and len(seen) >= max_nodes):
+                truncated = True
+                continue
+            used.add(id(edge))
+            links.append(edge)
+            if other not in seen:
+                seen[other] = seen[n] + 1
+                queue.append(other)
+    # Return names and typed edges only beyond the selected summary.
+    return {"version": doc.version, "selector": ["nodes", node], "summary": text[:max_chars],
+            "distance": seen, "edges": links, "truncated": truncated}
+
+
+def render_map(doc, node=None):
+    nodes, edges, pins = load_graph(doc)
+    if node is not None and (not isinstance(node, str) or node not in nodes):
+        raise DocumentError("Unknown graph node")
+    source = {n: yaml.safe_dump(row, allow_unicode=True, sort_keys=False)
+              for n, row in nodes.items()}
+    payload = {"nodes": nodes, "edges": edges, "source": source,
+               "pins": pins or [next(iter(nodes))], "focus": node}
+    template = files("structdoc").joinpath("map.html").read_text(encoding="utf-8")
+    safe_json = json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c")
+    return template.replace("__MAP_DATA__", safe_json)

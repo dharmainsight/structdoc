@@ -17,6 +17,12 @@ Windowsで `python` が使えない場合は、インストール時に `py -3` 
 
 `--root` に対象リポジトリのパスを指定すれば、その中のMarkdownとYAMLを操作できます。UIサーバーはループバックアドレスのみにバインドします。終了するには Ctrl+C を押してください。
 
+## 関係マップ
+
+`demo/workflow.yaml` は業務上の課題と手順、`demo/dhamma.yaml` は複数の体系がつながる例です。ブラウザでファイルを選び「関係マップを開く」を押すと、項目を中心に分析・包含・条件の関係をたどれます。
+
+エージェントは `structdoc --root demo graph workflow.yaml 事前確認` で起点の要約と周囲の名前・関係だけを取得できます。MCP からも同じ操作が可能です。[関係の定義と取得範囲](GRAPH.md) を参照してください。
+
 ## 構造とアドレス
 
 パスはJSON配列で表します。Markdownでは見出し名の階層、YAMLではキーと配列インデックスを使用します。
@@ -48,7 +54,7 @@ YAMLは指定ノードの値または子ツリーを置換します。元のテ�
 
 ## CLI
 
-コマンドはJSONを返します。見やすく整形するには `--pretty` をコマンド名の前に指定します。以下の引用符はPOSIXシェルおよびPowerShell 7の構文を想定しています。
+HTMLを書き出す map 以外の文書操作コマンドはJSONを返します。見やすく整形するには `--pretty` をコマンド名の前に指定します。以下の引用符はPOSIXシェルおよびPowerShell 7の構文を想定しています。
 
 ### 構造を見る
 
@@ -119,11 +125,12 @@ stdio方式の設定例です。
 
 ## 共通API
 
-CLI、MCP、HTTP UIは同じ `Workspace` エンジンを使用します。
+CLI、MCP、HTTP UIの文書操作は同じ `Workspace` エンジンを使用します。
 
 | 操作 | 主な入力 |
 |---|---|
 | files | glob |
+| graph | file, node, family, depth, max_nodes, max_chars |
 | index | file, selector, depth, occurrence, max_nodes |
 | read | file, selector, depth, occurrence, max_chars, max_nodes, source |
 | search | query, file, glob, selector, regex, scope, limit |
@@ -151,7 +158,7 @@ HTTPのエンドポイントは `POST /api/{操作名}` です。引数をJSON�
 - YAMLの複数文書、アンカー・エイリアス、複雑なマッピングキー、同名キーは未対応です。PyYAMLの型解釈に依存します。Markdownのfrontmatterは前置きとして保持しますが、個別のYAMLノードには展開しません。
 - 正規表現による検索はローカルの信頼できる入力を前提とします。検索時間の厳密な上限は設けていません。
 - ツール内部ではファイル全体を読み込みます。エージェントに返す情報の範囲だけを制限する設計であり、ディスクの部分読み込みやコンテキストからの既読情報削除を保証するものではありません。
-- 現バージョンは試作です。ブラウザUIはHTTP APIとJavaScript構文を検証しましたが、実ブラウザの描画確認は環境に実行可能なブラウザがないため実施できていません。Windows上の動作は未検証です。
+- 現バージョンは試作です。関係マップの起動・描画はChromiumで確認しています。Windows上の動作は未検証です。
 
 ## テスト
 

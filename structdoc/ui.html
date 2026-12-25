@@ -15,7 +15,8 @@
 <div class="layout">
 <aside>
 <section class="section"><div class="heading-row"><h2>ファイル</h2><button id="refresh" title="再読み込み">更新</button></div>
-<select id="file" aria-label="ファイル"></select></section>
+<select id="file" aria-label="ファイル"></select>
+<button id="map" style="margin-top:9px" hidden>関係マップを開く ↗</button></section>
 <section class="section"><div class="heading-row"><h2>構造</h2><span class="muted">同名パスは集約</span></div><div id="tree" class="tree"></div></section>
 <section class="section"><h2>検索</h2><form id="search-form">
 <input id="query" aria-label="検索語" placeholder="名前・パス・本文を検索">
@@ -84,6 +85,7 @@ async function selectPath(path){
  const r=await api("read",{file,selector:path,depth:Number($("depth").value),max_chars:20000,max_nodes:300,render:true});
  if(request!==currentRead||atFile!==file)return;
  version=r.version;format=r.format;
+ $("map").hidden=format!=="yaml"||!(selected[0]==="nodes"||[...$("tree").querySelectorAll(".tree-item")].some(row=>row.dataset.path===key(["nodes"])));
  $("crumb").textContent=file+"  /  "+pathText(path);$("title").textContent=path.length?String(path.at(-1)):file;
  $("match").textContent=r.match_count+" 件の一致";$("budget").textContent=r.truncated?"表示上限あり":r.returned_nodes+" ノード";
  const content=$("content");content.replaceChildren();r.nodes.forEach(n=>drawNode(n,content));
@@ -107,6 +109,17 @@ async function refresh(){
  $("file").value=next;await openFile(next);
  if(r.truncated)fail(Error("ファイル一覧は上限1000件です。"));
 }
+$("map").onclick=async()=>{
+ const tab=window.open("about:blank","_blank");
+ if(!tab)return fail(Error("新しいタブを許可してください。"));
+ tab.opener=null;
+ try{
+  const r=await api("map",{file,node:selected[0]==="nodes"?selected[1]:null});
+  const url=URL.createObjectURL(new Blob([r.html],{type:"text/html;charset=utf-8"}));
+  tab.location.replace(url);
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){tab.close();fail(e)}
+};
 $("file").onchange=()=>openFile($("file").value).catch(fail);
 $("refresh").onclick=()=>refresh().catch(fail);
 $("depth").onchange=()=>selectPath(selected);

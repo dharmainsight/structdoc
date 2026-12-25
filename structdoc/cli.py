@@ -30,6 +30,17 @@ def main(argv=None):
         if operation=="read":
             p.add_argument("--max-chars",type=int,default=12000)
             p.add_argument("--source",action="store_true",help="YAML raw subtree; requires depth=-1")
+    from .graph import FAMILIES
+    p=sub.add_parser("graph", help="Read only the focused summary and nearby typed links")
+    p.add_argument("file")
+    p.add_argument("node")
+    p.add_argument("--family", choices=["all", *FAMILIES], default="all")
+    p.add_argument("--depth", type=int, default=1)
+    p.add_argument("--max-nodes", type=int, default=12)
+    p.add_argument("--max-chars", type=int, default=320)
+    p=sub.add_parser("map", help="Print a standalone HTML map for a graph YAML file")
+    p.add_argument("file")
+    p.add_argument("--node")
     p=sub.add_parser("search")
     p.add_argument("query")
     p.add_argument("--file")
@@ -58,6 +69,11 @@ def main(argv=None):
         pretty=options.pop("pretty")
         command=options.pop("command")
         w=Workspace(root)
+        if command == "map":
+            from .graph import render_map
+            html = render_map(w.load(options["file"]), options["node"])
+            sys.stdout.buffer.write(html.encode("utf-8"))
+            return 0
         if command=="serve":
             from .web import serve
             serve(w,**options)

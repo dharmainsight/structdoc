@@ -441,6 +441,10 @@ class Workspace:
             raise DocumentError("File exceeds 4 MiB limit")
         return Document(p,raw)
 
+    def graph(self, file, node, depth=1, family="all", max_nodes=12, max_chars=320):
+        from .graph import neighborhood
+        return neighborhood(self.load(file), node, depth, family, max_nodes, max_chars)
+
     def index(self,file,selector=None,depth=1,occurrence=None,max_nodes=200):
         return self.load(file).view([] if selector is None else selector,depth,False,occurrence,1,max_nodes)
 
