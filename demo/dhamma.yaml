@@ -695,13 +695,13 @@ nodes:
     - MN10
     parent_part_of:
     - '[[身念処]]'
-  四界分別観:
+  四界分別:
     summary: 身体の性質を地・水・火・風の四つから観察する。
     sources:
     - MN10
     parent_part_of:
     - '[[身念処]]'
-  九墓地観:
+  九相観:
     summary: 墓地で朽ちていく遺体の九つの様相を観察し、自分の身体も同じ変化を免れないと知る。
     sources:
     - MN10
