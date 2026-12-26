@@ -1,4 +1,5 @@
 import unittest
+from itertools import combinations
 from pathlib import Path
 
 from structdoc import DocumentError, Workspace
@@ -27,6 +28,28 @@ class FourRelations(unittest.TestCase):
         self.assertEqual(load_graph(self.w.load("dhamma.yaml"), include_evidence=True)[:2],
                          load_graph(self.w.load("bodhipakkhiya/terms.yaml"), include_evidence=True)[:2])
 
+    def test_wisdom_index_and_objects(self):
+        peers = {"慧根", "慧力", "正見", "択法覚支"}
+        _, edges, _ = load_graph(self.w.load("dhamma.yaml"))
+        pairs = [frozenset((e["from"], e["to"])) for e in edges
+                 if e["type"] == "index" and e["from"] in peers and e["to"] in peers]
+        self.assertCountEqual(pairs, map(frozenset, combinations(peers, 2)))
+        for e in edges:
+            if e["type"] == "subject_object" and "四聖諦" in (e["from"], e["to"]):
+                self.assertFalse(peers & {e["from"], e["to"]})
+
+    def test_faculties_and_powers(self):
+        children = {"信": ["四預流支"], "精進": ["四正勤"], "念": ["四念処"],
+                    "定": ["初禅", "第二禅", "第三禅", "第四禅"], "慧": ["四聖諦"]}
+        _, edges, _ = load_graph(self.w.load("dhamma.yaml"), include_evidence=True)
+        for suffix, source in [("根", "SN48_8"), ("力", "AN5_15")]:
+            for stem, targets in children.items():
+                parent = stem + suffix
+                links = [e for e in edges if e["from"] == parent and e["type"] == "parent_part_of"]
+                self.assertCountEqual([e["to"] for e in links], targets, parent)
+                for edge in links:
+                    self.assertIn(source, edge["evidence"]["sources"])
+
     def test_nidanas(self):
         names = "無明 行 識 名色 六処 触 受 愛（渇愛） 取 有 生 老死".split()
         expected = set(zip(names,names[1:])) | {("名色","識")}
@@ -46,6 +69,7 @@ class FourRelations(unittest.TestCase):
             self.assertEqual(set(info["distance"]), peers)
         for name, parent in zip(["勤神足","精進根","精進力","精進覚支"],["四神足","五根","五力","七覚支"]):
             info = self.w.graph("dhamma.yaml", name, family="hierarchy")
-            self.assertEqual(set(info["distance"]), {parent,name})
+            children = {"四正勤"} if name in {"精進根", "精進力"} else set()
+            self.assertEqual(set(info["distance"]), {parent, name} | children)
         with self.assertRaises(DocumentError):
             self.w.graph("dhamma.yaml", "正見", family="analysis")
