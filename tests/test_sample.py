@@ -14,4 +14,6 @@ class SampleTest(unittest.TestCase):
                           if rows[a][0] == "正思惟" and k == "parent_part_of"},
                          {"離欲", "無瞋", "無害"})
         self.assertNotIn("__MAP_DATA__", bundle["native"])
-        self.assertIn("十二因縁", bundle["native"])
+        self.assertIn("十二因縁", [row[0] for row in rows])
+        self.assertTrue("十二因縁" in bundle["native"] or
+                        r"\u5341\u4e8c\u56e0\u7e01" in bundle["native"])
