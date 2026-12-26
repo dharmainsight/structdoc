@@ -20,10 +20,12 @@ class SampleTest(unittest.TestCase):
         self.assertTrue("十二因縁" in bundle["native"] or
                         r"\u5341\u4e8c\u56e0\u7e01" in bundle["native"])
         ids = {row[0]: i for i, row in enumerate(rows)}
+        self.assertIn([ids["安那般那念"], ids["入出息"], "subject_object"], terms["edges"])
+        self.assertIn([ids["安那般那念"], ids["四念処"], "cause"], terms["edges"])
         for group, factors, source in [
             ("四預流支", "親近善士 聴聞正法 如理作意 法随法行", "SN55_5"),
             ("四不壊浄", "仏不壊浄 法不壊浄 僧不壊浄 戒不壊浄", "SN55_1"),
-            ("身念処", "入出息 行住坐臥 正知 不浄観 四界分別観 九墓地観", None),
+            ("身念処", "安那般那念 行住坐臥 正知 不浄観 四界分別観 九墓地観", None),
             ("心念処", "有貪心・離貪心 有瞋心・離瞋心 有痴心・離痴心 収縮心・散乱心 "
                      "広大心・非広大心 有上心・無上心 定心・不定心 解脱心・未解脱心", None),
             ("六内外処", "眼・色 耳・声 鼻・香 舌・味 身・触 意・法", None),
