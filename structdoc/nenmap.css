@@ -9,6 +9,7 @@
   --c0: #ffbf79;
   --c1: #78c4ff;
   --c2: #58dfbe;
+  --c3: #dfb1ff;
   --frame: min(1192px, calc(100vw - 64px));
   isolation: isolate;
   position: relative;
@@ -847,3 +848,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 .km-evidence summary { cursor: pointer; color: var(--accent); }
 .km-evidence a { display: inline-block; padding: 6px 0; color: var(--accent); }
+
+.km-peers:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+  color: var(--c3);
+  scrollbar-width: thin;
+}
+body.site-page .tbi-kmap .km-peers button {
+  flex: none;
+  font-size: 13px;
+  color: #f3e4ff !important;
+  background: #34274b !important;
+  border: 1px solid #ad7bd8 !important;
+  padding: 5px 8px;
+  min-height: 34px;
+}
+.km-legend .km-line3 {
+  width: 8px;
+  height: 8px;
+  border: none;
+  transform: rotate(45deg);
+  background: var(--c3);
+}

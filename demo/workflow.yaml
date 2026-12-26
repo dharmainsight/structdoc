@@ -1,21 +1,24 @@
-schema: structdoc.graph/v1
+schema: structdoc.graph/v2
 pins: [レビュー待ち, 事前確認]
 nodes:
   レビュー待ち:
     summary: 変更を提出してからレビューが始まるまでの待ち時間を短くする。改善案を試すための架空の例。
-    state: ['[[確認待ちが長い]]']
-    origin: ['[[担当が不明]]']
-    goal: ['[[当日中に担当決定]]']
-    path: ['[[事前確認]]']
+    index: ['[[確認待ちが長い]]']
+    cause: ['[[担当が不明]]']
+    parent_part_of: ['[[レビュー工程]]']
+  レビュー工程:
+    summary: 依頼、担当者の確認、レビュー待ち、確認と回答の流れ。
   確認待ちが長い:
     summary: 依頼が届いても確認が始まらない。
   担当が不明:
     summary: 誰が確認を始めるか決まっていない。待ち時間が延びる要因の仮説。
   当日中に担当決定:
     summary: 依頼を受けた日に担当者が決まっている。
-    condition_support: ['[[担当者の指定]]']
+    cause: ['[[担当者の指定]]']
   事前確認:
     summary: 依頼するときに担当と確認箇所を決める。
+    subject_object: ['[[レビュー待ち]]']
+    parent_part_of: ['[[レビュー工程]]']
   担当者の指定:
     summary: 確認できる担当者を選ぶ。
     parent_part_of: ['[[事前確認]]']

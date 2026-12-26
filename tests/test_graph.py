@@ -25,9 +25,9 @@ class TestGraph(unittest.TestCase):
         self.assertIn("四聖諦", r["distance"])
         self.assertEqual(r["distance"]["正見"], 0)
         self.assertEqual(len(r["edges"]), len({tuple(e.values()) for e in r["edges"]}))
-        r = self.w.graph("dhamma.yaml", "正見", family="condition")
-        self.assertEqual(r["edges"], [
-            {"from": "四聖諦", "to": "正見", "type": "condition_object"}])
+        r = self.w.graph("dhamma.yaml", "正見", family="hierarchy")
+        self.assertEqual({(e["from"],e["to"]) for e in r["edges"]},
+                         {("八正道","正見"), ("正見","四聖諦")})
         self.assertEqual(len(self.w.graph("workflow.yaml", "レビュー待ち")["edges"]), 4)
 
     def test_limits(self):
@@ -59,12 +59,12 @@ class TestGraph(unittest.TestCase):
     def test_eight_factors(self):
         for n in ("正見", "正思惟", "正語", "正業", "正命", "正精進", "正念", "正定"):
             r = self.w.graph("dhamma.yaml", n)
-            self.assertTrue(any(e["type"] != "parent_theme" and "八正道" not in e.values()
+            self.assertTrue(any(e["type"] != "index" and "八正道" not in e.values()
                                 for e in r["edges"]), n)
 
     def test_shared_targets(self):
         for node, target in [("正念", "四念処"), ("正精進", "四正勤")]:
-            r = self.w.graph("dhamma.yaml", node, family="containment")
+            r = self.w.graph("dhamma.yaml", node, family="hierarchy")
             self.assertIn({"from": node, "type": "parent_part_of", "to": target}, r["edges"])
 
     def test_summary_is_data(self):

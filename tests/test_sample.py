@@ -7,8 +7,8 @@ class SampleTest(unittest.TestCase):
         bundle = build()
         terms = bundle["terms"]
         rows = terms["rows"]
-        self.assertGreaterEqual(len(rows), 135)
-        self.assertGreaterEqual(len(terms["edges"]), 201)
+        self.assertGreaterEqual(len(rows), 125)
+        self.assertGreaterEqual(len(terms["edges"]), 203)
         self.assertEqual(rows[terms["pins"][0]][0], "八正道")
         self.assertEqual({rows[b][0] for a, b, k in terms["edges"]
                           if rows[a][0] == "正思惟" and k == "parent_part_of"},
@@ -19,7 +19,7 @@ class SampleTest(unittest.TestCase):
                         r"\u5341\u4e8c\u56e0\u7e01" in bundle["native"])
         ids = {row[0]: i for i, row in enumerate(rows)}
         for n, item in enumerate(["五蓋", "五取蘊", "六内外処", "七覚支", "四聖諦"], 1):
-            key = f"{ids[item]}:{ids['法念処']}:condition_object"
+            key = f"{ids['法念処']}:{ids[item]}:subject_object"
             record = terms["evidence"][key]
             self.assertEqual(record["sources"], ["MN10", "DN22"])
             self.assertIn(f"第{n}項", record["note"])

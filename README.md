@@ -33,7 +33,7 @@ Windowsで `python` が使えない場合は、インストール時に `py -3` 
 
 ## NenMap で関係をたどる
 
-`demo/workflow.yaml` は業務上の課題と手順、`demo/dhamma.yaml` は複数の体系がつながる例です。ブラウザでファイルを選び「NenMap を開く」を押すと、項目を中心に論理・包含・条件の関係をたどれます。
+`demo/workflow.yaml` は業務上の課題と手順、`demo/dhamma.yaml` は複数の体系がつながる例です。ブラウザでファイルを選び「NenMap を開く」を押すと、因果、親子、主客の矢印をたどれます。索引では、選んだ項目と共通点のある語を紫色で強調します。
 
 エージェントは `structdoc --root demo graph workflow.yaml 事前確認` で起点の要約と周囲の名前・関係だけを取得できます。MCP からも同じ操作が可能です。[関係の定義と取得範囲](GRAPH.md) を参照してください。
 
@@ -184,6 +184,6 @@ python -m unittest discover -s tests -v
 
 ## 七科三十七道品のサンプル
 
-[公開ページ](https://www.teebusinessinsights.com/bodhipakkhiya-dhamma.html#term-map)の135項目・201関係を収録しました。従来の demo/dhamma.yaml も使えます。demo/bodhipakkhiya/terms.yaml をNenMapで開くと、八正道から正思惟の三つの枝をたどれます。labels.json の列は英語、韓国語、繁体字、スペイン語、ポルトガル語、パーリ語、サンスクリット語のデーヴァナーガリー表記とローマ字表記です。
+[公開ページ](https://www.teebusinessinsights.com/bodhipakkhiya-dhamma.html#term-map)の125項目を、因果21本、親子133本、主客10本、索引39組で結びました。demo/dhamma.yaml では四聖諦から始まります。demo/bodhipakkhiya/terms.yaml をNenMapで開くと、八正道から正思惟の三つの枝をたどれます。labels.json の列は英語、韓国語、繁体字、スペイン語、ポルトガル語、パーリ語、サンスクリット語のデーヴァナーガリー表記とローマ字表記です。
 
 main の更新ごとに .github/workflows/nenmap.yml がテストし、python build_sample.py で多言語版（structdoc/nenmap.js と nenmap.css）と標準版（graph.render_map と map.html）を同じグラフから生成します。成功した版だけを nenmap-live ブランチの nenmap.json に保存します。標準版の変更は公開ページの「NenMap」で確認できます。多言語版の表示を変更するときは nenmap.js と nenmap.css を編集してください。配信形式を変えるときは先に読み込み側で新旧両方に対応します。

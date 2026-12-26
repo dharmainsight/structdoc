@@ -796,6 +796,40 @@
           display: none;
         }
       }
+      #related:not([hidden]) {
+        position: absolute;
+        left: 8px;
+        bottom: 73px;
+        display: flex;
+        align-items: center;
+        justify-content: safe center;
+        overflow-x: auto;
+        gap: 5px;
+        color: #653198;
+        font-size: 12px;
+        white-space: nowrap;
+        scrollbar-width: thin;
+      }
+      #related button {
+        flex: none;
+        color: #572183;
+        background: #f5efff;
+        border: 1px solid #b995df;
+        border-radius: 9px;
+        padding: 6px 9px;
+        font-size: 13px;
+        min-height: 32px;
+      }
+      #related button:is(:hover,:focus-visible) { color: white; background: #692b9e; }
+      #filters button { gap: 4px; padding-inline: 7px; }
+      @media (max-width: 780px) {
+        #related:not([hidden]) { bottom: 150px; gap: 3px; }
+        #related button { padding-inline: 5px; font-size: 12px; }
+        #filters button { padding-inline: 4px; gap: 2px; }
+      }
+      @media (max-height: 560px) {
+        #related:not([hidden]) { bottom: 54px; }
+      }
     </style>
   </head>
   <body>
@@ -826,6 +860,7 @@
         ><button class="glass" data-i="forward" title="進む" id="next" onclick="step(1)"></button>
         <div id="crumb"></div>
       </div>
+      <div id="related" aria-label="索引" hidden></div>
       <div id="hint">クリックで移動　 ·　 ドラッグで回転　 ·　 スクロールで拡大</div>
       <div id="foot">
         <div class="glass group" id="filters"></div>
@@ -851,7 +886,7 @@
       <div id="toast" role="status"></div>
       <dialog id="indexDialog" class="glass">
         <div class="rc">
-          <h2>項目の索引</h2>
+          <h2>項目一覧</h2>
           <button class="ico" data-i="close" title="閉じる" onclick="indexDialog.close()"></button>
         </div>
         <input
@@ -886,7 +921,7 @@
           同じ項目を結ぶ複数の関係は平行線で示します。最大180項目を描画します。手前の線を選ぶと、登録された根拠と出典を読めます。項目の解説でも「根拠を見る」から開けます。
         </p>
         <p>
-          「構成」は親から子、「索引」は編集上の分類です。「対象」の線は観察するものから観察する側へ向かいます。「支え」の線は、ある働きが別の働きを助ける関係です。「必要」「十分」は図の両端の表示で、それだけで論理上の必要条件や十分条件を示すものではありません。
+          因果は因から果へ向かいます。識と名色のように、互いに条件になるときは両方向を示します。親子は項目とその内訳、主客は見る側とその対象です。紫色の索引を選ぶと、同じ働きを持つ別の項目へ移れます。
         </p>
         <p>
           右の解説から、選択中の要約と直近の関係だけを JSON
@@ -896,21 +931,19 @@
     </div>
     <script>
       "use strict";
+      __RELATIONS__
       const { nodes: D, source: Y, pins, focus, edges: links } = __MAP_DATA__;
       const $ = (id) => document.getElementById(id),
         names = Object.keys(D),
         root = focus || pins[0],
-        C = ["#ac5a12", "#2060bf", "#007969"],
-        family = ["論理", "包含", "条件"];
+        C = ["#ad4f10", "#2060bf", "#007969", "#7736aa"],
+        family = ["因果", "親子", "主客", "索引"],
+        roles = [["因", "果"], ["親", "子"], ["主", "客"], ["類似", "類似"]];
       const keys = {
-        state: [0, "課題"],
-        origin: [0, "原因"],
-        goal: [0, "目的"],
-        path: [0, "手段"],
-        parent_part_of: [1, "構成"],
-        parent_theme: [1, "索引"],
-        condition_object: [2, "対象"],
-        condition_support: [2, "支え"],
+        cause: [0, "因果"],
+        parent_part_of: [1, "親子"],
+        subject_object: [2, "主客"],
+        index: [3, "索引"],
       };
       const E = links.map(({ from: a, to: b, type: k, evidence }, id) => ({ a, b, k, evidence, id, i: keys[k][0], l: keys[k][1] }));
       const escapeText = (s) =>
@@ -919,7 +952,7 @@
         pins
           .slice(0, 3)
           .map((n) => `<button onclick="go('${n}')">${n}</button>`)
-          .join("") + '<button onclick="indexOpen()">索引</button>';
+          .join("") + '<button onclick="indexOpen()">一覧</button>';
       const path = {
         back: "M15 5l-7 7 7 7",
         forward: "M9 5l7 7-7 7",
@@ -966,7 +999,8 @@
         trail = [root],
         at = 0,
         level = 3,
-        active = [true, true, true],
+        active = family.map(() => true),
+        related = new Set(),
         moving = !matchMedia("(prefers-reduced-motion:reduce)").matches,
         hot = "",
         hoverEdge = "",
@@ -1013,8 +1047,10 @@
         topY,
         botY;
       function scenes() {
-        W = $("app").clientWidth;
-        H = $("app").clientHeight;
+        const app = $("app");
+        if (!app.clientWidth || !app.clientHeight) return;
+        W = app.clientWidth;
+        H = app.clientHeight;
         sm = W <= 780;
         wide = W > 970;
         dpr = min(2.4, max(1, devicePixelRatio));
@@ -1034,7 +1070,24 @@
         dirty = true;
       }
       function layout(animate = true) {
-        const usable = E.filter((e) => active[e.i]),
+        // An index match must never shorten a causal, hierarchy or subject path.
+        const space = relationSpace(cur, E.map(e => [e.a,e.b,e.i]), active);
+        related = space.indexed;
+        const strip = $("related");
+        strip.hidden = !related.size;
+        $("hint").hidden = !!related.size;
+        strip.style.width = Math.max(0, viewW - 16) + "px";
+        strip.replaceChildren();
+        if (related.size) {
+          strip.append("索引");
+          for (const n of related) {
+            const item = document.createElement("button");
+            item.textContent = n;
+            item.onclick = () => go(n);
+            strip.append(item);
+          }
+        }
+        const usable = E.filter((e) => e.i !== 3 && active[e.i]),
           d = Object.assign(Object.create(null), { [cur]: 0 }),
           parents = {},
           order = [cur];
@@ -1050,9 +1103,16 @@
           }
         }
         selected = order.filter((n) => d[n] === 1);
+        // Keep peers in the background even beyond the chosen depth.
+        for (const n of related) {
+          if (n in d || order.length >= 180) continue;
+          d[n] = level + 1;
+          parents[n] = cur;
+          order.push(n);
+        }
         const count = selected.length,
           compact = sm && W < 540,
-          sp = botY - topY;
+          sp = botY - topY - (related.size ? 46 : 0);
         r0 = clamp(min(sp * 0.127, viewW * 0.095), compact ? 42 : 48, 83);
         r1 = clamp(r0 * 0.71, compact ? 32 : 35, 60);
         rx = min(viewW * 0.39, viewW / 2 - r1 - 14, sp * 0.75);
@@ -1083,6 +1143,7 @@
           selected.filter((n) => usable.some((e) => e.i === 1 && e.a === cur && e.b === n)).length ===
             3 &&
           selected.some((n) => usable.some((e) => e.i === 1 && e.a === n && e.b === cur));
+        if (!oneToThree && count) selected = space.arrange(selected, angles);
         let childSlot = -2;
         for (let [j, n] of selected.entries()) {
           if (oneToThree) {
@@ -1094,13 +1155,15 @@
             continue;
           }
           let a = angles[j],
-            z = F * (0.1 + 0.12 * cos(2 * a + 1.4));
+            z = F * (0.1 + 0.12 * cos(2 * a + 1.4) + 0.16 * space.points.get(n)[2]);
           front(n, rx * cos(a), ry * sin(a), z);
         }
         // A constrained projection keeps the labels of distant nodes out of the foreground.
         seed = 741;
+        order.splice(1 + count, order.length, ...order.slice(1 + count).sort(
+          (a,b) => Number(related.has(b)) - Number(related.has(a))));
         for (let n of order.slice(1 + count)) {
-          let p = placed.find((v) => v.n === parents[n]),
+          let p = placed.find((v) => v.n === parents[n]) || placed[0],
             best = -1e9,
             bx,
             by,
@@ -1141,7 +1204,7 @@
         const byPair = new Map();
         for (const e of usable) {
           if (!(e.a in d && e.b in d)) continue;
-          const key = e.a + "~" + e.b;
+          const key = [e.a, e.b].sort().join("~");
           if (!byPair.has(key)) byPair.set(key, { a: e.a, b: e.b, list: [] });
           byPair.get(key).list.push(e);
         }
@@ -1197,10 +1260,8 @@
           b = z * cos(ay) - x * sin(ay);
         return { x: a, y: y * cos(ax) - b * sin(ax), z: y * sin(ax) + b * cos(ax) };
       }
-      const conditionSides = ["必要", "十分"], objectSides = ["対象", "観察"];
       function sides(e) {
-        if (e.k === "condition_object") return objectSides;
-        return e.i === 1 ? ["親", "子"] : e.i === 2 ? conditionSides : ["論理", e.l];
+        return roles[e.i];
       }
       function dims(n, r, s) {
         const isFocus = s < 0.5,
@@ -1256,7 +1317,7 @@
             x = X + q.x * scale,
             y = Z + q.y * scale;
           if (s > 1) alpha *= mix(1, 0.55 * pow(sm ? 0.59 : 0.68, max(0, s - 2)), clamp(s - 1));
-          if (n === hot) alpha = 1;
+          if (n === hot || related.has(n)) alpha = 1;
           r = clamp(r * pow(max(0.1, scale * (1 + p.z / F)), 0.65), 0.6, 160);
           P[n] = { n, x, y, r, s, z: q.z, alpha, scale };
           nodes.push(P[n]);
@@ -1292,7 +1353,8 @@
             ctx.globalAlpha = alpha;
             for (let [j, edge] of e.list.entries()) {
               let col = C[edge.i],
-                offset = (j - (e.list.length - 1) / 2) * (sm ? 5 : 7);
+                reverse = edge.a !== e.a,
+                offset = (j - (e.list.length - 1) / 2) * (sm ? 8 : 11);
               let start = pos(0, offset),
                 end = pos(1, offset);
               ctx.beginPath();
@@ -1308,15 +1370,15 @@
               ctx.stroke();
               ctx.setLineDash([]);
               let dt = (t * 0.13 + j * 0.4 + names.indexOf(e.b) * 0.263) % 1;
-              let [px, py] = pos(dt, offset);
+              let [px, py] = pos(reverse ? 1 - dt : dt, offset);
               if (moving && !distant) {
                 circ(ctx, px, py, 2.35, col, true);
               }
               let [cx, cy] = pos(0.5, offset);
-              let ar = distant ? 3 : sm ? 4.3 : 5.4;
+              let ar = distant ? 3 : sm ? 5.2 : 6.5;
               ctx.save();
               ctx.translate(cx, cy);
-              ctx.rotate(Math.atan2(uy, ux));
+              ctx.rotate(Math.atan2(uy, ux) + (reverse ? PI : 0));
               ctx.beginPath();
               ctx.moveTo(ar, 0);
               ctx.lineTo(-ar, -ar * 0.7);
@@ -1333,9 +1395,7 @@
                 sz = sm ? 10.5 : 12,
                 h = sm ? 11 : 13;
               if (e.list.length > 1) h += 3;
-              if (e2.i === 0) {
-                base = ["", e2.l];
-              }
+              if (e.list.some(v => v.a !== e.a)) base = ["", ""];
               let gap = sz * (base[0].length + base[1].length) + 16;
               let side = ux < 0 ? 1 : -1;
               if (len < gap && abs(uy) < 0.75) side = 1;
@@ -1352,7 +1412,7 @@
               }
               if (e.list.length > 1 && len > 70) {
                 let [x, y] = pos(0.52, -side * h);
-                captions.push({ x, y, col: color, msg: e.list[0].l, opacity: alpha, sz });
+                captions.push({ x, y, col: color, msg: e.list.some(v => v.a !== e.a) ? "相互" : e.list[0].l, opacity: alpha, sz });
               }
             }
             ctx.restore();
@@ -1390,14 +1450,14 @@
           let { n, x, y, r, s, alpha } = v;
           if (alpha < 0.015 || x < -150 || x > W + 150 || y < -150 || y > H + 150) continue;
           let center = s < 0.5,
-            lit = n === hot,
+            lit = n === hot || related.has(n),
             link =
               edges.find((e) => (e.a === n && e.b === cur) || (e.b === n && e.a === cur)) ||
               edges.find((e) => e.b === n || e.a === n),
-            col = center ? "#1c3657" : C[link?.list[0].i ?? 1],
+            col = center ? "#1c3657" : related.has(n) ? C[3] : C[link?.list[0].i ?? 1],
             sub = link?.list.length > 1 ? C[link.list[1].i] : null;
           if (
-            !center &&
+            !center && !related.has(n) &&
             hot &&
             hot !== n &&
             !edges.some((e) => (e.a === hot && e.b === n) || (e.b === hot && e.a === n))
@@ -1474,7 +1534,7 @@
               textAreas.some(([a, b, c, d]) => a < xx + w && b < yy + 8 && c > xx - w && d > yy - 8)
             )
               continue;
-            write(xx, yy, n, lit ? "#172f53" : "#364f6d", sz, min(1, alpha * 1.1));
+            write(xx, yy, n, related.has(n) ? C[3] : lit ? "#172f53" : "#364f6d", sz, min(1, alpha * 1.1), lit);
             textAreas.push([xx - w, yy - 8, xx + w, yy + 8]);
             if (n in dist) rects.unshift({ n, x: xx, y: yy, w, r: 9 });
             break;
@@ -1483,6 +1543,7 @@
       }
       let prevClock = 0;
       function loop(clock) {
+        if (!W || !H) return requestAnimationFrame(loop);
         let dt = min(0.07, (clock - prevClock) / 1000);
         if (
           dirty ||
@@ -1502,12 +1563,12 @@
         }
         requestAnimationFrame(loop);
       }
-      function panel(f = !openPanel) {
+      function panel(f = !openPanel, resize = true) {
         openPanel = f;
         $("detail").classList.toggle("hidden", !f);
         $("detail").inert = !f;
         $("sheetbg").classList.toggle("on", f && !wide);
-        if (wide) scenes();
+        if (wide && W && resize) scenes();
       }
       function references(sources) {
         return sources
@@ -1557,7 +1618,7 @@
                 ')"><span style="color:' +
                 C[i] +
                 '">' +
-                ["━━", "┄┄", "····"][i] +
+                ["━━", "┄┄", "····", "◆"][i] +
                 "</span>" +
                 f +
                 "</button>",
@@ -1584,7 +1645,7 @@
         $("pill").innerHTML = cur + "　詳細 " + icon("forward");
         let d = D[cur],
           contents = "",
-          near = E.filter((e) => e.a === cur || e.b === cur);
+          near = E.filter((e) => e.i !== 3 && (e.a === cur || e.b === cur));
         for (let n of selected) {
           let rel = near.filter((e) => active[e.i] && (e.a === n || e.b === n)),
             c = C[rel[0].i],
@@ -1596,10 +1657,7 @@
                   '<span style="color:' +
                   C[e.i] +
                   '">' +
-                  (e.i === 0
-                    ? (out ? "→ " : "← ") + e.l
-                    : (e.l === "索引" ? "索引 " : e.k === "condition_support" ? e.l + " " : "") +
-                      (out ? a + " → " + b : b + " ← " + a)) +
+                  (out ? a + " → " + b : b + " ← " + a) +
                   "</span>"
                 );
               })
@@ -1618,8 +1676,9 @@
             "</small></button>";
           for (const edge of rel) {
             if (edge.evidence) {
-              contents += '<button class="edge-source" aria-label="' + n + 'との関係の根拠を見る" onclick="showEvidence([E[' +
-                edge.id + ']])">' + edge.l + 'の根拠を見る</button>';
+              const caption = rel.length > 1 ? edge.a + " → " + edge.b : edge.l;
+              contents += '<button class="edge-source" aria-label="' + n + 'との関係の根拠を見る（' + caption +
+                '）" onclick="showEvidence([E[' + edge.id + ']])">' + caption + 'の根拠を見る</button>';
             }
           }
         }
@@ -1893,26 +1952,23 @@
         dirty = true;
         if (!first) msg(moving ? "アニメーションを再生" : "アニメーションを停止");
       }
-      $("key").innerHTML = [
-        "論理　課題・原因・目的・手段",
-        "包含　親 → 子",
-        `条件（${conditionSides.join("→")}）`,
-        `観察対象（${objectSides.join("→")}）`,
-      ]
-        .map((v, i) => '<div style="color:' + C[Math.min(i, 2)] + ';margin:6px 0">' + v + "</div>")
-        .join("");
-      let resizeTimer;
-      onresize = () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-          if (wide !== innerWidth > 970) panel(innerWidth > 970);
-          scenes();
-          menu();
-        }, 80);
-      };
-      scenes();
-      panel(openPanel);
-      menu();
+      $("key").innerHTML = family.map((name, i) =>
+        '<div style="color:' + C[i] + ';margin:6px 0">' + name +
+        (i === 3 ? "（類似する項目を強調）" : "（" + roles[i].join("→") + "）") + "</div>"
+      ).join("");
+      function syncFrame() {
+        const app = $("app");
+        if (!app.clientWidth || !app.clientHeight ||
+            (app.clientWidth === W && app.clientHeight === H && dpr === min(2.4, max(1, devicePixelRatio)))) return;
+        const show = app.clientWidth > 970;
+        if (wide !== show) openPanel = show;
+        scenes();
+        panel(openPanel, false);
+        menu();
+      }
+      window.addEventListener("resize", syncFrame);
+      new ResizeObserver(syncFrame).observe($("app"));
+      syncFrame();
       toggleMotion(true);
       requestAnimationFrame(loop);
     </script>

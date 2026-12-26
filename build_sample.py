@@ -26,7 +26,8 @@ def build():
     }
     return dict(version=1, terms=terms, native=render_map(doc, pins[0]),
                 css=(ROOT / "structdoc/nenmap.css").read_text(encoding="utf8"),
-                js=(ROOT / "structdoc/nenmap.js").read_text(encoding="utf8"))
+                js="\n".join((ROOT / "structdoc" / name).read_text(encoding="utf8")
+                             for name in ("relations.js", "nenmap.js")))
 
 
 if __name__ == "__main__":
