@@ -8,9 +8,9 @@ class SampleTest(unittest.TestCase):
         bundle = build()
         terms = bundle["terms"]
         rows = terms["rows"]
-        self.assertGreaterEqual(len(rows), 126)
+        self.assertGreaterEqual(len(rows), 130)
         self.assertEqual(Counter(k for _, _, k in terms["edges"]),
-                         {"cause": 21, "parent_part_of": 141, "subject_object": 8, "index": 39})
+                         {"cause": 21, "parent_part_of": 145, "subject_object": 8, "index": 39})
         self.assertEqual(rows[terms["pins"][0]][0], "八正道")
         self.assertEqual({rows[b][0] for a, b, k in terms["edges"]
                           if rows[a][0] == "正思惟" and k == "parent_part_of"},
@@ -20,6 +20,16 @@ class SampleTest(unittest.TestCase):
         self.assertTrue("十二因縁" in bundle["native"] or
                         r"\u5341\u4e8c\u56e0\u7e01" in bundle["native"])
         ids = {row[0]: i for i, row in enumerate(rows)}
+        factors = {"仏への確信", "法への確信", "僧への確信", "聖者の愛する戒"}
+        parent = ids["四預流支"]
+        children = [b for a, b, k in terms["edges"] if a == parent and k == "parent_part_of"]
+        self.assertCountEqual([rows[b][0] for b in children], factors)
+        for child in children:
+            self.assertTrue(all(rows[child][1:9]))
+            record = terms["evidence"][f"{parent}:{child}:parent_part_of"]
+            self.assertEqual(record["sources"], ["SN55_1"])
+            self.assertIn(rows[child][0], record["note"])
+
         for n, item in enumerate(["五蓋", "五取蘊", "六内外処", "七覚支", "四聖諦"], 1):
             key = f"{ids['法念処']}:{ids[item]}:subject_object"
             record = terms["evidence"][key]

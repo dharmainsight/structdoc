@@ -194,13 +194,38 @@ nodes:
     index:
     - '[[信力]]'
   四預流支:
-    summary: 預流に関わる四つの要素。信根と信力の働きがここに現れる。
+    summary: 預流者が備える仏・法・僧への確信と、聖者の愛する戒。
     sources:
+    - SN55_1
     - SN48_8
     - AN5_15
     parent_part_of:
     - '[[信根]]'
     - '[[信力]]'
+  仏への確信:
+    summary: 仏が自ら覚り、人々を導く師であると確信する。
+    sources:
+    - SN55_1
+    parent_part_of:
+    - '[[四預流支]]'
+  法への確信:
+    summary: 仏の説いた教えは、自ら実践して確かめられると確信する。
+    sources:
+    - SN55_1
+    parent_part_of:
+    - '[[四預流支]]'
+  僧への確信:
+    summary: 仏の弟子たちの集いが正しく道を歩んでいると確信する。
+    sources:
+    - SN55_1
+    parent_part_of:
+    - '[[四預流支]]'
+  聖者の愛する戒:
+    summary: 聖者が大切にする戒を欠けることなく守る。その戒は心の集中に導く。
+    sources:
+    - SN55_1
+    parent_part_of:
+    - '[[四預流支]]'
   精進根:
     summary: 不善を捨て善を育てる努力を続ける。
     sources:
@@ -992,6 +1017,30 @@ evidence:
   sources:
   - SN48_8
   note: 四預流支に信根の働きが現れると説く。
+- from: 四預流支
+  type: parent_part_of
+  to: 仏への確信
+  sources:
+  - SN55_1
+  note: 預流者が備える四つのうち、第1に「仏への確信」を挙げる。
+- from: 四預流支
+  type: parent_part_of
+  to: 法への確信
+  sources:
+  - SN55_1
+  note: 預流者が備える四つのうち、第2に「法への確信」を挙げる。
+- from: 四預流支
+  type: parent_part_of
+  to: 僧への確信
+  sources:
+  - SN55_1
+  note: 預流者が備える四つのうち、第3に「僧への確信」を挙げる。
+- from: 四預流支
+  type: parent_part_of
+  to: 聖者の愛する戒
+  sources:
+  - SN55_1
+  note: 預流者が備える四つのうち、第4に「聖者の愛する戒」を挙げる。
 - from: 精進根
   type: parent_part_of
   to: 四正勤

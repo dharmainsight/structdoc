@@ -184,6 +184,6 @@ python -m unittest discover -s tests -v
 
 ## 七科三十七道品のサンプル
 
-[公開ページ](https://www.teebusinessinsights.com/bodhipakkhiya-dhamma.html#term-map)の126項目を、因果21本、親子141本、主客8本、索引39組で結びました。五根と五力の下には、それぞれの働きがどこに現れるかを親子の線で示しました（[相応部48.8](https://suttacentral.net/sn48.8)、[増支部5.15](https://suttacentral.net/an5.15)）。demo/dhamma.yaml では四聖諦から始まります。demo/bodhipakkhiya/terms.yaml をNenMapで開くと、八正道から正思惟の三つの枝をたどれます。labels.json の列は英語、韓国語、繁体字、スペイン語、ポルトガル語、パーリ語、サンスクリット語のデーヴァナーガリー表記とローマ字表記です。
+[公開ページ](https://www.teebusinessinsights.com/bodhipakkhiya-dhamma.html#term-map)の130項目を、因果21本、親子145本、主客8本、索引39組で結びました。五根と五力の下には、それぞれの働きがどこに現れるかを親子の線で示しました（[相応部48.8](https://suttacentral.net/sn48.8)、[増支部5.15](https://suttacentral.net/an5.15)）。四預流支の下には、[相応部55.1](https://suttacentral.net/sn55.1)で預流者が備えると説かれた四つを置きました。demo/dhamma.yaml では四聖諦から始まります。demo/bodhipakkhiya/terms.yaml をNenMapで開くと、八正道から正思惟の三つの枝をたどれます。labels.json の列は英語、韓国語、繁体字、スペイン語、ポルトガル語、パーリ語、サンスクリット語のデーヴァナーガリー表記とローマ字表記です。
 
 main の更新ごとに .github/workflows/nenmap.yml がテストし、python build_sample.py で多言語版（structdoc/nenmap.js と nenmap.css）と標準版（graph.render_map と map.html）を同じグラフから生成します。成功した版だけを nenmap-live ブランチの nenmap.json に保存します。標準版の変更は公開ページの「NenMap」で確認できます。多言語版の表示を変更するときは nenmap.js と nenmap.css を編集してください。配信形式を変えるときは先に読み込み側で新旧両方に対応します。
