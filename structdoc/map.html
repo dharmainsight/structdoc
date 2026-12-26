@@ -884,10 +884,10 @@
         names = Object.keys(D),
         root = focus || pins[0],
         C = ["#ac5a12", "#2060bf", "#007969"],
-        family = ["分析", "包含", "条件"];
+        family = ["論理", "包含", "条件"];
       const keys = {
-        state: [0, "状態"],
-        origin: [0, "発生"],
+        state: [0, "課題"],
+        origin: [0, "原因"],
         goal: [0, "目的"],
         path: [0, "手段"],
         parent_part_of: [1, "構成"],
@@ -1181,7 +1181,7 @@
         return { x: a, y: y * cos(ax) - b * sin(ax), z: y * sin(ax) + b * cos(ax) };
       }
       function sides(e) {
-        return e.i === 1 ? ["親", "子"] : e.i === 2 ? ["条件", "成立"] : ["分析", e.l];
+        return e.i === 1 ? ["親", "子"] : e.i === 2 ? ["条件", "成立"] : ["論理", e.l];
       }
       function dims(n, r, s) {
         const isFocus = s < 0.5,
@@ -1852,7 +1852,7 @@
         if (!first) msg(moving ? "アニメーションを再生" : "アニメーションを停止");
       }
       $("key").innerHTML = [
-        "分析　状態・発生条件・目的・手段",
+        "論理　課題・原因・目的・手段",
         "包含　親 → 子",
         "条件　条件 → 成立する項目",
       ]
