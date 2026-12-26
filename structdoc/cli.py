@@ -14,7 +14,7 @@ def array(value):
 
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(description="Structure-aware Markdown and YAML file access")
+    parser=argparse.ArgumentParser(description="StructDoc edits Markdown and YAML with YuzuDoc and visualizes connections with NenMap.")
     parser.add_argument("--root",default=".",help="workspace root")
     parser.add_argument("--pretty",action="store_true",help="indent JSON output")
     sub=parser.add_subparsers(dest="command",required=True)
@@ -38,7 +38,7 @@ def main(argv=None):
     p.add_argument("--depth", type=int, default=1)
     p.add_argument("--max-nodes", type=int, default=12)
     p.add_argument("--max-chars", type=int, default=320)
-    p=sub.add_parser("map", help="Print a standalone HTML map for a graph YAML file")
+    p=sub.add_parser("map", help="Print a standalone NenMap HTML map for a graph YAML file")
     p.add_argument("file")
     p.add_argument("--node")
     p=sub.add_parser("search")

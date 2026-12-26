@@ -1,6 +1,20 @@
 # StructDoc
 
-MarkdownとYAMLを、ファイル内の構造を保ったまま読み書きするローカルツールです。人間はブラウザのツリーから、エージェントはCLIまたはMCPから同じ操作を利用します。既存のファイルを正本とします。専用DBへの移行や手動の索引管理は不要です。
+**自在に扱い、つながりに気づく。**
+*Structured Documents, Connected Knowledge.*
+
+StructDoc は、文書操作エンジン **YuzuDoc** と、知識のつながりを可視化する **NenMap** を組み合わせたツールです。
+
+YuzuDoc で Markdown と YAML の構造を保ったまま読み書きし、NenMap で YAML に記述した項目間の関係をたどれます。すべてローカルで動作します。人間はブラウザのツリーから、エージェントはCLIまたはMCPから同じ操作を利用します。既存のファイルを正本とします。専用DBへの移行や手動の索引管理は不要です。
+
+## 名前の由来 / Behind the names
+
+- **YuzuDoc** の「融通（ゆうずう）」は、何ものにも妨げられず自在に通じ合うことを表す仏教語「融通無碍」に由来します。
+- **NenMap** の「念（ねん）」には、一つの項目に注意を向け、そこから周囲とのつながりに気づくという思いを込めました。
+
+**YuzuDoc** takes its name from *yūzū muge* (融通無碍), a Japanese Buddhist expression for freedom from obstruction. Move between headings and keys, and edit Markdown and YAML in place.
+
+**NenMap** draws on *nen* (念), a Buddhist term associated with mindfulness and recollection. Start with one idea and follow its connections across a map of your knowledge.
 
 ## 起動
 
@@ -17,13 +31,13 @@ Windowsで `python` が使えない場合は、インストール時に `py -3` 
 
 `--root` に対象リポジトリのパスを指定すれば、その中のMarkdownとYAMLを操作できます。UIサーバーはループバックアドレスのみにバインドします。終了するには Ctrl+C を押してください。
 
-## 関係マップ
+## NenMap で関係をたどる
 
-`demo/workflow.yaml` は業務上の課題と手順、`demo/dhamma.yaml` は複数の体系がつながる例です。ブラウザでファイルを選び「関係マップを開く」を押すと、項目を中心に論理・包含・条件の関係をたどれます。
+`demo/workflow.yaml` は業務上の課題と手順、`demo/dhamma.yaml` は複数の体系がつながる例です。ブラウザでファイルを選び「NenMap を開く」を押すと、項目を中心に論理・包含・条件の関係をたどれます。
 
 エージェントは `structdoc --root demo graph workflow.yaml 事前確認` で起点の要約と周囲の名前・関係だけを取得できます。MCP からも同じ操作が可能です。[関係の定義と取得範囲](GRAPH.md) を参照してください。
 
-## 構造とアドレス
+## YuzuDoc の構造とアドレス
 
 パスはJSON配列で表します。Markdownでは見出し名の階層、YAMLではキーと配列インデックスを使用します。
 
