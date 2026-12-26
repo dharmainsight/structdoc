@@ -20,6 +20,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install .
       - run: python -m unittest discover -s tests
+      - run: node --test tests/test_relations.cjs
       - name: Publish a single validated bundle
         run: |
           set -eu

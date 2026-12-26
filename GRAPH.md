@@ -24,7 +24,7 @@ structdoc --root demo map dhamma.yaml --node 正思惟 > dhamma.html
 
 ```sh
 structdoc --root demo graph workflow.yaml レビュー待ち --max-chars 0
-structdoc --root demo graph workflow.yaml 事前確認 --family containment
+structdoc --root demo graph workflow.yaml 事前確認 --family hierarchy
 structdoc --root demo graph dhamma.yaml 正思惟
 structdoc --root demo read dhamma.yaml --selector '["nodes","正思惟","sources"]' --depth 1
 ```
@@ -32,13 +32,13 @@ structdoc --root demo read dhamma.yaml --selector '["nodes","正思惟","sources
 CLI、Python の `Workspace.graph`、MCP の `graph`、トークン付きの `POST /api/graph` は同じ引数です。ファイルはルート相対です。MCP の引数例は次のとおりです。
 
 ```json
-{"file":"workflow.yaml","node":"事前確認","family":"containment","depth":1,"max_nodes":12,"max_chars":320}
+{"file":"workflow.yaml","node":"事前確認","family":"hierarchy","depth":1,"max_nodes":12,"max_chars":320}
 ```
 
 | 引数 | 既定値 | 意味 |
 |---|---|---|
 | file, node | 必須 | ファイルと項目名 |
-| family | all | analysis / containment / condition / all |
+| family | all | causal / hierarchy / subject / index / all |
 | depth | 1 | 0〜3。矢印の両方向をたどる距離。0は起点のみ |
 | max_nodes | 12 | 起点を含む1〜64件。関係はこの値の2倍まで |
 | max_chars | 320 | 起点の要約のみ0〜2000文字。0なら本文を出さない |
@@ -49,19 +49,24 @@ CLI、Python の `Workspace.graph`、MCP の `graph`、トークン付きの `PO
 
 ## データを書く
 
-[業務レビューの最小例](demo/workflow.yaml) をコピーして使えます。`schema: structdoc.graph/v1` と `nodes` が必須です。`pins` は開始候補の配列で、先頭の3件までがヘッダーに出ます。個々の項目は名前をキーに、文字列の `summary`、任意の出典リスト `sources`、以下の関係を記述します。空の関係は省略します。名前は48文字以内、先頭は文字か数字か下線、以降は空白やピリオド・中点・括弧・プラス・スラッシュ・ハイフンも使えます。数値や真偽値に見える名前は引用します。
+[業務レビューの最小例](demo/workflow.yaml) をコピーして使えます。`schema: structdoc.graph/v2` と `nodes` が必須です。`pins` は開始候補の配列で、先頭の3件までがヘッダーに出ます。個々の項目は名前をキーに、文字列の `summary`、任意の出典リスト `sources`、以下の関係を記述します。空の関係は省略します。名前は48文字以内、先頭は文字か数字か下線、以降は空白やピリオド・中点・括弧・プラス・スラッシュ・ハイフンも使えます。数値や真偽値に見える名前は引用します。
 
 | 種類 | 項目 A に書くキー | 値が ['[[B]]'] のとき |
 |---|---|---|
-| 論理 | state / origin / goal / path | A → B。課題・原因・目的・手段 |
-| 包含 | parent_part_of | B → A。B の構成要素が A |
-| 包含 | parent_theme | B → A。B という横断索引に A を登録 |
-| 条件 | condition_object | B → A。A が認識する対象が B |
-| 条件 | condition_support | B → A。B が A を支える |
+| 因果 | cause | B → A。B が因、A が果 |
+| 親子 | parent_part_of | B → A。B が親、A がその内訳 |
+| 主客 | subject_object | A → B。A が見る側、B がその対象 |
+| 索引 | index | A と B に共通点がある。方向はなく、片方にだけ書く |
 
-関係は一度だけ保存します。親の側に子を重ねて記述する必要はありません。参照先の欠落、同じキー内のリンク重複、包含だけで一周する循環はエラーです。論理や条件を通る再帰は許容します。条件から必然性は推論しません。
+項目を選ぶと、因と果の左右、親と子の上下、主と客の奥行き、索引の強調を四つの軸として配置します。同じ位置に項目が重なるときは、空いている場所に分けて表示します。色と矢印で関係を確認できます。索引は項目の並べ方を補う編集上の判断です。索引を切り替えても、他の三種類の関係をたどる距離は変わりません。CLI の family が all の場合は、索引も1本として数えます。
 
-[実例データ](demo/dhamma.yaml) は四聖諦を論理の四役、三十七菩提分法を七組の構成として記述しています。各項目の出典コードから英訳を開けます。要約は編集した日本語です。共通の働きでまとめた索引は編集上の分類です。正見から四聖諦は認識対象、正思惟から離欲・無瞋・無害は構成要素として区別しています。正命は経文の動作に沿った分割です。四正勤と四念処は既存の項目を複数の入口から参照します。
+親子関係は複数の項目を通って出発点に戻れます。四聖諦 → 道諦 → 八正道 → 正見 → 四聖諦がその例です。[相応部45.8](https://www.dhammatalks.org/suttas/SN/SN45_8.html) では、正見の内容として苦・集・滅・道を知ることを挙げています。関係をたどるときは同じ項目を一度だけ展開します。自分自身への参照、存在しない項目への参照、同じ関係の重複はエラーです。
+
+[相応部12.2](https://www.dhammatalks.org/suttas/SN/SN12_2.html) の順で無明から老死へ進みます。[相応部12.67](https://www.dhammatalks.org/suttas/SN/SN12_67.html) では識と名色を二束の葦にたとえています。相互に条件となるこの二項目は、それぞれの cause に相手を書き、両方向に矢印を表示します。
+
+勤神足を開くと、四正勤、精進根、精進力、精進覚支、正精進を紫色で示します。図の奥にあっても、索引から選べます。四神足の四つの子には集中や努力を説明する孫項目を付けず、要約で説明します。
+
+旧形式 v1 の condition_support は因果、condition_object は主客、parent_theme は索引として読み込みます。主客は見る側から対象に向けます。state、origin、goal、path の旧四役は図と部分取得から除外します。元のファイルは書き換えません。旧記法の根拠を v2 に移すときは、主客の from と to を入れ替えてください。
 
 ## 線ごとに根拠を記録する
 
@@ -71,13 +76,19 @@ CLI、Python の `Workspace.graph`、MCP の `graph`、トークン付きの `PO
 
 ```yaml
 evidence:
-  - from: 四聖諦
-    type: condition_object
-    to: 法念処
+  - from: 法念処
+    type: subject_object
+    to: 四聖諦
     sources: [MN10, DN22]
     note: 法念処の第5項。苦・集・滅・道をありのままに知る。四聖諦は法念処の観察対象の一つ。
 ```
 
 from と to は図の矢印の始点と終点です。種類を表す type も含めた3項目で線を特定します。存在しない線や同じ線への重複登録はエラーになります。複数の資料は1件の sources にまとめ、必要なら note に該当箇所と関係の説明を書きます。MN10、DN22、SN45_8 などの経典番号は英訳へのリンクになり、ほかの資料名は文字で表示します。根拠は図に表示し、エージェント向けの部分取得とコピーには含めません。
 
-[中部10](https://www.dhammatalks.org/suttas/MN/MN10.html) と [長部22](https://www.dhammatalks.org/suttas/DN/DN22.html) の法念処の第1〜5項に対応して、五蓋・五取蘊・六内外処・七覚支・四聖諦から法念処への5本を「対象→観察」と表示します。「条件（必要→十分）」は支えの線の表示です。この表記から個々の関係の必然性や十分性は推論できません。
+[中部10](https://www.dhammatalks.org/suttas/MN/MN10.html) と [長部22](https://www.dhammatalks.org/suttas/DN/DN22.html) の法念処の第1〜5項に対応して、法念処から五蓋・五取蘊・六内外処・七覚支・四聖諦へ、主客の線を引いています。
+
+## 2026-12-26　四種類の関係への移行
+
+実行 four-1226。基点は main 1cbcf00、作業ブランチは feat/four-relations。両方の仏教サンプル、関係の読み込みと部分取得、標準版と多言語版が対象。親子の循環、識と名色の双方向、法念処の根拠、索引の強調を検証する。再開時は [配信履歴](https://github.com/dharmainsight/structdoc/actions/workflows/nenmap.yml) と nenmap-live の生成元を照合する。12月27日0時25分までを見込む。PCでの確認と一時環境の片付けは担当エージェントが行う。
+
+2026-12-26　実装後の確認。v2で125項目、因果21本、親子133本、主客10本、索引39組。四神足の下の集中4項目と努力の実践、旧来の索引見出し5項目を除いた。以前は親子の循環を拒否し、逆向きの線が重なり、索引が奥行きの計算に入っていた。現在は再訪を防ぎ、往復を平行に描き、索引は独立して強調する。非表示の枠で初期化すると描画サイズがゼロになる例があったため、表示後にも寸法を測る。Pythonの単体テスト26件、JavaScriptの座標テスト2件、Chromeの1280px・390pxで双方向、索引の切替と移動、法念処の出典を確認した。配信の結果は当該PRに記録する。

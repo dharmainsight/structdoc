@@ -1,4 +1,4 @@
-schema: structdoc.graph/v1
+schema: structdoc.graph/v2
 pins:
 - 八正道
 - 三十七菩提分法
@@ -13,14 +13,8 @@ nodes:
     sources:
     - SN56_11
     - MN10
-    state:
-    - '[[苦諦]]'
-    origin:
-    - '[[集諦]]'
-    goal:
-    - '[[滅諦]]'
-    path:
-    - '[[道諦]]'
+    parent_part_of:
+    - '[[正見]]'
   三十七菩提分法:
     summary: 覚りに向けた実践を七組に整理したもの。共通の働きも、組ごとに数えて計37項目。
     sources:
@@ -49,8 +43,6 @@ nodes:
     - SN56_11
     parent_part_of:
     - '[[四聖諦]]'
-    path:
-    - '[[八正道]]'
   四念処:
     summary: 身・受・心・法の四つの観察領域。
     sources:
@@ -62,12 +54,13 @@ nodes:
     parent_part_of:
     - '[[三十七菩提分法]]'
     - '[[正念]]'
+    cause:
+    - '[[呼吸への気づき]]'
+    index:
     - '[[念根]]'
     - '[[念力]]'
-    parent_theme:
-    - '[[念]]'
-    condition_support:
-    - '[[呼吸への気づき]]'
+    - '[[念覚支]]'
+    - '[[正念]]'
   身念処:
     summary: 呼吸や姿勢など、身体を身体として観察する。
     sources:
@@ -96,7 +89,7 @@ nodes:
     - MN10
     parent_part_of:
     - '[[四念処]]'
-    condition_object:
+    subject_object:
     - '[[五取蘊]]'
     - '[[四聖諦]]'
     - '[[七覚支]]'
@@ -112,10 +105,12 @@ nodes:
     parent_part_of:
     - '[[三十七菩提分法]]'
     - '[[正精進]]'
+    index:
+    - '[[勤神足]]'
     - '[[精進根]]'
     - '[[精進力]]'
-    parent_theme:
-    - '[[精進]]'
+    - '[[精進覚支]]'
+    - '[[正精進]]'
   未生悪の防止:
     summary: まだ生じていない不善を防ぐ。
     sources:
@@ -158,8 +153,11 @@ nodes:
     - MN77
     parent_part_of:
     - '[[四神足]]'
-    parent_theme:
-    - '[[精進]]'
+    index:
+    - '[[精進根]]'
+    - '[[精進力]]'
+    - '[[精進覚支]]'
+    - '[[正精進]]'
   心神足:
     summary: 心を注ぐことを軸とした集中と努力を修める。
     sources:
@@ -185,10 +183,10 @@ nodes:
     - SN48_43
     parent_part_of:
     - '[[五根]]'
-    parent_theme:
-    - '[[信]]'
-    condition_object:
+    subject_object:
     - '[[如来の覚り]]'
+    index:
+    - '[[信力]]'
   精進根:
     summary: 不善を捨て善を育てる努力を続ける。
     sources:
@@ -196,8 +194,10 @@ nodes:
     - SN48_43
     parent_part_of:
     - '[[五根]]'
-    parent_theme:
-    - '[[精進]]'
+    index:
+    - '[[精進力]]'
+    - '[[精進覚支]]'
+    - '[[正精進]]'
   念根:
     summary: 覚えておくべきことを忘れず、気づきを保つ。
     sources:
@@ -205,8 +205,10 @@ nodes:
     - SN48_43
     parent_part_of:
     - '[[五根]]'
-    parent_theme:
-    - '[[念]]'
+    index:
+    - '[[念力]]'
+    - '[[念覚支]]'
+    - '[[正念]]'
   定根:
     summary: 心を一つに集める。
     sources:
@@ -214,8 +216,10 @@ nodes:
     - SN48_43
     parent_part_of:
     - '[[五根]]'
-    parent_theme:
-    - '[[定]]'
+    index:
+    - '[[定力]]'
+    - '[[定覚支]]'
+    - '[[正定]]'
   慧根:
     summary: 生滅を見抜き、苦の終わりへ向かう。
     sources:
@@ -223,10 +227,12 @@ nodes:
     - SN48_43
     parent_part_of:
     - '[[五根]]'
-    parent_theme:
-    - '[[慧]]'
-    condition_object:
+    subject_object:
     - '[[四聖諦]]'
+    index:
+    - '[[慧力]]'
+    - '[[択法覚支]]'
+    - '[[正見]]'
   五力:
     summary: 五つの能力を揺らがない力として見る。
     sources:
@@ -241,9 +247,7 @@ nodes:
     - SN48_10
     parent_part_of:
     - '[[五力]]'
-    parent_theme:
-    - '[[信]]'
-    condition_object:
+    subject_object:
     - '[[如来の覚り]]'
   精進力:
     summary: 怠りに揺らがない努力の力。
@@ -253,8 +257,9 @@ nodes:
     - SN48_10
     parent_part_of:
     - '[[五力]]'
-    parent_theme:
-    - '[[精進]]'
+    index:
+    - '[[精進覚支]]'
+    - '[[正精進]]'
   念力:
     summary: 対象を忘れずに保つ力。
     sources:
@@ -263,8 +268,9 @@ nodes:
     - SN48_10
     parent_part_of:
     - '[[五力]]'
-    parent_theme:
-    - '[[念]]'
+    index:
+    - '[[念覚支]]'
+    - '[[正念]]'
   定力:
     summary: 散乱に揺らがない集中の力。
     sources:
@@ -273,8 +279,9 @@ nodes:
     - SN48_10
     parent_part_of:
     - '[[五力]]'
-    parent_theme:
-    - '[[定]]'
+    index:
+    - '[[定覚支]]'
+    - '[[正定]]'
   慧力:
     summary: 無知に流されず見抜く力。
     sources:
@@ -283,10 +290,11 @@ nodes:
     - SN48_10
     parent_part_of:
     - '[[五力]]'
-    parent_theme:
-    - '[[慧]]'
-    condition_object:
+    subject_object:
     - '[[四聖諦]]'
+    index:
+    - '[[択法覚支]]'
+    - '[[正見]]'
   七覚支:
     summary: 覚りを支える七つの働き。
     sources:
@@ -295,7 +303,7 @@ nodes:
     - MN10
     parent_part_of:
     - '[[三十七菩提分法]]'
-    condition_support:
+    cause:
     - '[[四念処]]'
   念覚支:
     summary: 観察対象を忘れずに保つ。
@@ -303,35 +311,35 @@ nodes:
     - MN118
     parent_part_of:
     - '[[七覚支]]'
-    parent_theme:
-    - '[[念]]'
+    index:
+    - '[[正念]]'
   択法覚支:
     summary: 観察した法を智慧で調べる。
     sources:
     - MN118
     parent_part_of:
     - '[[七覚支]]'
-    condition_support:
+    cause:
     - '[[念覚支]]'
-    parent_theme:
-    - '[[慧]]'
+    index:
+    - '[[正見]]'
   精進覚支:
     summary: たゆまず努力を起こす。
     sources:
     - MN118
     parent_part_of:
     - '[[七覚支]]'
-    condition_support:
+    cause:
     - '[[択法覚支]]'
-    parent_theme:
-    - '[[精進]]'
+    index:
+    - '[[正精進]]'
   喜覚支:
     summary: 感覚的な欲に依存しない喜びが生じる。
     sources:
     - MN118
     parent_part_of:
     - '[[七覚支]]'
-    condition_support:
+    cause:
     - '[[精進覚支]]'
   軽安覚支:
     summary: 身と心が静まる。
@@ -339,7 +347,7 @@ nodes:
     - MN118
     parent_part_of:
     - '[[七覚支]]'
-    condition_support:
+    cause:
     - '[[喜覚支]]'
   定覚支:
     summary: 安楽を得た心が集中する。
@@ -347,17 +355,17 @@ nodes:
     - MN118
     parent_part_of:
     - '[[七覚支]]'
-    condition_support:
+    cause:
     - '[[軽安覚支]]'
-    parent_theme:
-    - '[[定]]'
+    index:
+    - '[[正定]]'
   捨覚支:
     summary: 集中した心を偏りなく見守る。
     sources:
     - MN118
     parent_part_of:
     - '[[七覚支]]'
-    condition_support:
+    cause:
     - '[[定覚支]]'
   八正道:
     summary: 苦の滅に至る八つの実践。
@@ -365,16 +373,13 @@ nodes:
     - MN77
     parent_part_of:
     - '[[三十七菩提分法]]'
+    - '[[道諦]]'
   正見:
     summary: 苦・集・滅・道について知る。
     sources:
     - SN45_8
     parent_part_of:
     - '[[八正道]]'
-    condition_object:
-    - '[[四聖諦]]'
-    parent_theme:
-    - '[[慧]]'
   正思惟:
     summary: 何を意図するかを、離欲・無瞋・無害の三方向から捉える。
     sources:
@@ -406,49 +411,18 @@ nodes:
     - SN45_8
     parent_part_of:
     - '[[八正道]]'
-    parent_theme:
-    - '[[精進]]'
   正念:
     summary: 身・受・心・法を観察し、気づきを保つ。
     sources:
     - SN45_8
     parent_part_of:
     - '[[八正道]]'
-    parent_theme:
-    - '[[念]]'
   正定:
     summary: 初禅から第四禅までの集中を修める。
     sources:
     - SN45_8
     parent_part_of:
     - '[[八正道]]'
-    parent_theme:
-    - '[[定]]'
-  信:
-    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
-    sources:
-    - MN77
-    - SN48_10
-  精進:
-    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
-    sources:
-    - MN77
-    - SN48_10
-  念:
-    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
-    sources:
-    - MN77
-    - SN48_10
-  定:
-    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
-    sources:
-    - MN77
-    - SN48_10
-  慧:
-    summary: 横断索引。同じ働きに着目して分類した関連項目。各項目の意味や範囲には違いがある。
-    sources:
-    - MN77
-    - SN48_10
   離欲:
     summary: 欲に引かれて追い求めることから離れようとする。
     sources:
@@ -570,7 +544,7 @@ nodes:
     parent_part_of:
     - '[[苦諦]]'
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[有]]'
   老:
     summary: 老いて衰えること。
@@ -787,7 +761,7 @@ nodes:
     parent_part_of:
     - '[[五取蘊]]'
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[触]]'
   想:
     summary: 対象の特徴を捉えて識別する働き。
@@ -803,7 +777,7 @@ nodes:
     parent_part_of:
     - '[[五取蘊]]'
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[無明]]'
   識:
     summary: 対象を識る働き。
@@ -813,8 +787,9 @@ nodes:
     parent_part_of:
     - '[[五取蘊]]'
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[行]]'
+    - '[[名色]]'
   眼と色:
     summary: 視覚と見えるもの。
     sources:
@@ -855,50 +830,17 @@ nodes:
     summary: 信根の説明で、信頼の対象として示されるもの。
     sources:
     - SN48_10
-  意欲による集中:
-    summary: 意欲を軸に心を一つに集める。
-    sources:
-    - MN77
-    parent_part_of:
-    - '[[欲神足]]'
-  精進による集中:
-    summary: 精進を軸に心を一つに集める。
-    sources:
-    - MN77
-    parent_part_of:
-    - '[[勤神足]]'
-  心による集中:
-    summary: 心を軸に心を一つに集める。
-    sources:
-    - MN77
-    parent_part_of:
-    - '[[心神足]]'
-  吟味による集中:
-    summary: 吟味を軸に心を一つに集める。
-    sources:
-    - MN77
-    parent_part_of:
-    - '[[観神足]]'
-  努力の実践:
-    summary: 四神足のそれぞれで、集中とともに修める努力。
-    sources:
-    - MN77
-    parent_part_of:
-    - '[[欲神足]]'
-    - '[[勤神足]]'
-    - '[[心神足]]'
-    - '[[観神足]]'
   明と解脱:
     summary: 七覚支を修めることで、明らかに知ることと解放が満たされる。
     sources:
     - MN118
-    condition_support:
+    cause:
     - '[[七覚支]]'
   呼吸への気づき:
     summary: 入息と出息に気づく実践。中部118では四念処の完成を支える。
     sources:
     - MN118
-    condition_object:
+    subject_object:
     - '[[呼吸]]'
   病:
     summary: 病むことも苦である。
@@ -922,7 +864,7 @@ nodes:
     - SN12_2
     parent_part_of:
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[識]]'
   六処:
     summary: 眼・耳・鼻・舌・身・意の六つ。
@@ -930,7 +872,7 @@ nodes:
     - SN12_2
     parent_part_of:
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[名色]]'
   触:
     summary: 眼による触から意による触までの六つ。
@@ -938,7 +880,7 @@ nodes:
     - SN12_2
     parent_part_of:
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[六処]]'
   愛（渇愛）:
     summary: 色・声・香・味・触・法を求める渇き。受を条件に生じ、取の条件となる。
@@ -946,9 +888,9 @@ nodes:
     - SN12_2
     parent_part_of:
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[受]]'
-    parent_theme:
+    index:
     - '[[集諦]]'
   取:
     summary: 欲、見解、戒や儀礼、自己についての説に執着すること。
@@ -956,7 +898,7 @@ nodes:
     - SN12_2
     parent_part_of:
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[愛（渇愛）]]'
   有:
     summary: 欲有・色有・無色有の三つ。取を条件に生じ、生の条件となる。
@@ -964,7 +906,7 @@ nodes:
     - SN12_2
     parent_part_of:
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[取]]'
   老死:
     summary: 生を条件として老いと死が生じる。
@@ -972,31 +914,138 @@ nodes:
     - SN12_2
     parent_part_of:
     - '[[十二因縁]]'
-    condition_support:
+    cause:
     - '[[生]]'
 evidence:
-  - from: 五蓋
-    type: condition_object
-    to: 法念処
-    sources: [MN10, DN22]
-    note: 法念処の第1項。五蓋の一つひとつについて、今あるかどうかを観察する。
-  - from: 五取蘊
-    type: condition_object
-    to: 法念処
-    sources: [MN10, DN22]
-    note: 法念処の第2項。五取蘊のそれぞれについて、生起と消滅を観察する。
-  - from: 六内外処
-    type: condition_object
-    to: 法念処
-    sources: [MN10, DN22]
-    note: 法念処の第3項。内と外の六つの処と、両者に依存して生じる束縛を観察する。
-  - from: 七覚支
-    type: condition_object
-    to: 法念処
-    sources: [MN10, DN22]
-    note: 法念処の第4項。七覚支の一つひとつについて、今あるかどうかを観察する。
-  - from: 四聖諦
-    type: condition_object
-    to: 法念処
-    sources: [MN10, DN22]
-    note: 法念処の第5項。苦・集・滅・道をありのままに知る。四聖諦は法念処の観察対象の一つ。
+- from: 法念処
+  type: subject_object
+  to: 五蓋
+  sources:
+  - MN10
+  - DN22
+  note: 法念処の第1項。五蓋の一つひとつについて、今あるかどうかを観察する。
+- from: 法念処
+  type: subject_object
+  to: 五取蘊
+  sources:
+  - MN10
+  - DN22
+  note: 法念処の第2項。五取蘊のそれぞれについて、生起と消滅を観察する。
+- from: 法念処
+  type: subject_object
+  to: 六内外処
+  sources:
+  - MN10
+  - DN22
+  note: 法念処の第3項。内と外の六つの処と、両者に依存して生じる束縛を観察する。
+- from: 法念処
+  type: subject_object
+  to: 七覚支
+  sources:
+  - MN10
+  - DN22
+  note: 法念処の第4項。七覚支の一つひとつについて、今あるかどうかを観察する。
+- from: 法念処
+  type: subject_object
+  to: 四聖諦
+  sources:
+  - MN10
+  - DN22
+  note: 法念処の第5項。苦・集・滅・道をありのままに知る。四聖諦は法念処の観察対象の一つ。
+- from: 四聖諦
+  type: parent_part_of
+  to: 道諦
+  sources:
+  - SN56_11
+  note: 四つ目の真理が苦の滅に至る道。
+- from: 道諦
+  type: parent_part_of
+  to: 八正道
+  sources:
+  - SN56_11
+  note: 苦の滅に至る道を八正道として説く。
+- from: 八正道
+  type: parent_part_of
+  to: 正見
+  sources:
+  - SN45_8
+  note: 八正道の最初の項目が正見。
+- from: 正見
+  type: parent_part_of
+  to: 四聖諦
+  sources:
+  - SN45_8
+  note: 正見の内容として、苦・集・滅・道を知ることを説く。
+- from: 無明
+  type: cause
+  to: 行
+  sources:
+  - SN12_2
+  note: 無明を縁として行が生じる。
+- from: 行
+  type: cause
+  to: 識
+  sources:
+  - SN12_2
+  note: 行を縁として識が生じる。
+- from: 識
+  type: cause
+  to: 名色
+  sources:
+  - SN12_2
+  - SN12_67
+  note: 識を縁として名色が生じる。二束の葦が互いに支え合うたとえで説かれる。
+- from: 名色
+  type: cause
+  to: 六処
+  sources:
+  - SN12_2
+  note: 名色を縁として六処が生じる。
+- from: 六処
+  type: cause
+  to: 触
+  sources:
+  - SN12_2
+  note: 六処を縁として触が生じる。
+- from: 触
+  type: cause
+  to: 受
+  sources:
+  - SN12_2
+  note: 触を縁として受が生じる。
+- from: 受
+  type: cause
+  to: 愛（渇愛）
+  sources:
+  - SN12_2
+  note: 受を縁として愛（渇愛）が生じる。
+- from: 愛（渇愛）
+  type: cause
+  to: 取
+  sources:
+  - SN12_2
+  note: 愛（渇愛）を縁として取が生じる。
+- from: 取
+  type: cause
+  to: 有
+  sources:
+  - SN12_2
+  note: 取を縁として有が生じる。
+- from: 有
+  type: cause
+  to: 生
+  sources:
+  - SN12_2
+  note: 有を縁として生が生じる。
+- from: 生
+  type: cause
+  to: 老死
+  sources:
+  - SN12_2
+  note: 生を縁として老死が生じる。
+- from: 名色
+  type: cause
+  to: 識
+  sources:
+  - SN12_67
+  note: 名色を縁として識が生じる。二束の葦が互いに支え合うたとえで説かれる。

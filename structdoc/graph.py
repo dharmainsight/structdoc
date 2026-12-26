@@ -1,7 +1,6 @@
 """Bounded navigation and human-readable snapshots from a StructDoc YAML graph."""
 
 from collections import deque
-from graphlib import CycleError, TopologicalSorter
 from importlib.resources import files
 import json
 import re
@@ -9,11 +8,12 @@ import yaml
 
 from .core import DocumentError
 
-# Edge direction: analysis -> role, parent -> child, condition -> dependent.
+# Each map dimension has one storage key. Index links are undirected.
 FAMILIES = {
-    "analysis": ("state", "origin", "goal", "path"),
-    "containment": ("parent_part_of", "parent_theme"),
-    "condition": ("condition_object", "condition_support"),
+    "causal": ("cause",),
+    "hierarchy": ("parent_part_of",),
+    "subject": ("subject_object",),
+    "index": ("index",),
 }
 RELATIONS = {key: family for family, keys in FAMILIES.items() for key in keys}
 ID = re.compile(r"[\w一-龥々ぁ-んァ-ヶー][\w .・()（）/+ー々-]{0,47}")
@@ -31,8 +31,8 @@ def load_graph(doc, *, include_evidence=False):
         data = yaml.safe_load(doc.source)
     except yaml.YAMLError as e:
         raise DocumentError("Invalid graph YAML") from e
-    if not isinstance(data, dict) or data.get("schema") != "structdoc.graph/v1":
-        raise DocumentError("Expected schema: structdoc.graph/v1")
+    if not isinstance(data, dict) or data.get("schema") not in ("structdoc.graph/v1", "structdoc.graph/v2"):
+        raise DocumentError("Expected schema: structdoc.graph/v2")
     nodes = data.get("nodes")
     if not isinstance(nodes, dict) or not nodes:
         raise DocumentError("Expected a non-empty nodes mapping")
@@ -40,7 +40,8 @@ def load_graph(doc, *, include_evidence=False):
     if not strings(pins) or any(n not in nodes for n in pins):
         raise DocumentError("Invalid graph pins")
     edges = []
-    parents = TopologicalSorter()
+    legacy = data["schema"] == "structdoc.graph/v1"
+    pairs = set()
     for name, row in nodes.items():
         if (not isinstance(name, str) or not ID.fullmatch(name) or
                 name.strip() != name or name in {"__proto__", "prototype", "constructor"}):
@@ -51,20 +52,31 @@ def load_graph(doc, *, include_evidence=False):
         for key, values in row.items():
             if key in ("summary", "sources"):
                 continue
+            if legacy:
+                if key in ("state", "origin", "goal", "path"):
+                    # Still validate legacy references without inventing causal links.
+                    if not strings(values) or any(v != f"[[{v[2:-2]}]]" or v[2:-2] not in nodes
+                                                  for v in values):
+                        raise DocumentError(f"Invalid legacy relation in {name}")
+                    continue
+                key = {"condition_support": "cause", "condition_object": "subject_object",
+                       "parent_theme": "index"}.get(key, key)
             if key not in RELATIONS or not strings(values) or len(values) != len(set(values)):
                 raise DocumentError(f"Invalid relation in {name}")
             for raw in values:
                 other = raw[2:-2]
                 if raw != f"[[{other}]]" or other not in nodes:
                     raise DocumentError(f"Unresolved link in {name}.{key}")
-                a, b = (name, other) if RELATIONS[key] == "analysis" else (other, name)
+                if name == other:
+                    raise DocumentError(f"Self link in {name}.{key}")
+                a, b = (other, name) if key in ("cause", "parent_part_of") else (name, other)
+                if key == "index":
+                    pair = frozenset((a, b))
+                    if pair in pairs:
+                        raise DocumentError("Duplicate index pair")
+                    pairs.add(pair)
                 edges.append({"from": a, "type": key, "to": b})
-                if RELATIONS[key] == "containment":
-                    parents.add(b, a)
-    try:
-        parents.prepare()
-    except CycleError as e:
-        raise DocumentError("Containment cycle") from e
+    # Cycles across distinct nodes are valid. All traversals track visited nodes.
     # Evidence belongs to a directed, typed edge, never to the pair alone.
     records = data.get("evidence", [])
     if not isinstance(records, list):
@@ -74,6 +86,12 @@ def load_graph(doc, *, include_evidence=False):
         if not isinstance(record, dict) or set(record) - {"from", "type", "to", "sources", "note"}:
             raise DocumentError("Invalid evidence fields")
         key = (record.get("from"), record.get("type"), record.get("to"))
+        if legacy and key[1] == "condition_object":
+            key = (key[2], "subject_object", key[0])
+        elif legacy and key[1] == "condition_support":
+            key = (key[0], "cause", key[2])
+        elif legacy and key[1] == "parent_theme":
+            key = (key[2], "index", key[0])
         if not all(isinstance(k, str) for k in key) or key not in index:
             raise DocumentError("Unknown or duplicate evidence edge")
         sources, note = record.get("sources"), record.get("note", "")
@@ -137,4 +155,5 @@ def render_map(doc, node=None):
                "pins": pins or [next(iter(nodes))], "focus": node}
     template = files("structdoc").joinpath("map.html").read_text(encoding="utf-8")
     safe_json = json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c")
-    return template.replace("__MAP_DATA__", safe_json)
+    script = files("structdoc").joinpath("relations.js").read_text(encoding="utf-8")
+    return template.replace("__RELATIONS__", script).replace("__MAP_DATA__", safe_json)

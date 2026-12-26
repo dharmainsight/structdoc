@@ -9,23 +9,23 @@
     idx = Math.max(0, langs.indexOf(lang)),
     terms = mount.dataset.map === "terms";
   const t = [
-    "用語を検索|表示言語|戻る|最初に戻る|論理|包含|条件|課題|原因|目的|手段|親|子|索引|対象|支え|直接の関係|出典|さらに先|設定例|関係の例|初期値に戻す|入力内容を保存|図に反映しました|入力を確認してください|行|直前の図を表示中|リンク先がありません|同じキーが複数あります|空白と記号を確認してください|アンカーと別名は使えません|上限|項目|入力欄|選択範囲|コピー|コピーしました|選択してコピーしてください|該当なし|参照先|図を広げる|閉じる|分類|依頼|確認|担当|担当者を決める|提出前に内容を確かめる|複数の文書は使えません|循環する親子関係|項目名と要約、リンクの形式を確認してください|詳しく見る|設定ファイル|この項目を中心に表示|前へ|次へ",
-    "Find a term|Display language|Back|Home|Analysis|Hierarchy|Conditions|State|Origin|Goal|Method|Parent|Child|Index|Object|Support|Direct connections|Sources|Beyond this view|Settings|Relationships|Reset example|Save YAML|Diagram updated|Check input|Line|Showing last valid diagram|Unknown link|Duplicate key|Check indentation and punctuation|Anchors and aliases are not supported|Limit|items|Input|Selection|Copy|Copied|Select and copy the text|No results|Target|Expand|Close|Group|Request|Review|Owner|Assign an owner|Review before sending|Use a single document|Circular parent link|Check entry names, summaries and link syntax|Explore|Configuration|Center on this entry|Previous|Next",
-    "용어 검색|표시 언어|뒤로|처음으로|분석|포함|조건|상태|발생 조건|목표|방법|상위|하위|색인|대상|지원|직접 연결|출처|다음 단계|설정 예시|관계 예시|예시 초기화|YAML 저장|도표에 반영됨|입력을 확인하세요|행|마지막 유효한 도표 표시 중|없는 연결 대상|중복 키|들여쓰기와 기호를 확인하세요|앵커와 별칭은 지원하지 않습니다|한도|항목|입력|선택 범위|복사|복사 완료|텍스트를 선택해 복사하세요|결과 없음|참조 대상|확대|닫기|분류|요청|확인|담당|담당자를 정합니다|제출 전에 검토합니다|문서 하나만 입력하세요|상하 관계 순환|항목 이름과 요약, 링크 형식을 확인하세요|자세히|설정 파일|이 항목을 중심으로 보기|이전|다음",
-    "搜尋術語|顯示語言|返回|回到起點|分析|包含|條件|狀態|起因|目標|方法|上層|下層|索引|所緣|助緣|直接關係|出處|下一層|設定範例|關係範例|重設範例|儲存 YAML|圖形已更新|請檢查輸入|行|保留上次有效圖形|找不到連結目標|鍵名重複|請檢查縮排及標點|不支援錨點與別名|上限|項目|輸入|選取範圍|複製|已複製|請選取文字後複製|無結果|參照目標|放大|關閉|分類|申請|確認|負責人|指定負責人|送出前確認內容|請只輸入一份文件|上下層關係循環|請檢查項目名稱、摘要和連結格式|查看詳情|設定檔|以此項為中心|上一頁|下一頁",
-    "Buscar término|Idioma|Volver|Inicio|Análisis|Jerarquía|Condiciones|Estado|Origen|Objetivo|Método|Superior|Parte|Índice|Objeto|Apoyo|Conexiones directas|Fuentes|Siguiente nivel|Configuración|Relaciones|Restablecer ejemplo|Guardar YAML|Diagrama actualizado|Revisa los datos|Línea|Último diagrama válido|Enlace sin destino|Clave duplicada|Revisa la sangría y los signos|No se admiten anclas ni alias|Límite|elementos|Entrada|Selección|Copiar|Copiado|Selecciona y copia el texto|Sin resultados|Destino|Ampliar|Cerrar|Grupo|Solicitud|Revisión|Responsable|Asignar responsable|Revisar antes de enviar|Usa un solo documento|Jerarquía circular|Revisa nombres, resúmenes y enlaces|Explorar|Configuración|Centrar en este elemento|Anterior|Siguiente",
-    "Buscar termo|Idioma|Voltar|Início|Análise|Hierarquia|Condições|Estado|Origem|Objetivo|Método|Superior|Parte|Índice|Objeto|Apoio|Conexões diretas|Fontes|Próximo nível|Configuração|Relações|Restaurar exemplo|Salvar YAML|Diagrama atualizado|Verifique a entrada|Linha|Último diagrama válido|Link sem destino|Chave duplicada|Verifique o recuo e a pontuação|Âncoras e aliases não são aceitos|Limite|itens|Entrada|Seleção|Copiar|Copiado|Selecione e copie o texto|Sem resultados|Destino|Ampliar|Fechar|Grupo|Pedido|Revisão|Responsável|Definir responsável|Revisar antes de enviar|Use apenas um documento|Hierarquia circular|Verifique nomes, resumos e links|Explorar|Configuração|Centralizar neste item|Anterior|Próximo",
+    "用語を検索|表示言語|戻る|最初に戻る|直接の関係|出典|さらに先|設定例|関係の例|初期値に戻す|入力内容を保存|図に反映しました|入力を確認してください|行|直前の図を表示中|リンク先がありません|同じキーが複数あります|空白と記号を確認してください|アンカーと別名は使えません|上限|項目|入力欄|選択範囲|コピー|コピーしました|選択してコピーしてください|該当なし|図を広げる|閉じる|分類|依頼|確認|担当|担当者を決める|提出前に内容を確かめる|複数の文書は使えません|項目名と要約、リンクの形式を確認してください|詳しく見る|設定ファイル|この項目を中心に表示|前へ|次へ",
+    "Find a term|Display language|Back|Home|Direct connections|Sources|Beyond this view|Settings|Relationships|Reset example|Save YAML|Diagram updated|Check input|Line|Showing last valid diagram|Unknown link|Duplicate key|Check indentation and punctuation|Anchors and aliases are not supported|Limit|items|Input|Selection|Copy|Copied|Select and copy the text|No results|Expand|Close|Group|Request|Review|Owner|Assign an owner|Review before sending|Use a single document|Check entry names, summaries and link syntax|Explore|Configuration|Center on this entry|Previous|Next",
+    "용어 검색|표시 언어|뒤로|처음으로|직접 연결|출처|다음 단계|설정 예시|관계 예시|예시 초기화|YAML 저장|도표에 반영됨|입력을 확인하세요|행|마지막 유효한 도표 표시 중|없는 연결 대상|중복 키|들여쓰기와 기호를 확인하세요|앵커와 별칭은 지원하지 않습니다|한도|항목|입력|선택 범위|복사|복사 완료|텍스트를 선택해 복사하세요|결과 없음|확대|닫기|분류|요청|확인|담당|담당자를 정합니다|제출 전에 검토합니다|문서 하나만 입력하세요|항목 이름과 요약, 링크 형식을 확인하세요|자세히|설정 파일|이 항목을 중심으로 보기|이전|다음",
+    "搜尋術語|顯示語言|返回|回到起點|直接關係|出處|下一層|設定範例|關係範例|重設範例|儲存 YAML|圖形已更新|請檢查輸入|行|保留上次有效圖形|找不到連結目標|鍵名重複|請檢查縮排及標點|不支援錨點與別名|上限|項目|輸入|選取範圍|複製|已複製|請選取文字後複製|無結果|放大|關閉|分類|申請|確認|負責人|指定負責人|送出前確認內容|請只輸入一份文件|請檢查項目名稱、摘要和連結格式|查看詳情|設定檔|以此項為中心|上一頁|下一頁",
+    "Buscar término|Idioma|Volver|Inicio|Conexiones directas|Fuentes|Siguiente nivel|Configuración|Relaciones|Restablecer ejemplo|Guardar YAML|Diagrama actualizado|Revisa los datos|Línea|Último diagrama válido|Enlace sin destino|Clave duplicada|Revisa la sangría y los signos|No se admiten anclas ni alias|Límite|elementos|Entrada|Selección|Copiar|Copiado|Selecciona y copia el texto|Sin resultados|Ampliar|Cerrar|Grupo|Solicitud|Revisión|Responsable|Asignar responsable|Revisar antes de enviar|Usa un solo documento|Revisa nombres, resúmenes y enlaces|Explorar|Configuración|Centrar en este elemento|Anterior|Siguiente",
+    "Buscar termo|Idioma|Voltar|Início|Conexões diretas|Fontes|Próximo nível|Configuração|Relações|Restaurar exemplo|Salvar YAML|Diagrama atualizado|Verifique a entrada|Linha|Último diagrama válido|Link sem destino|Chave duplicada|Verifique o recuo e a pontuação|Âncoras e aliases não são aceitos|Limite|itens|Entrada|Seleção|Copiar|Copiado|Selecione e copie o texto|Sem resultados|Ampliar|Fechar|Grupo|Pedido|Revisão|Responsável|Definir responsável|Revisar antes de enviar|Use apenas um documento|Verifique nomes, resumos e links|Explorar|Configuração|Centralizar neste item|Anterior|Próximo",
   ][idx].split("|");
-  const kinds = [
-    "state",
-    "origin",
-    "goal",
-    "path",
-    "parent_part_of",
-    "parent_theme",
-    "condition_object",
-    "condition_support",
-  ];
+  const kinds = ["cause", "parent_part_of", "subject_object", "index"];
+  const labels = [
+    "因果|親子|主客|索引|因|果|親|子|主|客",
+    "Causality|Hierarchy|Subject & object|Index|Cause|Effect|Parent|Child|Subject|Object",
+    "인과|상하|주객|색인|원인|결과|상위|하위|주체|대상",
+    "因果|親子|主客|索引|因|果|親|子|主|客",
+    "Causalidad|Jerarquía|Sujeto y objeto|Índice|Causa|Efecto|Padre|Hijo|Sujeto|Objeto",
+    "Causalidade|Hierarquia|Sujeito e objeto|Índice|Causa|Efeito|Pai|Filho|Sujeito|Objeto",
+  ][idx].split("|");
+  const roles = kind => labels.slice(4 + kind * 2, 6 + kind * 2);
   const el = (tag, p, txt, cls) => {
     const x = document.createElement(tag);
     if (cls) x.className = "km-" + cls;
@@ -45,8 +45,8 @@
           .slice(0, k - 1)
           .join("") + "…"
       : s;
-  const getType = (k) => (kinds.indexOf(k) < 4 ? 0 : k.startsWith("parent_") ? 1 : 2);
-  const label = (k) => t[[7, 8, 9, 10, 11, 13, 14, 15][kinds.indexOf(k)]];
+  const getType = k => kinds.indexOf(k);
+  const label = k => labels[getType(k)];
   const col = (k) => "var(--c" + getType(k) + ")";
   let rows = [],
     edges = [],
@@ -62,7 +62,7 @@
     active = -1;
   const title = (i) => {
     if (!terms) return rows[i].title;
-    if (variant === 0 && cur === 2 && i === 77) return "五蘊盛苦";
+    if (variant === 0 && rows[cur][0] === "苦諦" && rows[i][0] === "五取蘊") return "五蘊盛苦";
     return rows[i][variant];
   };
   const copy = [
@@ -79,9 +79,9 @@
   });
   btn(control, t[3], () => go(home));
 
-  const expand = btn(control, t[40], () => {
+  const expand = btn(control, t[27], () => {
     const on = mount.classList.toggle("km-wide");
-    expand.textContent = on ? t[41] : t[40];
+    expand.textContent = on ? t[28] : t[27];
     if (on) {
       mount.dataset.scroll = String(scrollY);
       document.documentElement.classList.add("km-open");
@@ -125,32 +125,32 @@
   } else {
     inputs = [
       "system:\n  database:\n    host: localhost\n    port: 5432\n  auth:\n    enabled: true\n    methods: [email, code]\n",
-      `schema: structdoc.graph/v1
+      `schema: structdoc.graph/v2
 nodes:
-  ${t[43]}:
-    summary: ${t[47]}
-    path: ['[[${t[44]}]]']
-  ${t[44]}:
-    summary: ${t[47]}
-  ${t[45]}:
-    summary: ${t[46]}
-    parent_part_of: ['[[${t[44]}]]']
-    condition_support: ['[[${t[43]}]]']
+  ${t[30]}:
+    summary: ${t[34]}
+    subject_object: ['[[${t[31]}]]']
+  ${t[31]}:
+    summary: ${t[34]}
+  ${t[32]}:
+    summary: ${t[33]}
+    parent_part_of: ['[[${t[31]}]]']
+    cause: ['[[${t[30]}]]']
 `,
     ];
     const drafts = inputs.slice();
     for (let i = 0; i < 2; i++)
-      btn(nav, t[19 + i], () => {
+      btn(nav, t[7 + i], () => {
         drafts[mode] = area.value;
         mode = i;
         area.value = drafts[i];
         apply(true);
       });
-    btn(nav, t[21], () => {
+    btn(nav, t[9], () => {
       area.value = inputs[mode];
       apply(true);
     });
-    btn(nav, t[22], () => {
+    btn(nav, t[10], () => {
       const url = URL.createObjectURL(new Blob([area.value], { type: "application/yaml" })),
         a = el("a");
       a.href = url;
@@ -178,7 +178,7 @@ nodes:
       q = norm(filter.value);
     if (!q) return;
     for (const [i, r] of rows.entries())
-      if ((i === 77 && "五蘊盛苦".includes(q)) || r.slice(0, 9).some((s) => norm(s).includes(q))) {
+      if ((r[0] === "五取蘊" && "五蘊盛苦".includes(q)) || r.slice(0, 9).some((s) => norm(s).includes(q))) {
         const b = btn(results, title(i) + (variant === idx ? "" : " · " + r[idx]), () => {
           filter.value = "";
           results.replaceChildren();
@@ -186,7 +186,7 @@ nodes:
         });
         b.lang = langs[variant];
       }
-    if (!results.children.length) results.textContent = t[38];
+    if (!results.children.length) results.textContent = t[26];
   }
   control.append(expand);
   expand.className = "km-expand";
@@ -194,7 +194,7 @@ nodes:
   if (!terms) {
     area = el("textarea", editor);
     area.spellcheck = false;
-    area.setAttribute("aria-label", "YAML · " + t[33]);
+    area.setAttribute("aria-label", "YAML · " + t[21]);
     area.value = inputs[0];
     area.autocomplete = "off";
     area.autocapitalize = "off";
@@ -230,6 +230,8 @@ nodes:
   stage.setAttribute("aria-label", "3D · " + copy[6]);
   stage.tabIndex = 0;
   const ctx = canvas.getContext("2d", { alpha: true });
+  const peers = el("div", right, null, "peers");
+  peers.hidden = true;
   const foot = el("div", right, null, "foot"),
     side = el("div", mount, null, "side");
   side.setAttribute("aria-live", "polite");
@@ -260,7 +262,7 @@ nodes:
   const limit = (x, l, u) => Math.max(l, Math.min(u, x)),
     mix = (a, b, t) => a + (b - a) * t,
     pi = Math.PI;
-  const colours = ["#ffb866", "#6fc2ff", "#52e4c0"];
+  const colours = ["#ffb866", "#6fc2ff", "#52e4c0", "#dfb1ff"];
   const clamps = (v, lim) => limit(v, -lim, lim);
   const groupType = (k) => getType(k);
   const directColour = (es) => colours[groupType(es[0][2])];
@@ -282,6 +284,7 @@ nodes:
     const neighbors = new Map();
     for (const e of edges) {
       const [a, b, k] = e;
+      if (k === "index" && active !== 3) continue;
       if (active >= 0 && getType(k) !== active) continue;
       if (a !== id && b !== id) continue;
       const other = a === id ? b : a;
@@ -333,7 +336,7 @@ nodes:
         group
           ? counter + " · " + title(group[0])
           : groups.includes(cur)
-            ? t[42] + " · " + (groups.indexOf(cur) + 1) + " / 7"
+            ? t[29] + " · " + (groups.indexOf(cur) + 1) + " / 7"
             : cur === window.TbiTerms.pins[1]
               ? "4 + 4 + 4 + 5 + 5 + 7 + 8 = 37"
               : related,
@@ -349,7 +352,7 @@ nodes:
       }
       if (idx === 0) el("div", side, n[9]);
       let refs = el("div", side);
-      refs.append(t[17] + "　");
+      refs.append(t[5] + "　");
       addSources(refs, n[10]);
     } else {
       const snippet = n.path
@@ -363,22 +366,22 @@ nodes:
               .map(([a, b, k]) => ({ from: title(a), type: k, to: title(b) })),
           };
       const pre = el("pre", side, JSON.stringify(snippet, null, 2), "snippet");
-      btn(side, t[35], async (e) => {
+      btn(side, t[23], async (e) => {
         let b = e.currentTarget;
         try {
           await navigator.clipboard.writeText(pre.textContent);
-          b.textContent = t[36];
+          b.textContent = t[24];
         } catch {
           let r = document.createRange();
           r.selectNodeContents(pre);
           getSelection().removeAllRanges();
           getSelection().addRange(r);
-          b.textContent = t[37];
+          b.textContent = t[25];
         }
       });
     }
     const all = around(cur);
-    el("small", side, t[16] + " · " + all.size);
+    el("small", side, t[4] + " · " + all.size);
     const rel = el("div", side, null, "rel");
     for (let [j, list] of all) {
       let b = btn(rel, "", () => go(j));
@@ -386,9 +389,8 @@ nodes:
         let r = el(
           "span",
           b,
-          (a === cur ? "→ " : "← ") +
-            (k === "parent_part_of" ? (a === cur ? t[12] : t[11]) : label(k)) +
-            " · ",
+          (k === "index" ? label(k) :
+            (a === cur ? "→ " : "← ") + roles(getType(k))[a === cur ? 1 : 0]) + " · ",
         );
         r.style.color = col(k);
       }
@@ -397,7 +399,7 @@ nodes:
         const proof = window.TbiTerms.evidence?.[[from, to, kind].join(":")];
         if (!proof) continue;
         const box = el("details", rel, null, "evidence");
-        el("summary", box, title(from) + " → " + title(to) + " · " + label(kind) + " · " + t[17]);
+        el("summary", box, title(from) + " → " + title(to) + " · " + label(kind) + " · " + t[5]);
         if (proof.note) el("p", box, proof.note).lang = "ja";
         addSources(box, proof.sources);
       }
@@ -528,7 +530,7 @@ nodes:
     legend.replaceChildren();
     pages.replaceChildren();
     if (terms || !rows[0].path) {
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < kinds.length; i++) {
         const b = btn(legend, "", () => {
           active = active === i ? -1 : i;
           page = 0;
@@ -536,7 +538,7 @@ nodes:
         });
         b.style.setProperty("--accent", colours[i]);
         el("i", b, null, "line" + i);
-        el("span", b, t[4 + i]);
+        el("span", b, labels[i]);
         b.setAttribute("aria-pressed", String(active === i));
         b.classList.toggle("km-muted", active >= 0 && active !== i);
       }
@@ -545,18 +547,18 @@ nodes:
       path.title = path.textContent;
     }
     if (count > cap) {
-      btn(pages, "‹ " + t[54], () => {
+      btn(pages, "‹ " + t[40], () => {
         page--;
         draw();
       }).disabled = !page;
       el("span", pages, page + 1 + " / " + Math.ceil(count / cap));
-      btn(pages, t[55] + " ›", () => {
+      btn(pages, t[41] + " ›", () => {
         page++;
         draw();
       }).disabled = (page + 1) * cap >= count;
     }
     for (const [i, b] of layers.entries()) b.setAttribute("aria-pressed", String(depth === i + 1));
-    if (!count && active !== -1) counts.textContent = t[38];
+    if (!count && active !== -1) counts.textContent = t[26];
     else counts.textContent = "";
   }
 
@@ -582,6 +584,9 @@ nodes:
   }
   function makeScene(base) {
     const near = around(cur);
+    const space = relationSpace(cur, edges.map(([a,b,k]) => [a,b,getType(k)]),
+      kinds.map((_,i) => active < 0 || i === active));
+    const related = space.indexed;
     const isChild = (id) => near.get(id).some(([a, , k]) => a === cur && k === "parent_part_of");
     const isParent = (id) => near.get(id).some(([, b, k]) => b === cur && k === "parent_part_of");
     const all = [...near.keys()].filter((i) => i !== cur);
@@ -595,7 +600,7 @@ nodes:
     if (N < 6) direct.sort((a, b) => Number(isParent(b)) - Number(isParent(a)));
     const adj = new Map();
     for (const [a, b, k] of edges)
-      if (a !== b && (active < 0 || getType(k) === active)) {
+      if (a !== b && k !== "index" && (active < 0 || getType(k) === active)) {
         for (let [i, j] of [
           [a, b],
           [b, a],
@@ -645,11 +650,12 @@ nodes:
     if (N === 4 && w > 570 && direct.every((i) => !isParent(i))) start = -pi * 0.75;
     if (N >= 6 && mini && N % 2 === 0) start += pi / N;
     if (N === 10 && !mini) start += pi / N;
-    direct.forEach((id, j) => {
-      const a = triangle ? (mini ? [-1.01, 1.01] : [pi + 0.72, -0.72])[j] : start + (j * 2 * pi) / N;
+    const angles = direct.map((_, j) => triangle ? (mini ? [-1.01, 1.01] : [pi + 0.72, -0.72])[j] : start + (j * 2 * pi) / N);
+    space.arrange(direct, angles).forEach((id, j) => {
+      const a = angles[j];
       const x = rx * Math.cos(a),
         y = ry * Math.sin(a);
-      const z = focus * (0.16 - 0.125 * Math.sin(a) + 0.052 * Math.cos(a * 2 + 0.45));
+      const z = focus * (0.16 - 0.125 * Math.sin(a) + 0.052 * Math.cos(a * 2 + 0.45) + 0.16 * space.points.get(id)[2]);
       let radius = r * (0.97 + 0.067 * Math.sin(a));
       if (N >= 6)
         for (let i = 0; i < N; i++) {
@@ -733,9 +739,17 @@ nodes:
         }
       frontier = next;
     }
+    // A peer outside the selected depth gets a separate marker, not a fabricated parent.
+    const outside = [...related].filter(id => !spots.has(id));
+    for (const [j,id] of outside.slice(0, 12).entries()) {
+      const angle = (j + 0.5) * 2 * pi / Math.min(12, outside.length);
+      put(id, 3, (w/2 - 48)*Math.cos(angle), (h/2 - 54)*Math.sin(angle), focus*.68, 6, colours[3], null);
+    }
+    for (const id of related) if (spots.has(id)) spots.get(id).c = colours[3];
     const lines = [];
     const parallels = new Map();
     for (const [a, b, k] of edges) {
+      if (k === "index") continue;
       if (!spots.has(a) || !spots.has(b) || (active !== -1 && active !== getType(k)) || a === b) continue;
       const key = Math.min(a, b) + "-" + Math.max(a, b);
       let count = parallels.get(key) || 0;
@@ -745,7 +759,7 @@ nodes:
     for (const e of lines)
       e.offset = (e.count - (parallels.get(e.key) - 1) / 2) * 12 * (e.a > e.b ? -1 : 1);
 
-    return { base, spots, lines, cur, cap, total: all.length, draftVersion };
+    return { base, spots, lines, related, cur, cap, total: all.length, draftVersion };
   }
   function fitLabels() {
     if (!scene) return;
@@ -901,6 +915,15 @@ nodes:
     hover(-1);
     syncButtons();
     if (!sized) {
+      peers.replaceChildren();
+      peers.hidden = !scene.related.size;
+      if (scene.related.size) {
+        el("strong", peers, labels[3]);
+        for (const id of scene.related) {
+          const peer = btn(peers, title(id), () => go(id));
+          peer.lang = terms ? langs[variant] : lang;
+        }
+      }
       detail();
     }
     rebuildFooter(scene.total, scene.cap);
@@ -1189,14 +1212,7 @@ nodes:
     }
     ctx.globalAlpha = 1;
     if (d < 35 || alpha < 0.5) return;
-    const marks =
-      k === "parent_part_of"
-        ? [t[11], t[12]]
-        : kind === 2
-          ? [label(k), t[39]]
-          : k === "parent_theme"
-            ? [t[13], ""]
-            : ["", label(k)];
+    const marks = off === 0 ? roles(kind) : [roles(kind)[0], ""];
     marks.forEach((text, i) => {
       if (!text) return;
       const z = Math.min(d * 0.29, 21);
@@ -1208,7 +1224,7 @@ nodes:
         color,
         w < 470 ? 10.5 : 12,
         alpha,
-        hot || (terms && k === "origin" && edge.front),
+        hot || (kind === 0 && edge.front),
       ]);
     });
   }
@@ -1371,8 +1387,8 @@ nodes:
       }
       far.push(p);
       let a = p.alpha * (over === p.id ? 1 : p.l === 2 ? 0.73 : p.l === 3 ? 0.45 : 0.28);
-      ctx.globalAlpha = a;
-      const radius = Math.max(1, p.sr) * (over === p.id ? 1.45 : 1);
+      ctx.globalAlpha = scene.related.has(p.id) ? 1 : a;
+      const radius = Math.max(scene.related.has(p.id) ? 6 : 1, p.sr) * (over === p.id ? 1.45 : 1);
       dot(p.sx, p.sy, radius * 2.5, p.c + "13");
       dot(p.sx, p.sy, radius * 1.55, p.c + "30");
       dot(p.sx, p.sy, radius, p.c + "55");
@@ -1393,6 +1409,10 @@ nodes:
     for (const v of captions) drawText(...v, true);
     for (const p of far) stamps.push({ x: p.sx, y: p.sy, w: p.sr * 1.6, h: p.sr * 1.6 });
     for (const p of far) {
+      if (scene.related.has(p.id)) {
+        drawText(short(title(p.id), 21), p.sx, p.sy - p.sr - 12, colours[3], 14, 1, true);
+        continue;
+      }
       if (!p.showLabel || p.l > 3 || p.sr < 2 || p.id === over) continue;
       const s = short(title(p.id), w < 510 ? 13 : 21);
       const alpha = (p.l === 2 ? 0.61 : 0.32) * p.alpha;
@@ -1540,7 +1560,7 @@ nodes:
       source = area.value;
     const next = [],
       links = [],
-      limit = t[31] + " · 64 KiB / 300 " + t[32] + " / 32";
+      limit = t[19] + " · 64 KiB / 300 " + t[20] + " / 32";
     const fail = (i, extra = "") => {
       throw { reason: t[i] + extra };
     };
@@ -1564,19 +1584,19 @@ nodes:
       if (err) {
         const ln = err.linePos?.[0]?.line;
         fail(
-          err.code === "DUPLICATE_KEY" ? 28 : err.code === "MULTIPLE_DOCS" ? 48 : 29,
-          ln ? " · " + t[25] + " " + ln : "",
+          err.code === "DUPLICATE_KEY" ? 16 : err.code === "MULTIPLE_DOCS" ? 35 : 17,
+          ln ? " · " + t[13] + " " + ln : "",
         );
       }
-      if (!doc.contents || doc.warnings.length) fail(29);
+      if (!doc.contents || doc.warnings.length) fail(17);
       function inspect(a, d) {
         if (d > 32) bound();
         if (!a) return;
-        if (a.anchor || a.tag || Y.isAlias(a)) fail(30);
+        if (a.anchor || a.tag || Y.isAlias(a)) fail(18);
         if (Y.isMap(a))
           for (const pair of a.items) {
             if (!Y.isScalar(pair.key) || typeof pair.key.value !== "string" || !pair.key.value.trim())
-              fail(29);
+              fail(17);
             inspect(pair.key, d + 1);
             inspect(pair.value, d + 1);
           }
@@ -1585,19 +1605,18 @@ nodes:
           typeof a.value === "number" &&
           (!Number.isFinite(a.value) || (Number.isInteger(a.value) && !Number.isSafeInteger(a.value)))
         )
-          fail(29);
+          fail(17);
       }
       inspect(doc.contents, 0);
       const data = doc.toJS({ mapAsMap: true, maxAliasCount: 0 });
       let initial = 0;
-      if (data instanceof Map && (data.get("schema") === "structdoc.graph/v1" || mode === 1)) {
+      if (data instanceof Map && (data.get("schema") === "structdoc.graph/v2" || mode === 1)) {
         const nodes = data.get("nodes"),
           strings = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
-        if (data.get("schema") !== "structdoc.graph/v1" || !(nodes instanceof Map) || !nodes.size)
-          fail(50);
+        if (data.get("schema") !== "structdoc.graph/v2" || !(nodes instanceof Map) || !nodes.size)
+          fail(36);
         if (nodes.size > 300) bound();
-        const ids = new Map(),
-          parents = new Map();
+        const ids = new Map();
         for (const [name, node] of nodes) {
           if (
             !/^[\p{L}\p{N}_][\p{L}\p{N}_ .・()（）/+々-]{0,47}$/u.test(name) ||
@@ -1607,47 +1626,33 @@ nodes:
             typeof node.get("summary") !== "string" ||
             (node.has("sources") && !strings(node.get("sources")))
           )
-            fail(50);
+            fail(36);
           ids.set(name, next.length);
           next.push({ title: name, summary: node.get("summary") });
         }
         const pins = data.has("pins") ? data.get("pins") : [];
-        if (!strings(pins) || pins.some((n) => !ids.has(n))) fail(27);
+        if (!strings(pins) || pins.some((n) => !ids.has(n))) fail(15);
         initial = ids.get(pins[0]) ?? 0;
         for (const [name, node] of nodes)
           for (const [k, values] of node) {
             if (["summary", "sources"].includes(k)) continue;
             if (!kinds.includes(k) || !strings(values) || values.length !== new Set(values).size)
-              fail(50);
+              fail(36);
             for (const v of values) {
               const target = v.slice(2, -2);
-              if (v !== "[[" + target + "]]" || !ids.has(target)) fail(27, " · " + short(v));
+              if (v !== "[[" + target + "]]" || !ids.has(target)) fail(15, " · " + short(v));
               const a = ids.get(name),
                 b = ids.get(target);
-              links.push(getType(k) === 0 ? [a, b, k] : [b, a, k]);
-              if (getType(k) === 1) {
-                if (!parents.has(a)) parents.set(a, []);
-                parents.get(a).push(b);
-              }
+              if (a === b) fail(36);
+              links.push(k === "cause" || k === "parent_part_of" ? [b, a, k] : [a, b, k]);
             }
           }
-        const stack = new Set(),
-          done = new Set();
-        function visit(i) {
-          if (stack.has(i)) fail(49);
-          if (done.has(i)) return;
-          stack.add(i);
-          for (const j of parents.get(i) || []) visit(j);
-          stack.delete(i);
-          done.add(i);
-        }
-        next.forEach((_, i) => visit(i));
       } else {
-        if (mode === 1) fail(50);
+        if (mode === 1) fail(36);
         function add(v, path, parent) {
           const i = next.length;
           if (i >= 300) bound();
-          const name = path.length ? path.at(-1) : t[52],
+          const name = path.length ? path.at(-1) : t[38],
             branch = v instanceof Map || Array.isArray(v);
           next.push({
             title: typeof name === "number" ? "[" + name + "]" : name,
@@ -1675,12 +1680,12 @@ nodes:
       home = initial;
       history = [];
       status.classList.remove("km-bad");
-      status.textContent = t[23] + " · " + rows.length + " " + t[32];
+      status.textContent = t[11] + " · " + rows.length + " " + t[20];
       area.setAttribute("aria-invalid", "false");
       go(!reset && same !== -1 ? same : initial, false);
     } catch (e) {
       status.classList.add("km-bad");
-      status.textContent = t[24] + " · " + (e.reason || t[29]) + (rows.length ? " · " + t[26] : "");
+      status.textContent = t[12] + " · " + (e.reason || t[17]) + (rows.length ? " · " + t[14] : "");
       area.setAttribute("aria-invalid", "true");
     }
   }
