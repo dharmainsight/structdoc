@@ -119,7 +119,7 @@
     "चत्वारि सम्यक्प्रहाणानि",
     "catvāri samyakprahāṇāni"
   ],
-  "未生悪の防止": [
+  "律儀断": [
     "Prevent the unwholesome",
     "악의 발생 방지",
     "防未生惡",
@@ -129,7 +129,7 @@
     "अनुत्पन्नानाम् अकुशलानाम् अनुत्पादः",
     "anutpannānām akuśalānām anutpādaḥ"
   ],
-  "已生悪の断除": [
+  "断断": [
     "Abandon the unwholesome",
     "이미 생긴 악 버리기",
     "斷已生惡",
@@ -139,7 +139,7 @@
     "उत्पन्नानाम् अकुशलानां प्रहाणम्",
     "utpannānām akuśalānāṃ prahāṇam"
   ],
-  "未生善の生起": [
+  "修断": [
     "Arouse the wholesome",
     "선 일으키기",
     "生未生善",
@@ -149,7 +149,7 @@
     "अनुत्पन्नानां कुशलानाम् उत्पादः",
     "anutpannānāṃ kuśalānām utpādaḥ"
   ],
-  "已生善の増長": [
+  "随護断": [
     "Cultivate the wholesome",
     "이미 생긴 선 키우기",
     "增長已生善",
@@ -239,7 +239,57 @@
     "चत्वारि स्रोतआपत्त्यङ्गानि",
     "catvāri srotaāpattyaṅgāni"
   ],
-  "仏への確信": [
+  "親近善士": [
+    "Association with good people",
+    "선한 이와 가까이함",
+    "親近善士",
+    "Trato con personas buenas",
+    "Convívio com pessoas boas",
+    "sappurisasaṃsevo",
+    "सत्पुरुषसंसेवा",
+    "satpuruṣasaṃsevā"
+  ],
+  "聴聞正法": [
+    "Hearing the true Dhamma",
+    "바른 가르침을 들음",
+    "聽聞正法",
+    "Escuchar el verdadero Dhamma",
+    "Ouvir o verdadeiro Dhamma",
+    "saddhammassavanaṃ",
+    "सद्धर्मश्रवणम्",
+    "saddharmaśravaṇam"
+  ],
+  "如理作意": [
+    "Wise attention",
+    "여리작의",
+    "如理作意",
+    "Atención sabia",
+    "Atenção sábia",
+    "yoniso manasikāro",
+    "योनिशो मनस्कारः",
+    "yoniśo manaskāraḥ"
+  ],
+  "法随法行": [
+    "Practice in accordance with the Dhamma",
+    "법에 따른 실천",
+    "法隨法行",
+    "Práctica conforme al Dhamma",
+    "Prática conforme ao Dhamma",
+    "dhammānudhammapaṭipatti",
+    "धर्मानुधर्मप्रतिपत्तिः",
+    "dharmānudharmapratipattiḥ"
+  ],
+  "四不壊浄": [
+    "Four qualities of a stream-enterer",
+    "사불괴정",
+    "四不壞淨",
+    "Cuatro cualidades de quien ha entrado en la corriente",
+    "Quatro qualidades de quem entrou na corrente",
+    "cattāri sotāpannassa aṅgāni",
+    "चत्वारोऽवेत्यप्रसादाः",
+    "catvāro ’vetyaprasādāḥ"
+  ],
+  "仏不壊浄": [
     "Confidence in the Buddha",
     "부처님에 대한 확신",
     "對佛的確信",
@@ -249,7 +299,7 @@
     "बुद्धे अवेत्यप्रसादः",
     "buddhe avetyaprasādaḥ"
   ],
-  "法への確信": [
+  "法不壊浄": [
     "Confidence in the Dhamma",
     "가르침에 대한 확신",
     "對法的確信",
@@ -259,7 +309,7 @@
     "धर्मे अवेत्यप्रसादः",
     "dharme avetyaprasādaḥ"
   ],
-  "僧への確信": [
+  "僧不壊浄": [
     "Confidence in the Saṅgha",
     "승가에 대한 확신",
     "對僧的確信",
@@ -269,7 +319,7 @@
     "सङ्घे अवेत्यप्रसादः",
     "saṅghe avetyaprasādaḥ"
   ],
-  "聖者の愛する戒": [
+  "戒不壊浄": [
     "Virtues dear to the noble ones",
     "성자들이 사랑하는 계행",
     "聖者所愛之戒",
@@ -649,7 +699,7 @@
     "काममिथ्याचाराद् विरतिः",
     "kāmamithyācārād viratiḥ"
   ],
-  "邪命を離れる": [
+  "邪命遠離": [
     "Abandon wrong livelihood",
     "그릇된 생계 버리기",
     "捨邪命",
@@ -659,7 +709,7 @@
     "मिथ्याजीवस्य प्रहाणम्",
     "mithyājīvasya prahāṇam"
   ],
-  "正しく生計を立てる": [
+  "正命具足": [
     "Earn a living rightly",
     "바르게 생계 꾸리기",
     "以正命自活",
@@ -809,7 +859,7 @@
     "विभवतृष्णा",
     "vibhavatṛṣṇā"
   ],
-  "渇愛の消滅": [
+  "渇愛滅": [
     "Cessation of craving",
     "갈애의 소멸",
     "渴愛止息",
@@ -819,7 +869,7 @@
     "तृष्णानिरोध",
     "tṛṣṇānirodha"
   ],
-  "呼吸": [
+  "入出息": [
     "Breathing",
     "호흡",
     "呼吸",
@@ -829,7 +879,7 @@
     "आश्वासप्रश्वास",
     "āśvāsapraśvāsa"
   ],
-  "姿勢": [
+  "行住坐臥": [
     "Posture",
     "자세",
     "姿勢",
@@ -839,7 +889,7 @@
     "ईर्यापथ",
     "īryāpatha"
   ],
-  "日常動作": [
+  "正知": [
     "Awareness in action",
     "일상 동작의 자각",
     "日常動作",
@@ -849,7 +899,7 @@
     "संप्रजन्य",
     "saṃprajanya"
   ],
-  "身体の各部": [
+  "不浄観": [
     "Body parts",
     "몸의 각 부분",
     "身體各部",
@@ -859,7 +909,7 @@
     "कायावयव",
     "kāyāvayava"
   ],
-  "四界": [
+  "四界分別": [
     "Four elements",
     "사대",
     "四界",
@@ -869,7 +919,7 @@
     "चत्वारि महाभूतानि",
     "catvāri mahābhūtāni"
   ],
-  "身体の変化": [
+  "九相観": [
     "Bodily decay",
     "몸의 부패",
     "身體的變化",
@@ -909,7 +959,7 @@
     "अदुःखासुखा वेदना",
     "aduḥkhāsukhā vedanā"
   ],
-  "貪の有無": [
+  "有貪心・離貪心": [
     "With or without passion",
     "탐욕 유무",
     "有貪與離貪",
@@ -919,7 +969,7 @@
     "सराग / विगतराग",
     "sarāga / vigatarāga"
   ],
-  "瞋の有無": [
+  "有瞋心・離瞋心": [
     "With or without aversion",
     "분노 유무",
     "有瞋與離瞋",
@@ -929,7 +979,7 @@
     "सद्वेष / विगतद्वेष",
     "sadveṣa / vigatadveṣa"
   ],
-  "痴の有無": [
+  "有痴心・離痴心": [
     "With or without delusion",
     "어리석음 유무",
     "有癡與離癡",
@@ -939,7 +989,7 @@
     "समोह / विगतमोह",
     "samoha / vigatamoha"
   ],
-  "収縮と散乱": [
+  "収縮心・散乱心": [
     "Constricted or distracted",
     "위축과 산란",
     "收縮與散亂",
@@ -949,7 +999,7 @@
     "संक्षिप्त / विक्षिप्त",
     "saṃkṣipta / vikṣipta"
   ],
-  "広大さ": [
+  "広大心・非広大心": [
     "Expansive or not",
     "광대함의 유무",
     "廣大與不廣大",
@@ -959,7 +1009,7 @@
     "महद्गत / अमहद्गत",
     "mahadgata / amahadgata"
   ],
-  "有上と無上": [
+  "有上心・無上心": [
     "Surpassable or unsurpassed",
     "유상과 무상",
     "有上與無上",
@@ -969,7 +1019,7 @@
     "सोत्तर / अनुत्तर",
     "sottara / anuttara"
   ],
-  "集中の有無": [
+  "定心・不定心": [
     "Concentrated or not",
     "집중 유무",
     "有定與無定",
@@ -979,7 +1029,7 @@
     "समाहित / असमाहित",
     "samāhita / asamāhita"
   ],
-  "解放の有無": [
+  "解脱心・未解脱心": [
     "Released or not",
     "해탈 유무",
     "解脫與未解脫",
@@ -1109,7 +1159,7 @@
     "विज्ञान",
     "vijñāna"
   ],
-  "眼と色": [
+  "眼・色": [
     "Eye and forms",
     "눈과 형상",
     "眼與色",
@@ -1119,7 +1169,7 @@
     "चक्षुस् / रूप",
     "cakṣus / rūpa"
   ],
-  "耳と声": [
+  "耳・声": [
     "Ear and sounds",
     "귀와 소리",
     "耳與聲",
@@ -1129,7 +1179,7 @@
     "श्रोत्र / शब्द",
     "śrotra / śabda"
   ],
-  "鼻と香": [
+  "鼻・香": [
     "Nose and smells",
     "코와 냄새",
     "鼻與香",
@@ -1139,7 +1189,7 @@
     "घ्राण / गन्ध",
     "ghrāṇa / gandha"
   ],
-  "舌と味": [
+  "舌・味": [
     "Tongue and tastes",
     "혀와 맛",
     "舌與味",
@@ -1149,7 +1199,7 @@
     "जिह्वा / रस",
     "jihvā / rasa"
   ],
-  "身と触": [
+  "身・触": [
     "Body and touch",
     "몸과 촉감",
     "身與觸",
@@ -1159,7 +1209,7 @@
     "काय / स्प्रष्टव्य",
     "kāya / spraṣṭavya"
   ],
-  "意と法": [
+  "意・法": [
     "Mind and mental objects",
     "마음과 대상",
     "意與法",
@@ -1169,7 +1219,7 @@
     "मनस् / धर्म",
     "manas / dharma"
   ],
-  "如来の覚り": [
+  "如来菩提": [
     "The Tathāgata’s awakening",
     "여래의 깨달음",
     "如來的覺悟",
@@ -1179,7 +1229,7 @@
     "तथागतस्य बोधिः",
     "tathāgatasya bodhiḥ"
   ],
-  "明と解脱": [
+  "明・解脱": [
     "Knowledge and release",
     "명과 해탈",
     "明與解脫",
@@ -1189,7 +1239,7 @@
     "विद्याविमुक्ति",
     "vidyāvimukti"
   ],
-  "呼吸への気づき": [
+  "安那般那念": [
     "Mindfulness of breathing",
     "호흡 알아차림",
     "入出息念",
