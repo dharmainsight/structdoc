@@ -1,4 +1,5 @@
 import unittest
+from collections import Counter
 from build_sample import build
 
 
@@ -7,8 +8,9 @@ class SampleTest(unittest.TestCase):
         bundle = build()
         terms = bundle["terms"]
         rows = terms["rows"]
-        self.assertGreaterEqual(len(rows), 125)
-        self.assertGreaterEqual(len(terms["edges"]), 203)
+        self.assertGreaterEqual(len(rows), 126)
+        self.assertEqual(Counter(k for _, _, k in terms["edges"]),
+                         {"cause": 21, "parent_part_of": 141, "subject_object": 8, "index": 39})
         self.assertEqual(rows[terms["pins"][0]][0], "八正道")
         self.assertEqual({rows[b][0] for a, b, k in terms["edges"]
                           if rows[a][0] == "正思惟" and k == "parent_part_of"},
