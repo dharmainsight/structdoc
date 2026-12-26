@@ -30,6 +30,62 @@ function relationSpace(center, triples, enabled) {
   return { points, indexed, arrange };
 }
 
+// Follow actual causes, including chains with a reciprocal pair (識 ↔ 名色).
+// Only change placement for complete groups. Never infer an edge from position.
+function groupLayout(center, peers, triples, name, width, height) {
+  const group = name(center);
+  if (!["五根", "五力", "七覚支", "十二因縁"].includes(group)) return null;
+  const ring = group !== "十二因縁";
+  const children = new Set(triples.filter(([a,,k]) => a === center && k === 1).map(([,b]) => b));
+  const others = peers.filter(n => !children.has(n));
+  if (children.size + others.length !== peers.length || others.length > (ring ? 4 : 0)) return null;
+
+  const order = [];
+  if (group === "五根" || group === "五力") {
+    if (children.size !== 5) return null;
+    for (const factor of ["信", "精進", "念", "定", "慧"]) {
+      const id = peers.find(n => children.has(n) && name(n) === factor + group[1]);
+      if (id === undefined) return null;
+      order.push(id);
+    }
+  } else {
+    if (children.size !== (ring ? 7 : 12)) return null;
+    const remaining = new Set(children);
+    let id = peers.find(n => children.has(n) && name(n) === (ring ? "念覚支" : "無明"));
+    while (remaining.delete(id)) {
+      order.push(id);
+      id = triples.find(([a,b,k]) => k === 0 && a === id && remaining.has(b))?.[1];
+    }
+    if (remaining.size || (!ring && name(order.at(-1)) !== "老死")) return null;
+  }
+
+  const positions = new Map();
+  let radius;
+  if (ring) {
+    const span = Math.min(width, height);
+    const orbit = span * 0.34;
+    radius = Math.min(46, span * 0.086);
+    order.forEach((n,i) => {
+      const angle = 2 * Math.PI * i / order.length - Math.PI / 2;
+      positions.set(n, [orbit * Math.cos(angle), orbit * Math.sin(angle)]);
+    });
+    others.forEach((n,i) => positions.set(n, [
+      (i % 2 ? 1 : -1) * (width / 2 - radius - 10),
+      (i < 2 ? -1 : 1) * (height / 2 - radius - 10),
+    ]));
+  } else {
+    const horizontal = width >= height;
+    const step = (Math.max(width, height) - 16) / order.length;
+    radius = Math.min(44, Math.max(6, (step - 15) / 2));
+    const offset = Math.min(width, height) * 0.31;
+    order.forEach((n,i) => {
+      const along = (i - (order.length - 1) / 2) * step;
+      positions.set(n, horizontal ? [along, offset] : [offset, along]);
+    });
+  }
+  return {positions, radius, children};
+}
+
 // Group cycles before enforcing signed distances. A cycle cannot have a
 // positive displacement on every edge. Keep all its arrows for rendering.
 function orderedComponents(count, pairs) {

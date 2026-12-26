@@ -600,15 +600,17 @@ nodes:
   }
   function makeScene(base) {
     const near = around(cur);
-    const space = relationSpace(cur, edges.map(([a,b,k]) => [a,b,getType(k)]),
+    const triples = edges.map(([a,b,k]) => [a,b,getType(k)]);
+    const space = relationSpace(cur, triples,
       kinds.map((_,i) => active < 0 || i === active));
     const related = space.indexed;
     const isChild = (id) => near.get(id).some(([a, , k]) => a === cur && k === "parent_part_of");
     const isParent = (id) => near.get(id).some(([, b, k]) => b === cur && k === "parent_part_of");
     const all = [...near.keys()].filter((i) => i !== cur);
     all.sort((a, b) => Number(isChild(b)) - Number(isChild(a)));
+    const layout = groupLayout(cur, all, triples, id => terms ? rows[id][0] : title(id), w, h);
     const mini = w < 540,
-      cap = w > 760 && h > 480 ? 10 : 8;
+      cap = layout ? all.length : w > 760 && h > 480 ? 10 : 8;
     page = Math.min(page, Math.max(0, Math.ceil(all.length / cap) - 1));
     const direct = all.slice(page * cap, (page + 1) * cap);
     const N = direct.length;
@@ -667,7 +669,10 @@ nodes:
     if (N >= 6 && mini && N % 2 === 0) start += pi / N;
     if (N === 10 && !mini) start += pi / N;
     const angles = direct.map((_, j) => triangle ? (mini ? [-1.01, 1.01] : [pi + 0.72, -0.72])[j] : start + (j * 2 * pi) / N);
-    space.arrange(direct, angles).forEach((id, j) => {
+    if (layout) {
+      for (const [id, [x,y]] of layout.positions)
+        put(id, 1, x, y, 0, layout.radius, directColour(near.get(id)), cur);
+    } else space.arrange(direct, angles).forEach((id, j) => {
       const a = angles[j];
       const x = rx * Math.cos(a),
         y = ry * Math.sin(a);
@@ -770,7 +775,8 @@ nodes:
       const key = Math.min(a, b) + "-" + Math.max(a, b);
       let count = parallels.get(key) || 0;
       parallels.set(key, count + 1);
-      lines.push({ a, b, k, key, count, front: a === cur || b === cur });
+      const chain = !!layout && k === "cause" && layout.children.has(a) && layout.children.has(b);
+      lines.push({ a, b, k, key, count, chain, front: a === cur || b === cur || chain });
     }
     for (const e of lines)
       e.offset = (e.count - (parallels.get(e.key) - 1) / 2) * 12 * (e.a > e.b ? -1 : 1);
@@ -1225,7 +1231,7 @@ nodes:
     if (kind === 2) ctx.setLineDash([1, 5]);
     stroke(x, y, X, Y, color, hot ? 2.3 : 1.55);
     ctx.setLineDash([]);
-    if (d > 24) {
+    if (d > 24 || (edge.chain && d >= 9)) {
       const m = (x + X) / 2,
         n = (y + Y) / 2;
       ctx.beginPath();

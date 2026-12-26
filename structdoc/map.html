@@ -1181,9 +1181,17 @@
           selected.filter((n) => usable.some((e) => e.i === 1 && e.a === cur && e.b === n)).length ===
             3 &&
           selected.some((n) => usable.some((e) => e.i === 1 && e.a === n && e.b === cur));
-        if (!oneToThree && count) selected = space.arrange(selected, angles);
+        const special = groupLayout(cur, selected, triples, n => n, viewW, min(sp, 2 * (botY - Z)));
+        if (special) {
+          r1 = special.radius / 1.04;
+          selected = [...special.positions.keys()];
+        } else if (!oneToThree && count) selected = space.arrange(selected, angles);
         let childSlot = -2;
         for (let [j, n] of selected.entries()) {
+          if (special) {
+            front(n, ...special.positions.get(n), 0);
+            continue;
+          }
           if (oneToThree) {
             const up = usable.some((e) => e.i === 1 && e.a === n && e.b === cur);
             if (!up) childSlot++;
@@ -1244,7 +1252,9 @@
           if (!(e.a in d && e.b in d)) continue;
           const key = [e.a, e.b].sort().join("~");
           if (!byPair.has(key)) byPair.set(key, { a: e.a, b: e.b, list: [] });
-          byPair.get(key).list.push(e);
+          const pair = byPair.get(key);
+          pair.list.push(e);
+          if (e.i === 0 && special?.children.has(e.a) && special.children.has(e.b)) pair.chain = true;
         }
         const A = [...byPair.values()];
         if (animate && moving && Object.keys(lastFrame).length) {
@@ -1376,7 +1386,7 @@
             let a = P[e.a],
               b = P[e.b];
             if (!a || !b) continue;
-            let distant = max(a.s, b.s) > 1.35 || min(a.s, b.s) > 0.7,
+            let distant = max(a.s, b.s) > 1.35 || (!e.chain && min(a.s, b.s) > 0.7),
               lit = hot === e.a || hot === e.b || hoverEdge === e.a + "~" + e.b;
             let dx = b.x - a.x,
               dy = b.y - a.y,
@@ -1438,7 +1448,7 @@
               ctx.fill();
               ctx.restore();
             }
-            if ((!distant || lit) && len > 12 && fade > 0.05) {
+            if ((!distant || lit) && (!e.chain || len > 50) && len > 12 && fade > 0.05) {
               let e2 = e.list.at(-1),
                 base = sides(e2),
                 sz = sm ? 10.5 : 12,
@@ -1521,12 +1531,13 @@
             far.push({ ...v, col, r, alpha, lit });
           } else {
             const [w, h] = dims(n, r, s);
+            const compactLabel = s === 1 && r < 30;
             let lines = [n],
-              fs = min(center ? 23 : 17, r * 0.39, (1.74 * w) / n.length, h * 0.78);
+              fs = min(center ? 23 : 17, compactLabel ? 12 : r * 0.39, (1.74 * w) / n.length, h * 0.78);
             if (fs < (sm ? 11 : 12) && n.length > 4) {
               const k = Math.ceil(n.length / 2);
               lines = [n.slice(0, k), n.slice(k)];
-              fs = min(15, r * 0.37, (w * 1.78) / k, h * 0.72);
+              fs = min(15, compactLabel ? 11 : r * 0.37, (w * 1.78) / k, h * 0.72);
             }
             ctx.beginPath();
             ctx.roundRect(x - w, y - h, w * 2, h * 2, min(10, h * 0.33));
