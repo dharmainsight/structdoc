@@ -880,3 +880,29 @@ nodes:
     - MN118
     condition_object:
     - '[[呼吸]]'
+evidence:
+  - from: 五蓋
+    type: condition_object
+    to: 法念処
+    sources: [MN10, DN22]
+    note: 法念処の第1項。五蓋の一つひとつについて、今あるかどうかを観察する。
+  - from: 五取蘊
+    type: condition_object
+    to: 法念処
+    sources: [MN10, DN22]
+    note: 法念処の第2項。五取蘊のそれぞれについて、生起と消滅を観察する。
+  - from: 六内外処
+    type: condition_object
+    to: 法念処
+    sources: [MN10, DN22]
+    note: 法念処の第3項。内と外の六つの処と、両者に依存して生じる束縛を観察する。
+  - from: 七覚支
+    type: condition_object
+    to: 法念処
+    sources: [MN10, DN22]
+    note: 法念処の第4項。七覚支の一つひとつについて、今あるかどうかを観察する。
+  - from: 四聖諦
+    type: condition_object
+    to: 法念処
+    sources: [MN10, DN22]
+    note: 法念処の第5項。苦・集・滅・道をありのままに知る。四聖諦は法念処の観察対象の一つ。

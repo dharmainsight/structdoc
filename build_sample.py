@@ -10,7 +10,7 @@ SAMPLE = ROOT / "demo/bodhipakkhiya"
 
 def build():
     doc = Workspace(SAMPLE).load("terms.yaml")
-    nodes, links, pins = load_graph(doc)
+    nodes, links, pins = load_graph(doc, include_evidence=True)
     labels = json.loads((SAMPLE / "labels.json").read_text(encoding="utf8"))
     ids = {name: i for i, name in enumerate(nodes)}
     if set(labels) != set(nodes) or any(len(v) != 8 for v in labels.values()):
@@ -19,6 +19,8 @@ def build():
         "rows": [[n, *labels[n], row["summary"], row.get("sources", [])]
                  for n, row in nodes.items()],
         "edges": [[ids[e["from"]], ids[e["to"]], e["type"]] for e in links],
+        "evidence": {f"{ids[e['from']]}:{ids[e['to']]}:{e['type']}": e["evidence"]
+                     for e in links if "evidence" in e},
         "pins": [ids[n] for n in pins],
         "groups": [ids[n] for n in ("四念処", "四正勤", "四神足", "五根", "五力", "七覚支", "八正道")],
     }

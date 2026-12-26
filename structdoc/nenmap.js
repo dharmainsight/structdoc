@@ -290,6 +290,19 @@ nodes:
     }
     return neighbors;
   }
+  function addSources(refs, sources) {
+    for (const s of sources) {
+      if (!/^(?:MN|SN|AN|DN)\d+(?:_\d+)?$/.test(s)) {
+        refs.append(s + "　");
+        continue;
+      }
+      const a = el("a", refs, s.replace("_", "."));
+      a.href = "https://www.dhammatalks.org/suttas/" + s.slice(0, 2) + "/" + s + ".html";
+      a.target = "_blank";
+      a.rel = "noopener";
+      refs.append("　");
+    }
+  }
   function detail() {
     side.replaceChildren();
     const n = rows[cur],
@@ -337,13 +350,7 @@ nodes:
       if (idx === 0) el("div", side, n[9]);
       let refs = el("div", side);
       refs.append(t[17] + "　");
-      for (const s of n[10]) {
-        const a = el("a", refs, s.replace("_", "."));
-        a.href = "https://www.dhammatalks.org/suttas/" + s.slice(0, 2) + "/" + s + ".html";
-        a.target = "_blank";
-        a.rel = "noopener";
-        refs.append("　");
-      }
+      addSources(refs, n[10]);
     } else {
       const snippet = n.path
         ? { selector: n.path, ...(n.size != null ? { size: n.size } : { value: n.value }) }
@@ -386,6 +393,14 @@ nodes:
         r.style.color = col(k);
       }
       el("span", b, title(j)).lang = terms ? langs[variant] : lang;
+      if (terms) for (const [from, to, kind] of list) {
+        const proof = window.TbiTerms.evidence?.[[from, to, kind].join(":")];
+        if (!proof) continue;
+        const box = el("details", rel, null, "evidence");
+        el("summary", box, title(from) + " → " + title(to) + " · " + label(kind) + " · " + t[17]);
+        if (proof.note) el("p", box, proof.note).lang = "ja";
+        addSources(box, proof.sources);
+      }
     }
   }
   // Keep the canvas, text labels and keyboard controls in one coordinate system.
