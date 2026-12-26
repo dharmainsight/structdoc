@@ -23,7 +23,7 @@ def strings(values):
     return isinstance(values, list) and all(isinstance(v, str) for v in values)
 
 
-def load_graph(doc):
+def load_graph(doc, *, include_evidence=False):
     if doc.format != "yaml":
         raise DocumentError("Expected a StructDoc graph YAML file")
     # Workspace.load has already rejected duplicate keys and aliases.
@@ -65,6 +65,24 @@ def load_graph(doc):
         parents.prepare()
     except CycleError as e:
         raise DocumentError("Containment cycle") from e
+    # Evidence belongs to a directed, typed edge, never to the pair alone.
+    records = data.get("evidence", [])
+    if not isinstance(records, list):
+        raise DocumentError("Expected an evidence list")
+    index = {(e["from"], e["type"], e["to"]): e for e in edges}
+    for record in records:
+        if not isinstance(record, dict) or set(record) - {"from", "type", "to", "sources", "note"}:
+            raise DocumentError("Invalid evidence fields")
+        key = (record.get("from"), record.get("type"), record.get("to"))
+        if not all(isinstance(k, str) for k in key) or key not in index:
+            raise DocumentError("Unknown or duplicate evidence edge")
+        sources, note = record.get("sources"), record.get("note", "")
+        if (not strings(sources) or not sources or any(not s.strip() for s in sources)
+                or not isinstance(note, str)):
+            raise DocumentError("Expected evidence sources and an optional text note")
+        edge = index.pop(key)
+        if include_evidence:
+            edge["evidence"] = {"sources": sources, "note": note}
     return nodes, edges, pins
 
 
@@ -110,7 +128,7 @@ def neighborhood(doc, node, depth=1, family="all", max_nodes=12, max_chars=320):
 
 
 def render_map(doc, node=None):
-    nodes, edges, pins = load_graph(doc)
+    nodes, edges, pins = load_graph(doc, include_evidence=True)
     if node is not None and (not isinstance(node, str) or node not in nodes):
         raise DocumentError("Unknown graph node")
     source = {n: yaml.safe_dump(row, allow_unicode=True, sort_keys=False)

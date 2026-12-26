@@ -264,6 +264,16 @@
         background: linear-gradient(90deg, #d1dce9, #d1dce9);
         margin: 17px 0;
       }
+      #desc .edge-source {
+        color: #145995;
+        min-height: 36px;
+        font-size: 13px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      #proof { overflow-wrap: anywhere; }
+      #proof p { line-height: 1.8; }
+      #proof a { display: inline-block; padding: 8px 5px; }
       #desc .rel {
         display: flex;
         align-items: center;
@@ -853,6 +863,13 @@
         />
         <div id="hits"></div>
       </dialog>
+      <dialog id="proof" class="glass" aria-labelledby="proof-title">
+        <div class="rc">
+          <h2 id="proof-title">関係の根拠</h2>
+          <button class="ico" data-i="close" aria-label="閉じる" onclick="document.getElementById('proof').close()"></button>
+        </div>
+        <div id="proof-body"></div>
+      </dialog>
       <dialog id="help" class="glass">
         <div class="rc">
           <h2>地図の歩き方</h2>
@@ -866,10 +883,10 @@
         </p>
         <div id="key"></div>
         <p>
-          同じ項目を結ぶ複数の関係は平行線で示します。最大180項目を描画します。手前の関係にカーソルを置くと、両端の役割を確認できます。
+          同じ項目を結ぶ複数の関係は平行線で示します。最大180項目を描画します。手前の線を選ぶと、登録された根拠と出典を読めます。項目の解説でも「根拠を見る」から開けます。
         </p>
         <p>
-          「構成」は親から子、「索引」は編集上の分類です。「対象」は認識の対象から、認識する側へ向かいます。「支え」は成立を助ける関係で、必然性を意味しません。
+          「構成」は親から子、「索引」は編集上の分類です。「対象」の線は観察するものから観察する側へ向かいます。「支え」の線は、ある働きが別の働きを助ける関係です。「必要」「十分」は図の両端の表示で、それだけで論理上の必要条件や十分条件を示すものではありません。
         </p>
         <p>
           右の解説から、選択中の要約と直近の関係だけを JSON
@@ -895,7 +912,7 @@
         condition_object: [2, "対象"],
         condition_support: [2, "支え"],
       };
-      const E = links.map(({ from: a, to: b, type: k }) => ({ a, b, k, i: keys[k][0], l: keys[k][1] }));
+      const E = links.map(({ from: a, to: b, type: k, evidence }, id) => ({ a, b, k, evidence, id, i: keys[k][0], l: keys[k][1] }));
       const escapeText = (s) =>
         String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
       document.querySelector("nav").innerHTML =
@@ -1180,8 +1197,10 @@
           b = z * cos(ay) - x * sin(ay);
         return { x: a, y: y * cos(ax) - b * sin(ax), z: y * sin(ax) + b * cos(ax) };
       }
+      const conditionSides = ["必要", "十分"], objectSides = ["対象", "観察"];
       function sides(e) {
-        return e.i === 1 ? ["親", "子"] : e.i === 2 ? ["条件", "成立"] : ["論理", e.l];
+        if (e.k === "condition_object") return objectSides;
+        return e.i === 1 ? ["親", "子"] : e.i === 2 ? conditionSides : ["論理", e.l];
       }
       function dims(n, r, s) {
         const isFocus = s < 0.5,
@@ -1490,6 +1509,31 @@
         $("sheetbg").classList.toggle("on", f && !wide);
         if (wide) scenes();
       }
+      function references(sources) {
+        return sources
+          .map((s) =>
+            /^(?:MN|SN|AN|DN)\d+(?:_\d+)?$/.test(s)
+              ? '<a rel="noopener" href="https://www.dhammatalks.org/suttas/' +
+                s.slice(0, 2) +
+                "/" +
+                s +
+                '.html" target="_blank">' +
+                s.replace("_", ".") +
+                " ↗</a>"
+              : escapeText(s),
+          )
+          .join(" ");
+      }
+      function showEvidence(edges) {
+        $("proof-body").innerHTML = edges.map(e => {
+          const title = e.a + " → " + e.b + "（" + e.l + "）";
+          const proof = e.evidence;
+          return "<h3>" + escapeText(title) + "</h3>" +
+            (proof ? "<p>" + escapeText(proof.note) + "</p>" + references(proof.sources)
+                   : "<p>この関係にはまだ出典が登録されていません。</p>");
+        }).join("<hr>");
+        $("proof").showModal();
+      }
       function menu() {
         $("prev").disabled = !at;
         $("next").disabled = at >= trail.length - 1;
@@ -1554,7 +1598,7 @@
                   '">' +
                   (e.i === 0
                     ? (out ? "→ " : "← ") + e.l
-                    : (e.l === "索引" ? "索引 " : e.i === 2 ? e.l + " " : "") +
+                    : (e.l === "索引" ? "索引 " : e.k === "condition_support" ? e.l + " " : "") +
                       (out ? a + " → " + b : b + " ← " + a)) +
                   "</span>"
                 );
@@ -1572,20 +1616,14 @@
             "</b><small>" +
             side +
             "</small></button>";
+          for (const edge of rel) {
+            if (edge.evidence) {
+              contents += '<button class="edge-source" aria-label="' + n + 'との関係の根拠を見る" onclick="showEvidence([E[' +
+                edge.id + ']])">' + edge.l + 'の根拠を見る</button>';
+            }
+          }
         }
-        const refs = (d.sources || [])
-          .map((s) =>
-            /^(?:MN|SN|AN|DN)\d+(?:_\d+)?$/.test(s)
-              ? '<a rel="noopener" href="https://www.dhammatalks.org/suttas/' +
-                s.slice(0, 2) +
-                "/" +
-                s +
-                '.html" target="_blank">' +
-                s.replace("_", ".") +
-                " ↗</a>"
-              : escapeText(s),
-          )
-          .join(" ");
+        const refs = references(d.sources || []);
         $("desc").innerHTML =
           "<h1>" +
           cur +
@@ -1620,7 +1658,7 @@
             continue;
           }
           if (neighbor !== cur) distance.set(neighbor, 1);
-          edges.push(edge);
+          edges.push({from: edge.from, type: edge.type, to: edge.to});
         }
         return JSON.stringify(
           {
@@ -1697,7 +1735,7 @@
         hot = n;
         hoverEdge = id;
         dirty = true;
-        stage.style.cursor = n ? "pointer" : "grab";
+        stage.style.cursor = n || id ? "pointer" : "grab";
       }
       function hit(x, y) {
         let n = [...rects]
@@ -1728,6 +1766,7 @@
         stage.setPointerCapture(e.pointerId);
         fingers.set(e.pointerId, [x, y]);
         start = { x, y, n: hit(x, y), drag: fingers.size > 1 };
+        if (!start.n) start.edge = edgeHit(x, y);
         if (start.drag) pinch = fingerGap();
         stage.style.cursor = "grabbing";
       };
@@ -1741,7 +1780,8 @@
           stage.title = ed
             ? ed.list
                 .map(
-                  (v) => v.a + "（" + sides(v)[0] + "）→ " + v.b + "（" + sides(v)[1] + "） · " + v.l,
+                  (v) => v.a + "（" + sides(v)[0] + "）→ " + v.b + "（" + sides(v)[1] + "） · " + v.l +
+                    (v.evidence ? "\n" + v.evidence.note + " " + v.evidence.sources.join("・") : ""),
                 )
                 .join("\n")
             : n;
@@ -1771,6 +1811,8 @@
         if (t && !t.drag && t.n) {
           if (t.n === cur) panel();
           else go(t.n);
+        } else if (t && !t.drag && t.edge) {
+          showEvidence(t.edge.list);
         }
       };
       stage.onpointercancel = (e) => {
@@ -1854,9 +1896,10 @@
       $("key").innerHTML = [
         "論理　課題・原因・目的・手段",
         "包含　親 → 子",
-        "条件　条件 → 成立する項目",
+        `条件（${conditionSides.join("→")}）`,
+        `観察対象（${objectSides.join("→")}）`,
       ]
-        .map((v, i) => '<div style="color:' + C[i] + ';margin:6px 0">' + v + "</div>")
+        .map((v, i) => '<div style="color:' + C[Math.min(i, 2)] + ';margin:6px 0">' + v + "</div>")
         .join("");
       let resizeTimer;
       onresize = () => {
