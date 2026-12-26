@@ -74,10 +74,26 @@
     "Profundidade|Reduzir|Ampliar|Redefinir vista|Pausar movimento|Retomar movimento|Arraste para girar · Escolha um item para navegar|Editar YAML|Mostrar gráfico",
   ][idx].split("|");
   const control = el("div", mount, null, "bar");
+  let absolute = false, world, triples, worldVersion;
+  const modes = el("div", control, null, "coordinates");
+  const names = ["相対|絶対","Relative|Absolute","상대|절대","相對|絕對","Relativo|Absoluto","Relativo|Absoluto"][idx];
+  names.split("|").forEach((name,i) => {
+    const b = btn(modes, name, () => {
+      if (absolute === Boolean(i)) return;
+      absolute = Boolean(i);
+      for (const button of modes.children) button.setAttribute("aria-pressed", String(button === b));
+      chip.lastChild.textContent = copy[6];
+      motionKey.style.display = absolute ? "none" : "";
+      depthGroup.style.display = absolute ? "none" : "";
+      resetView();
+      draw();
+    });
+    b.setAttribute("aria-pressed", String(!i));
+  });
   const back = btn(control, "← " + t[2], () => {
     if (history.length) go(history.pop(), false);
   });
-  btn(control, t[3], () => go(home));
+  const homeButton = btn(control, t[3], () => go(home));
 
   const expand = btn(control, t[27], () => {
     const on = mount.classList.toggle("km-wide");
@@ -428,7 +444,7 @@ nodes:
     b.replaceChildren(svg);
   }
   icon(back, "back", t[2]);
-  icon(control.children[1], "home", t[3]);
+  icon(homeButton, "home", t[3]);
   expand.setAttribute("aria-expanded", "false");
   const chip = el("div", stage, null, "hint");
   chip.setAttribute("aria-hidden", "true");
@@ -478,7 +494,7 @@ nodes:
   }
   motion.addEventListener?.("change", (e) => pause(e.matches));
   function magnify(k) {
-    desired = k ? limit(desired * k, 0.55, 2.25) : 1;
+    desired = k ? limit(desired * k, 0.55, absolute ? 6 : 2.25) : 1;
     if (paused) zoom = desired;
     factor.textContent = Math.round(desired * 100) + "%";
     requestPaint();
@@ -813,6 +829,7 @@ nodes:
   function hover(id) {
     over = id;
     tooltip.hidden = true;
+    if (absolute) { redraw(); return; }
     if (id !== -1 && scene?.spots.has(id)) {
       const p = scene.spots.get(id);
       if (p.l >= 2 || mainLabel(id).length > 10) {
@@ -827,6 +844,8 @@ nodes:
     const fresh = new Map();
     for (const [i, p] of scene.spots) {
       const b = nodeButtons.get(i) || makeButton(i);
+      b.style.cssText = "";
+      b._diameter = undefined;
       b.className = p.l === 0 ? "km-focus" : p.l === 1 ? "km-neighbor" : "km-outer";
       b.lang = terms ? langs[variant] : lang;
       b.setAttribute("aria-label", mainLabel(i));
@@ -847,12 +866,36 @@ nodes:
     }
     for (const [i, b] of nodeButtons) if (!fresh.has(i)) b.remove();
     nodeButtons = fresh;
-    fitLabels();
+    if (!absolute) fitLabels();
   }
   function draw(travel = false, sized = false) {
     if (!rows.length) return;
     prepareSize();
     if (!w || !h) return;
+    if (absolute) {
+      if (!world || worldVersion !== draftVersion) {
+        triples = edges.map(([a,b,k]) => [a,b,getType(k)]);
+        world = absoluteSpace(rows.map((_,i) => i), triples);
+        worldVersion = draftVersion;
+      }
+      flight = null;
+      chip.lastChild.textContent = coordinates(world.get(cur));
+      const spots = new Map([...world.keys()].map(id => [id,{id,l:2}]));
+      scene = {spots,lines:[]};
+      over = -1;
+      tooltip.hidden = true;
+      syncButtons();
+      peers.replaceChildren();
+      const related = relationSpace(cur, triples, kinds.map((_,i) => active<0 || active===i)).indexed;
+      peers.hidden = !related.size;
+      if (related.size) el("strong",peers,labels[3]);
+      for (const id of related) btn(peers,title(id),()=>go(id));
+      detail();
+      rebuildFooter(world.size,world.size);
+      stage.dataset.travel = "settled";
+      paint(performance.now());
+      return;
+    }
     const previous = scene;
     if (travel && previous?.draftVersion === draftVersion) {
       const box = stage.getBoundingClientRect();
@@ -1269,6 +1312,21 @@ nodes:
   }
   function paint(clock) {
     if (!scene || !w || !h) return;
+    if (absolute) {
+      ctx.clearRect(0,0,w,h);
+      const {hits} = drawOverview(ctx,world,triples,{
+        width:w,top:38,bottom:h,yaw,pitch,zoom,selected:cur,hover:over,colors:colours,
+        enabled:kinds.map((_,i) => active<0 || active===i),roles:[0,1,2].map(roles),label:title,dark:true
+      });
+      const visibleIds = new Set(hits.map(p => p.n));
+      for (const [id,b] of nodeButtons) if (!visibleIds.has(id)) b.style.display = "none";
+      for (const {n,x,y} of hits) {
+        const b = nodeButtons.get(n);
+        b.tabIndex = n === cur ? 0 : -1;
+        b.style.cssText = "width:16px;height:16px;transform:translate("+(x-8)+"px,"+(y-8)+"px)";
+      }
+      return;
+    }
     let amt = flight ? limit((clock - flight.ts) / flight.duration, 0, 1) : 1;
     if (amt >= 1 && flight) {
       flight = null;
@@ -1451,7 +1509,7 @@ nodes:
       yaw = pitch = 0;
       zoom = desired;
     }
-    yaw = clamps(yaw + x, 1.27);
+    yaw = absolute ? yaw + x : clamps(yaw + x, 1.27);
     pitch = clamps(pitch + y, 1.04);
     redraw();
   }

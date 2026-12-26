@@ -830,6 +830,19 @@
       @media (max-height: 560px) {
         #related:not([hidden]) { bottom: 54px; }
       }
+      #coordinates { border-radius: 10px; padding: 2px; }
+      #coordinates [aria-pressed="true"] { background: #2056b6; color: white; }
+      #hist #coordinates button { padding: 0 12px; }
+      #app.absolute #depth, #app.absolute #motion, #app.absolute #crumb { display: none; }
+      @media (max-width: 780px) {
+        nav { max-width: calc(100% - 186px); overflow-x: auto; scrollbar-width: none; }
+        nav button { flex: none; }
+        #hist #coordinates button { padding-inline: 8px; }
+      }
+      @media (max-height: 560px) {
+        #hist { display: flex; top: 50px; right: 8px; left: auto; }
+        #crumb, #prev, #next { display: none; }
+      }
     </style>
   </head>
   <body>
@@ -858,6 +871,10 @@
       <div id="hist" class="row">
         <button class="glass" data-i="back" title="戻る" id="prev" onclick="step(-1)"></button
         ><button class="glass" data-i="forward" title="進む" id="next" onclick="step(1)"></button>
+        <div class="glass row" id="coordinates">
+          <button onclick="setAbsolute(false)" aria-pressed="true">相対</button>
+          <button onclick="setAbsolute(true)" aria-pressed="false">絶対</button>
+        </div>
         <div id="crumb"></div>
       </div>
       <div id="related" aria-label="索引" hidden></div>
@@ -1069,9 +1086,22 @@
         layout(false);
         dirty = true;
       }
+      const triples = E.map(e => [e.a,e.b,e.i]);
+      let absolute = false, world;
+      function setAbsolute(value) {
+        if (absolute === value) return;
+        absolute = value;
+        $("app").classList.toggle("absolute", value);
+        $("coordinates").querySelectorAll("button").forEach((b,i) =>
+          b.setAttribute("aria-pressed", String(Boolean(i) === value)));
+        highlight("");
+        resetView();
+        layout(false);
+        menu();
+      }
       function layout(animate = true) {
         // An index match must never shorten a causal, hierarchy or subject path.
-        const space = relationSpace(cur, E.map(e => [e.a,e.b,e.i]), active);
+        const space = relationSpace(cur, triples, active);
         related = space.indexed;
         const strip = $("related");
         strip.hidden = !related.size;
@@ -1086,6 +1116,14 @@
             item.onclick = () => go(n);
             strip.append(item);
           }
+        }
+        if (absolute) {
+          selected = [...new Set(E.filter(e => e.i !== 3 && active[e.i] && (e.a === cur || e.b === cur))
+            .map(e => e.a === cur ? e.b : e.a))];
+          world ??= absoluteSpace(names, triples);
+          flight = null;
+          dirty = true;
+          return;
         }
         const usable = E.filter((e) => e.i !== 3 && active[e.i]),
           d = Object.assign(Object.create(null), { [cur]: 0 }),
@@ -1291,6 +1329,17 @@
         rects = [];
         bonds = [];
         lastFrame = {};
+        if (absolute) {
+          const result = drawOverview(ctx, world, triples, {
+            width: viewW, top: topY+20, bottom: botY-(sm ? 30 : 0),
+            yaw, pitch, zoom, selected:cur, hover:hot, enabled:active, colors:C, roles, label:n=>n
+          });
+          rects = result.hits;
+          bonds = result.lines.map(({a,b,edge:[from,to]}) => ({
+            a,b,e:{a:from,b:to,list:E.filter(e => e.a===from && e.b===to && active[e.i])}
+          }));
+          return;
+        }
         for (let n of Object.keys(flight ? flight.end : targets)) {
           let p = targets[n],
             r,
@@ -1548,7 +1597,7 @@
         if (
           dirty ||
           flight ||
-          (moving && dt >= 0.029) ||
+          (!absolute && moving && dt >= 0.029) ||
           abs(zoom - aim) + abs(yaw - spin) + abs(pitch - tilt) > 0.0001
         ) {
           prevClock = clock;
@@ -1686,7 +1735,7 @@
         $("desc").innerHTML =
           "<h1>" +
           cur +
-          "</h1><p>" +
+          "</h1>" + (absolute ? "<p>" + coordinates(world.get(cur)) + "</p>" : "") + "<p>" +
           escapeText(d.summary) +
           '</p><div class="line"></div><div class="rc minor"><span>直接の関係</span><span>' +
           selected.length +
@@ -1754,7 +1803,7 @@
         }
         cur = n;
         highlight("");
-        resetView();
+        if (!absolute) resetView();
         layout();
         menu();
       }
@@ -1782,7 +1831,7 @@
         menu();
       }
       function zoomBy(f) {
-        aim = f ? clamp(aim * f, 0.45, 2.55) : 1;
+        aim = f ? clamp(aim * f, 0.45, absolute ? 6 : 2.55) : 1;
         $("zoom").textContent = round(aim * 100) + "%";
         dirty = true;
       }
@@ -1797,6 +1846,14 @@
         stage.style.cursor = n || id ? "pointer" : "grab";
       }
       function hit(x, y) {
+        if (absolute) {
+          let distance = 10, closest = "";
+          for (const p of rects) {
+            const d = hypot(x-p.x,y-p.y);
+            if (d <= distance) { distance = d; closest = p.n; }
+          }
+          return closest;
+        }
         let n = [...rects]
           .reverse()
           .find((p) =>
@@ -1857,7 +1914,8 @@
         if (hypot(x - start.x, y - start.y) > 4) start.drag = true;
         if (start.drag) {
           hot = hoverEdge = "";
-          spin = clamp(spin + (x - p[0]) * 0.005, -1.13, 1.13);
+          spin += (x - p[0]) * 0.005;
+          if (!absolute) spin = clamp(spin, -1.13, 1.13);
           tilt = clamp(tilt - (y - p[1]) * 0.005, -1.03, 1.03);
           dirty = true;
         }
@@ -1956,6 +2014,7 @@
         '<div style="color:' + C[i] + ';margin:6px 0">' + name +
         (i === 3 ? "（類似する項目を強調）" : "（" + roles[i].join("→") + "）") + "</div>"
       ).join("");
+      $("key").append("相対は選択項目を中心に表示します。絶対は全項目の重心が原点です。Xは因から果、Yは親から子、Zは主から客へ増えます。循環と往復は矢印で確認できます。");
       function syncFrame() {
         const app = $("app");
         if (!app.clientWidth || !app.clientHeight ||

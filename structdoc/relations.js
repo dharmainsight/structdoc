@@ -29,3 +29,194 @@ function relationSpace(center, triples, enabled) {
   }
   return { points, indexed, arrange };
 }
+
+// Group cycles before enforcing signed distances. A cycle cannot have a
+// positive displacement on every edge. Keep all its arrows for rendering.
+function orderedComponents(count, pairs) {
+  const out = Array.from({length: count}, () => []);
+  const rev = out.map(() => []);
+  for (const [a,b] of pairs) { out[a].push(b); rev[b].push(a); }
+  const seen = new Set(), order = [], groups = [], group = [];
+  for (let i = 0; i < count; i++) {
+    const stack = [i];
+    while (stack.length) {
+      const a = stack.pop();
+      if (a < 0) { order.push(~a); continue; }
+      if (seen.has(a)) continue;
+      seen.add(a);
+      stack.push(~a);
+      for (const b of out[a]) stack.push(b);
+    }
+  }
+  for (const i of order.reverse()) {
+    if (group[i] !== undefined) continue;
+    const members = [], stack = [i];
+    while (stack.length) {
+      const a = stack.pop();
+      if (group[a] !== undefined) continue;
+      group[a] = groups.length;
+      members.push(a);
+      for (const b of rev[a]) stack.push(b);
+    }
+    groups.push(members);
+  }
+  return {groups, group, out};
+}
+
+function absoluteSpace(ids, triples) {
+  const n = ids.length, number = new Map(ids.map((id,i) => [id,i]));
+  const links = triples.filter(([a,b,k]) => k >= 0 && k < 3 && a !== b)
+    .map(([a,b,k]) => [number.get(a),number.get(b),k]);
+  const axes = [0,1,2].map(k => orderedComponents(n, links.filter(e => e[2] === k)));
+  // Deterministic seed for siblings, isolated nodes and reciprocal pairs.
+  const p = ids.map((_,i) => [Math.cos(i*2.4), Math.sin(i*2.4), Math.sin(i*1.37)]);
+  const degree = ids.map(() => 1);
+  for (const [a,b] of links) { degree[a]++; degree[b]++; }
+  // Relax springs toward a unit displacement along the relation's own axis.
+  // Bound the repulsion work for large documents by sampling rotating offsets.
+  for (let t = 0; t < 120; t++) {
+    const delta = ids.map(() => [0,0,0]);
+    for (const [a,b,k] of links) {
+      for (let j = 0; j < 3; j++) {
+        const f = (p[b][j] - p[a][j] - (k === j ? 1 : 0)) * (k === j ? 1 : 0.28);
+        delta[a][j] += f;
+        delta[b][j] -= f;
+      }
+    }
+    const span = Math.min(160, n-1);
+    for (let a = 0; a < n; a++) {
+      for (let step = 0; step < span; step++) {
+        const b = (a + 1 + (t*span + step) % (n-1)) % n;
+        const x = p[a][0]-p[b][0], y = p[a][1]-p[b][1], z = p[a][2]-p[b][2];
+        const d = x*x + y*y + z*z;
+        if (d > 4) continue;
+        const f = 0.12 / (0.025 + d*d);
+        delta[a][0] += f*x;
+        delta[a][1] += f*y;
+        delta[a][2] += f*z;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < 3; j++)
+        p[i][j] += (delta[i][j] / degree[i] - 0.02*p[i][j]) * (0.26 - t*0.0018);
+    }
+    axes.forEach(({groups, group, out}, k) => {
+      for (const members of groups) for (const a of members) for (const b of out[a])
+        if (group[a] !== group[b]) p[b][k] = Math.max(p[b][k], p[a][k] + 0.65);
+    });
+  }
+  for (let j = 0; j < 3; j++) {
+    const mean = p.reduce((sum,v) => sum + v[j], 0) / (n || 1);
+    for (const v of p) v[j] -= mean;
+  }
+  return new Map(ids.map((id,i) => [id,p[i]]));
+}
+
+function coordinates(p) {
+  return p.map((x,i) => "XYZ"[i] + " " + (x > 0.005 ? "+" : "") + x.toFixed(2)).join("   ");
+}
+
+// Orthographic overview shared by the standalone and multilingual maps.
+// Camera rotation and selection never write to world coordinates.
+function drawOverview(ctx, world, triples, {width, top, bottom, yaw, pitch, zoom,
+    selected, hover, enabled, colors, roles, label, dark = false}) {
+  const cx = width/2, cy = (top+bottom)/2;
+  const ink = dark ? "#ecf5ff" : "#19395f", paper = dark ? "#091a31" : "#f7fbff";
+  const u = yaw + 0.56, v = pitch - 0.38;
+  const radius = [...world.values()].reduce((m,p) => Math.max(m, Math.hypot(...p)), 1);
+  let scale = 1;
+  function project([x,y,z]) {
+    const d = z*Math.cos(u) - x*Math.sin(u);
+    return [cx + scale*(x*Math.cos(u)+z*Math.sin(u)),
+      cy + scale*(y*Math.cos(v)-d*Math.sin(v)), y*Math.sin(v)+d*Math.cos(v)];
+  }
+  let extentX = 0.01, extentY = 0.01;
+  for (const p of world.values()) {
+    const [x,y] = project(p);
+    extentX = Math.max(extentX,Math.abs(x-cx));
+    extentY = Math.max(extentY,Math.abs(y-cy));
+  }
+  scale = zoom * Math.min(Math.max(1,cx-22)/extentX, Math.max(1,cy-top-25)/extentY);
+  const points = new Map([...world].map(([id,p]) => [id,project(p)]));
+  const near = new Map(), hits = [], lines = [], occupied = [];
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0,top,width,Math.max(1,bottom-top));
+  ctx.clip();
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  function line(x,y,X,Y,color,weight,alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(X,Y); ctx.stroke();
+  }
+  function text(str,x,y,color,bold) {
+    ctx.globalAlpha = 1;
+    ctx.font = bold ? "bold 13px system-ui" : "12px system-ui";
+    const w = ctx.measureText(str).width/2 + 4;
+    if (x-w < 0 || x+w > width || y < top+9 || y > bottom-9 ||
+        occupied.some(([a,b,r]) => Math.abs(y-b)<18 && Math.abs(x-a)<r+w)) return false;
+    occupied.push([x,y,w]);
+    ctx.lineWidth = 4; ctx.strokeStyle = paper; ctx.lineJoin = "round";
+    ctx.strokeText(str,x,y); ctx.fillStyle = color; ctx.fillText(str,x,y);
+    return true;
+  }
+  for (let k=0; k<3; k++) for (const sign of [-1,1]) {
+    const axis = [0,0,0];
+    axis[k] = sign/scale;
+    const [ax,ay] = project(axis), dx = ax-cx, dy = ay-cy;
+    if (Math.hypot(dx,dy) < 0.02) continue;
+    const length = Math.min((cx-Math.min(cx/2, 20+roles[k][sign<0?0:1].length*7))/Math.max(0.01,Math.abs(dx)),
+      (cy-top-16)/Math.max(0.01,Math.abs(dy)));
+    const x = cx+dx*length, y = cy+dy*length;
+    ctx.setLineDash([4,5]);
+    line(cx,cy,x,y,colors[k],1,0.57);
+    ctx.setLineDash([]);
+    text((sign<0 ? "−" : "+")+"XYZ"[k]+" "+roles[k][sign<0?0:1],x,y,colors[k],true);
+  }
+  occupied.push([cx,cy,10]);
+  line(cx-4,cy,cx+4,cy,ink,1.5,1);
+  line(cx,cy-4,cx,cy+4,ink,1.5,1);
+  const visible = triples.filter(([a,b,k]) => enabled[k] && (k!==3 || a===selected || b===selected));
+  for (const [a,b,k] of visible) {
+    const direct = a===selected || b===selected;
+    const other = a===selected ? b : a;
+    if (direct && near.get(other)!==3) near.set(other,k);
+    const [x,y] = points.get(a), [X,Y] = points.get(b);
+    const len = Math.hypot(X-x,Y-y) || 1;
+    const dx = (X-x)/len, dy = (Y-y)/len;
+    const offset = direct ? 2 : 0;
+    if (k===3) ctx.setLineDash([3,4]);
+    line(x-dy*offset,y+dx*offset,X-dy*offset,Y+dx*offset,colors[k],direct?1.8:0.9,direct?0.95:0.32);
+    ctx.setLineDash([]);
+    if (direct) lines.push({a:[x,y],b:[X,Y],edge:[a,b,k]});
+    if (k===3 || len<15) continue;
+    const px=x+dx*len*0.64-dy*offset, py=y+dy*len*0.64+dx*offset;
+    const r=direct?6:3;
+    for (const s of [-1,1])
+      line(px,py,px-dx*r+s*dy*r/2,py-dy*r-s*dx*r/2,colors[k],direct?1.8:1,direct?1:0.55);
+  }
+  const rank = id => id===hover ? 4 : id===selected ? 3 : near.get(id)===3 ? 2 : near.has(id)?1:0;
+  const ordered = [...points].sort(([a,p],[b,q]) => rank(a)-rank(b) || p[2]-q[2]);
+  for (const [id,[x,y,z]] of ordered) {
+    if (x<0 || x>width || y<top || y>bottom) continue;
+    const r = rank(id)>=3 ? 7 : near.has(id)?5:3.5+z/radius;
+    ctx.globalAlpha = rank(id) ? 1 : 0.8;
+    ctx.fillStyle = id===selected ? ink : colors[near.get(id)] || (dark?"#96cdeb":"#5887bb");
+    ctx.strokeStyle = paper; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    hits.push({n:id,x,y,r:Math.max(8,r)});
+  }
+  for (const {n,x,y} of hits.slice().reverse()) {
+    const color = near.get(n)===3 ? colors[3] : ink;
+    const name = label(n);
+    if (rank(n) === 0 && width < 500 && zoom < 1.3 && occupied.length >= 23) continue;
+    for (const dy of [-14,15]) if (text(name,x,y+dy,color,!!rank(n))) break;
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx,cy,5,0,2*Math.PI); ctx.stroke();
+  ctx.restore();
+  return {hits,lines};
+}

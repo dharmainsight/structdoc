@@ -874,3 +874,15 @@ body.site-page .tbi-kmap .km-peers button {
   transform: rotate(45deg);
   background: var(--c3);
 }
+
+.km-coordinates {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border: 1px solid #385775;
+  border-radius: 10px;
+}
+body.site-page .tbi-kmap .km-coordinates button[aria-pressed="true"] {
+  background: #cee6ff;
+  color: #092549;
+}
