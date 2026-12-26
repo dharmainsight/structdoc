@@ -181,3 +181,9 @@ python -m unittest discover -s tests -v
 ```
 
 構造取得、深さ指定、同名見出しの一括置換、子見出しの保持、YAMLのスカラーと子ツリーの置換、CRLF・コメントの保持、競合検知、検索、出力制限、HTTP経由の操作を検証するテストを同梱しています。
+
+## 七科三十七道品のサンプル
+
+[公開ページ](https://www.teebusinessinsights.com/bodhipakkhiya-dhamma.html#term-map)の135項目・201関係を収録しました。従来の demo/dhamma.yaml も使えます。demo/bodhipakkhiya/terms.yaml をNenMapで開くと、八正道から正思惟の三つの枝をたどれます。labels.json の列は英語、韓国語、繁体字、スペイン語、ポルトガル語、パーリ語、サンスクリット語のデーヴァナーガリー表記とローマ字表記です。
+
+main の更新ごとに .github/workflows/nenmap.yml がテストし、python build_sample.py で多言語版（structdoc/nenmap.js と nenmap.css）と標準版（graph.render_map と map.html）を同じグラフから生成します。成功した版だけを nenmap-live ブランチの nenmap.json に保存します。標準版の変更は公開ページの「NenMap」で確認できます。多言語版の表示を変更するときは nenmap.js と nenmap.css を編集してください。配信形式を変えるときは先に読み込み側で新旧両方に対応します。

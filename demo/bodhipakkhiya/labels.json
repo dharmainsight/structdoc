@@ -1,0 +1,1352 @@
+{
+  "四聖諦": [
+    "Four noble truths",
+    "사성제",
+    "四聖諦",
+    "Cuatro nobles verdades",
+    "Quatro nobres verdades",
+    "cattāri ariyasaccāni",
+    "चत्वार्य् आर्यसत्यानि",
+    "catvāry āryasatyāni"
+  ],
+  "三十七菩提分法": [
+    "37 factors of awakening",
+    "삼십칠조도품",
+    "三十七菩提分法",
+    "37 factores del despertar",
+    "37 fatores do despertar",
+    "bodhipakkhiyā dhammā",
+    "बोधिपाक्षिका धर्माः",
+    "bodhipākṣikā dharmāḥ"
+  ],
+  "苦諦": [
+    "Suffering",
+    "고성제",
+    "苦諦",
+    "Sufrimiento",
+    "Sofrimento",
+    "dukkha",
+    "दुःख",
+    "duḥkha"
+  ],
+  "集諦": [
+    "Origin of suffering",
+    "집성제",
+    "集諦",
+    "Origen del sufrimiento",
+    "Origem do sofrimento",
+    "dukkhasamudaya",
+    "दुःखसमुदय",
+    "duḥkhasamudaya"
+  ],
+  "滅諦": [
+    "Cessation of suffering",
+    "멸성제",
+    "滅諦",
+    "Cese del sufrimiento",
+    "Cessação do sofrimento",
+    "dukkhanirodha",
+    "दुःखनिरोध",
+    "duḥkhanirodha"
+  ],
+  "道諦": [
+    "Path to cessation",
+    "도성제",
+    "道諦",
+    "Vía hacia el cese",
+    "Via para a cessação",
+    "dukkhanirodhagāminī paṭipadā",
+    "दुःखनिरोधगामिनी प्रतिपद्",
+    "duḥkhanirodhagāminī pratipad"
+  ],
+  "四念処": [
+    "Four foundations of mindfulness",
+    "사념처",
+    "四念處",
+    "Cuatro fundamentos de la atención",
+    "Quatro fundamentos da atenção",
+    "cattāro satipaṭṭhānā",
+    "चत्वारि स्मृत्युपस्थानानि",
+    "catvāri smṛtyupasthānāni"
+  ],
+  "身念処": [
+    "Body",
+    "신념처",
+    "身念處",
+    "Cuerpo",
+    "Corpo",
+    "kāyānupassanā",
+    "कायानुपश्यना",
+    "kāyānupaśyanā"
+  ],
+  "受念処": [
+    "Feelings",
+    "수념처",
+    "受念處",
+    "Sensaciones",
+    "Sensações",
+    "vedanānupassanā",
+    "वेदनानुपश्यना",
+    "vedanānupaśyanā"
+  ],
+  "心念処": [
+    "Mind",
+    "심념처",
+    "心念處",
+    "Mente",
+    "Mente",
+    "cittānupassanā",
+    "चित्तानुपश्यना",
+    "cittānupaśyanā"
+  ],
+  "法念処": [
+    "Phenomena",
+    "법념처",
+    "法念處",
+    "Fenómenos",
+    "Fenômenos",
+    "dhammānupassanā",
+    "धर्मानुपश्यना",
+    "dharmānupaśyanā"
+  ],
+  "四正勤": [
+    "Four right efforts",
+    "사정근",
+    "四正勤",
+    "Cuatro esfuerzos correctos",
+    "Quatro esforços corretos",
+    "cattāro sammappadhānā",
+    "चत्वारि सम्यक्प्रहाणानि",
+    "catvāri samyakprahāṇāni"
+  ],
+  "未生悪の防止": [
+    "Prevent the unwholesome",
+    "악의 발생 방지",
+    "防未生惡",
+    "Prevenir lo perjudicial",
+    "Prevenir o prejudicial",
+    "anuppannānaṃ akusalānaṃ anuppādo",
+    "अनुत्पन्नानाम् अकुशलानाम् अनुत्पादः",
+    "anutpannānām akuśalānām anutpādaḥ"
+  ],
+  "已生悪の断除": [
+    "Abandon the unwholesome",
+    "이미 생긴 악 버리기",
+    "斷已生惡",
+    "Abandonar lo perjudicial",
+    "Abandonar o prejudicial",
+    "uppannānaṃ akusalānaṃ pahānaṃ",
+    "उत्पन्नानाम् अकुशलानां प्रहाणम्",
+    "utpannānām akuśalānāṃ prahāṇam"
+  ],
+  "未生善の生起": [
+    "Arouse the wholesome",
+    "선 일으키기",
+    "生未生善",
+    "Generar lo saludable",
+    "Gerar o benéfico",
+    "anuppannānaṃ kusalānaṃ uppādo",
+    "अनुत्पन्नानां कुशलानाम् उत्पादः",
+    "anutpannānāṃ kuśalānām utpādaḥ"
+  ],
+  "已生善の増長": [
+    "Cultivate the wholesome",
+    "이미 생긴 선 키우기",
+    "增長已生善",
+    "Cultivar lo saludable",
+    "Cultivar o benéfico",
+    "uppannānaṃ kusalānaṃ bhāvanā",
+    "उत्पन्नानां कुशलानां भावना",
+    "utpannānāṃ kuśalānāṃ bhāvanā"
+  ],
+  "四神足": [
+    "Four bases of power",
+    "사신족",
+    "四神足",
+    "Cuatro bases del poder",
+    "Quatro bases do poder",
+    "cattāro iddhipādā",
+    "चत्वार ऋद्धिपादाः",
+    "catvāra ṛddhipādāḥ"
+  ],
+  "欲神足": [
+    "Aspiration as a basis",
+    "욕신족",
+    "欲神足",
+    "Aspiración",
+    "Aspiração",
+    "chandiddhipāda",
+    "छन्द ऋद्धिपाद",
+    "chanda ṛddhipāda"
+  ],
+  "勤神足": [
+    "Effort as a basis",
+    "근신족",
+    "勤神足",
+    "Esfuerzo como base",
+    "Esforço como base",
+    "viriyiddhipāda",
+    "वीर्य ऋद्धिपाद",
+    "vīrya ṛddhipāda"
+  ],
+  "心神足": [
+    "Mind as a basis",
+    "심신족",
+    "心神足",
+    "Mente como base",
+    "Mente como base",
+    "cittiddhipāda",
+    "चित्त ऋद्धिपाद",
+    "citta ṛddhipāda"
+  ],
+  "観神足": [
+    "Inquiry as a basis",
+    "관신족",
+    "觀神足",
+    "Indagación",
+    "Investigação",
+    "vīmaṃsiddhipāda",
+    "मीमांसा ऋद्धिपाद",
+    "mīmāṃsā ṛddhipāda"
+  ],
+  "五根": [
+    "Five faculties",
+    "오근",
+    "五根",
+    "Cinco facultades",
+    "Cinco faculdades",
+    "pañcindriyāni",
+    "पञ्चेन्द्रियाणि",
+    "pañcendriyāṇi"
+  ],
+  "信根": [
+    "Faculty of faith",
+    "신근",
+    "信根",
+    "Facultad de la fe",
+    "Faculdade da fé",
+    "saddhindriya",
+    "श्रद्धेन्द्रिय",
+    "śraddhendriya"
+  ],
+  "精進根": [
+    "Faculty of energy",
+    "정진근",
+    "精進根",
+    "Facultad de la energía",
+    "Faculdade da energia",
+    "viriyindriya",
+    "वीर्येन्द्रिय",
+    "vīryendriya"
+  ],
+  "念根": [
+    "Faculty of mindfulness",
+    "염근",
+    "念根",
+    "Facultad de la atención",
+    "Faculdade da atenção",
+    "satindriya",
+    "स्मृतीन्द्रिय",
+    "smṛtīndriya"
+  ],
+  "定根": [
+    "Faculty of concentration",
+    "정근",
+    "定根",
+    "Facultad de concentración",
+    "Faculdade da concentração",
+    "samādhindriya",
+    "समाधीन्द्रिय",
+    "samādhīndriya"
+  ],
+  "慧根": [
+    "Faculty of wisdom",
+    "혜근",
+    "慧根",
+    "Facultad de la sabiduría",
+    "Faculdade da sabedoria",
+    "paññindriya",
+    "प्रज्ञेन्द्रिय",
+    "prajñendriya"
+  ],
+  "五力": [
+    "Five powers",
+    "오력",
+    "五力",
+    "Cinco poderes",
+    "Cinco poderes",
+    "pañca balāni",
+    "पञ्च बलानि",
+    "pañca balāni"
+  ],
+  "信力": [
+    "Power of faith",
+    "신력",
+    "信力",
+    "Poder de la fe",
+    "Poder da fé",
+    "saddhābala",
+    "श्रद्धाबल",
+    "śraddhābala"
+  ],
+  "精進力": [
+    "Power of energy",
+    "정진력",
+    "精進力",
+    "Poder de la energía",
+    "Poder da energia",
+    "viriyabala",
+    "वीर्यबल",
+    "vīryabala"
+  ],
+  "念力": [
+    "Power of mindfulness",
+    "염력",
+    "念力",
+    "Poder de la atención",
+    "Poder da atenção",
+    "satibala",
+    "स्मृतिबल",
+    "smṛtibala"
+  ],
+  "定力": [
+    "Power of concentration",
+    "정력",
+    "定力",
+    "Poder de concentración",
+    "Poder da concentração",
+    "samādhibala",
+    "समाधिबल",
+    "samādhibala"
+  ],
+  "慧力": [
+    "Power of wisdom",
+    "혜력",
+    "慧力",
+    "Poder de la sabiduría",
+    "Poder da sabedoria",
+    "paññābala",
+    "प्रज्ञाबल",
+    "prajñābala"
+  ],
+  "七覚支": [
+    "Seven awakening factors",
+    "칠각지",
+    "七覺支",
+    "Siete factores del despertar",
+    "Sete fatores do despertar",
+    "satta bojjhaṅgā",
+    "सप्त बोध्यङ्गानि",
+    "sapta bodhyaṅgāni"
+  ],
+  "念覚支": [
+    "Mindfulness factor",
+    "염각지",
+    "念覺支",
+    "Atención al despertar",
+    "Atenção no despertar",
+    "satisambojjhaṅga",
+    "स्मृतिसंबोध्यङ्ग",
+    "smṛtisaṃbodhyaṅga"
+  ],
+  "択法覚支": [
+    "Investigation",
+    "택법각지",
+    "擇法覺支",
+    "Investigación",
+    "Investigação dos fenômenos",
+    "dhammavicayasambojjhaṅga",
+    "धर्मप्रविचयसंबोध्यङ्ग",
+    "dharmapravicayasaṃbodhyaṅga"
+  ],
+  "精進覚支": [
+    "Energy factor",
+    "정진각지",
+    "精進覺支",
+    "Energía al despertar",
+    "Energia no despertar",
+    "viriyasambojjhaṅga",
+    "वीर्यसंबोध्यङ्ग",
+    "vīryasaṃbodhyaṅga"
+  ],
+  "喜覚支": [
+    "Joy",
+    "희각지",
+    "喜覺支",
+    "Alegría",
+    "Alegria",
+    "pītisambojjhaṅga",
+    "प्रीतिसंबोध्यङ्ग",
+    "prītisaṃbodhyaṅga"
+  ],
+  "軽安覚支": [
+    "Tranquility",
+    "경안각지",
+    "輕安覺支",
+    "Tranquilidad",
+    "Tranquilidade",
+    "passaddhisambojjhaṅga",
+    "प्रश्रब्धिसंबोध्यङ्ग",
+    "praśrabdhisaṃbodhyaṅga"
+  ],
+  "定覚支": [
+    "Concentration factor",
+    "정각지",
+    "定覺支",
+    "Concentración al despertar",
+    "Concentração no despertar",
+    "samādhisambojjhaṅga",
+    "समाधिसंबोध्यङ्ग",
+    "samādhisaṃbodhyaṅga"
+  ],
+  "捨覚支": [
+    "Equanimity",
+    "사각지",
+    "捨覺支",
+    "Ecuanimidad",
+    "Equanimidade",
+    "upekkhāsambojjhaṅga",
+    "उपेक्षासंबोध्यङ्ग",
+    "upekṣāsaṃbodhyaṅga"
+  ],
+  "八正道": [
+    "Noble Eightfold Path",
+    "팔정도",
+    "八正道",
+    "Noble Óctuple Sendero",
+    "Nobre Caminho Óctuplo",
+    "ariyo aṭṭhaṅgiko maggo",
+    "आर्याष्टाङ्गमार्ग",
+    "āryāṣṭāṅgamārga"
+  ],
+  "正見": [
+    "Right view",
+    "정견",
+    "正見",
+    "Visión correcta",
+    "Visão correta",
+    "sammādiṭṭhi",
+    "सम्यग्दृष्टि",
+    "samyagdṛṣṭi"
+  ],
+  "正思惟": [
+    "Right intention",
+    "정사유",
+    "正思惟",
+    "Intención correcta",
+    "Intenção correta",
+    "sammāsaṅkappa",
+    "सम्यक्संकल्प",
+    "samyaksaṃkalpa"
+  ],
+  "正語": [
+    "Right speech",
+    "정어",
+    "正語",
+    "Habla correcta",
+    "Fala correta",
+    "sammāvācā",
+    "सम्यग्वाच्",
+    "samyagvāc"
+  ],
+  "正業": [
+    "Right action",
+    "정업",
+    "正業",
+    "Acción correcta",
+    "Ação correta",
+    "sammākammanta",
+    "सम्यक्कर्मान्त",
+    "samyakkarmānta"
+  ],
+  "正命": [
+    "Right livelihood",
+    "정명",
+    "正命",
+    "Sustento correcto",
+    "Modo de vida correto",
+    "sammāājīva",
+    "सम्यगाजीव",
+    "samyagājīva"
+  ],
+  "正精進": [
+    "Right effort",
+    "정정진",
+    "正精進",
+    "Esfuerzo correcto",
+    "Esforço correto",
+    "sammāvāyāma",
+    "सम्यग्व्यायाम",
+    "samyagvyāyāma"
+  ],
+  "正念": [
+    "Right mindfulness",
+    "정념",
+    "正念",
+    "Atención correcta",
+    "Atenção plena correta",
+    "sammāsati",
+    "सम्यक्स्मृति",
+    "samyaksmṛti"
+  ],
+  "正定": [
+    "Right concentration",
+    "정정",
+    "正定",
+    "Concentración correcta",
+    "Concentração correta",
+    "sammāsamādhi",
+    "सम्यक्समाधि",
+    "samyaksamādhi"
+  ],
+  "信": [
+    "Faith",
+    "믿음",
+    "信",
+    "Fe",
+    "Fé",
+    "saddhā",
+    "श्रद्धा",
+    "śraddhā"
+  ],
+  "精進": [
+    "Energy",
+    "정진",
+    "精進",
+    "Energía",
+    "Energia",
+    "viriya",
+    "वीर्य",
+    "vīrya"
+  ],
+  "念": [
+    "Mindfulness",
+    "마음챙김",
+    "念",
+    "Atención plena",
+    "Atenção plena",
+    "sati",
+    "स्मृति",
+    "smṛti"
+  ],
+  "定": [
+    "Concentration",
+    "집중",
+    "定",
+    "Concentración",
+    "Concentração",
+    "samādhi",
+    "समाधि",
+    "samādhi"
+  ],
+  "慧": [
+    "Wisdom",
+    "지혜",
+    "慧",
+    "Sabiduría",
+    "Sabedoria",
+    "paññā",
+    "प्रज्ञा",
+    "prajñā"
+  ],
+  "離欲": [
+    "Renunciation",
+    "출리",
+    "離欲",
+    "Renuncia",
+    "Renúncia",
+    "nekkhamma",
+    "नैष्क्रम्य",
+    "naiṣkramya"
+  ],
+  "無瞋": [
+    "Goodwill",
+    "무진",
+    "無瞋",
+    "Ausencia de hostilidad",
+    "Ausência de hostilidade",
+    "abyāpāda",
+    "अव्यापाद",
+    "avyāpāda"
+  ],
+  "無害": [
+    "Harmlessness",
+    "불해",
+    "無害",
+    "No hacer daño",
+    "Não causar dano",
+    "avihiṃsā",
+    "अविहिंसा",
+    "avihiṃsā"
+  ],
+  "不妄語": [
+    "No lying",
+    "거짓말 삼가기",
+    "不妄語",
+    "No mentir",
+    "Não mentir",
+    "musāvādā veramaṇī",
+    "मृषावादाद् विरतिः",
+    "mṛṣāvādād viratiḥ"
+  ],
+  "不両舌": [
+    "No divisive speech",
+    "이간질 삼가기",
+    "不兩舌",
+    "No sembrar discordia",
+    "Não semear discórdia",
+    "pisuṇāya vācāya veramaṇī",
+    "पैशुन्याद् विरतिः",
+    "paiśunyād viratiḥ"
+  ],
+  "不悪口": [
+    "No harsh speech",
+    "거친 말 삼가기",
+    "不惡口",
+    "Evitar palabras hirientes",
+    "Evitar palavras ofensivas",
+    "pharusāya vācāya veramaṇī",
+    "पारुष्याद् विरतिः",
+    "pāruṣyād viratiḥ"
+  ],
+  "不綺語": [
+    "No idle chatter",
+    "헛된 말 삼가기",
+    "不綺語",
+    "Evitar la charla ociosa",
+    "Evitar conversa ociosa",
+    "samphappalāpā veramaṇī",
+    "संभिन्नप्रलापाद् विरतिः",
+    "saṃbhinnapralāpād viratiḥ"
+  ],
+  "不殺生": [
+    "No killing",
+    "살생 삼가기",
+    "不殺生",
+    "No matar",
+    "Não matar",
+    "pāṇātipātā veramaṇī",
+    "प्राणातिपाताद् विरतिः",
+    "prāṇātipātād viratiḥ"
+  ],
+  "不偸盗": [
+    "No stealing",
+    "도둑질 삼가기",
+    "不偷盜",
+    "No robar",
+    "Não furtar",
+    "adinnādānā veramaṇī",
+    "अदत्तादानाद् विरतिः",
+    "adattādānād viratiḥ"
+  ],
+  "不邪淫": [
+    "No sexual misconduct",
+    "삿된 음행 삼가기",
+    "不邪淫",
+    "Evitar la conducta sexual indebida",
+    "Evitar má conduta sexual",
+    "kāmesumicchācārā veramaṇī",
+    "काममिथ्याचाराद् विरतिः",
+    "kāmamithyācārād viratiḥ"
+  ],
+  "邪命を離れる": [
+    "Abandon wrong livelihood",
+    "그릇된 생계 버리기",
+    "捨邪命",
+    "Dejar el sustento incorrecto",
+    "Abandonar o sustento incorreto",
+    "micchāājīvassa pahānaṃ",
+    "मिथ्याजीवस्य प्रहाणम्",
+    "mithyājīvasya prahāṇam"
+  ],
+  "正しく生計を立てる": [
+    "Earn a living rightly",
+    "바르게 생계 꾸리기",
+    "以正命自活",
+    "Ganarse la vida rectamente",
+    "Ganhar a vida de forma correta",
+    "sammāājīvena jīvikā",
+    "सम्यगाजीवेन जीविका",
+    "samyagājīvena jīvikā"
+  ],
+  "初禅": [
+    "First absorption",
+    "초선",
+    "初禪",
+    "Primera absorción",
+    "Primeira absorção",
+    "paṭhamaṃ jhānaṃ",
+    "प्रथमं ध्यानम्",
+    "prathamaṃ dhyānam"
+  ],
+  "第二禅": [
+    "Second absorption",
+    "제이선",
+    "第二禪",
+    "Segunda absorción",
+    "Segunda absorção",
+    "dutiyaṃ jhānaṃ",
+    "द्वितीयं ध्यानम्",
+    "dvitīyaṃ dhyānam"
+  ],
+  "第三禅": [
+    "Third absorption",
+    "제삼선",
+    "第三禪",
+    "Tercera absorción",
+    "Terceira absorção",
+    "tatiyaṃ jhānaṃ",
+    "तृतीयं ध्यानम्",
+    "tṛtīyaṃ dhyānam"
+  ],
+  "第四禅": [
+    "Fourth absorption",
+    "제사선",
+    "第四禪",
+    "Cuarta absorción",
+    "Quarta absorção",
+    "catutthaṃ jhānaṃ",
+    "चतुर्थं ध्यानम्",
+    "caturthaṃ dhyānam"
+  ],
+  "生": [
+    "Birth",
+    "태어남",
+    "生",
+    "Nacimiento",
+    "Nascimento",
+    "jāti",
+    "जाति",
+    "jāti"
+  ],
+  "老": [
+    "Aging",
+    "늙음",
+    "老",
+    "Vejez",
+    "Envelhecimento",
+    "jarā",
+    "जरा",
+    "jarā"
+  ],
+  "死": [
+    "Death",
+    "죽음",
+    "死",
+    "Muerte",
+    "Morte",
+    "maraṇa",
+    "मरण",
+    "maraṇa"
+  ],
+  "怨憎会苦": [
+    "Meeting the disliked",
+    "싫은 것과 만남",
+    "怨憎會苦",
+    "Encontrarse con lo desagradable",
+    "Encontrar o desagradável",
+    "appiyehi sampayogo",
+    "अप्रियसम्प्रयोग",
+    "apriyasamprayoga"
+  ],
+  "愛別離苦": [
+    "Parting from the dear",
+    "사랑하는 것과 이별",
+    "愛別離苦",
+    "Separarse de lo querido",
+    "Separar-se do que se ama",
+    "piyehi vippayogo",
+    "प्रियविप्रयोग",
+    "priyaviprayoga"
+  ],
+  "求不得苦": [
+    "Not getting what one wants",
+    "원하는 것을 얻지 못함",
+    "求不得苦",
+    "No obtener lo deseado",
+    "Não obter o desejado",
+    "icchitālābha",
+    "इष्टालाभ",
+    "iṣṭālābha"
+  ],
+  "五取蘊": [
+    "Five clinging aggregates",
+    "오취온",
+    "五取蘊",
+    "Cinco agregados del apego",
+    "Cinco agregados do apego",
+    "pañcupādānakkhandhā",
+    "पञ्चोपादानस्कन्धाः",
+    "pañcopādānaskandhāḥ"
+  ],
+  "欲愛": [
+    "Craving for pleasure",
+    "욕애",
+    "欲愛",
+    "Ansia de placer",
+    "Sede de prazer",
+    "kāmataṇhā",
+    "कामतृष्णा",
+    "kāmatṛṣṇā"
+  ],
+  "有愛": [
+    "Craving for existence",
+    "유애",
+    "有愛",
+    "Ansia de existir",
+    "Sede de existência",
+    "bhavataṇhā",
+    "भवतृष्णा",
+    "bhavatṛṣṇā"
+  ],
+  "無有愛": [
+    "Craving for nonexistence",
+    "무유애",
+    "無有愛",
+    "Ansia de no existir",
+    "Sede de não existir",
+    "vibhavataṇhā",
+    "विभवतृष्णा",
+    "vibhavatṛṣṇā"
+  ],
+  "渇愛の消滅": [
+    "Cessation of craving",
+    "갈애의 소멸",
+    "渴愛止息",
+    "Cese del ansia",
+    "Cessação da sede",
+    "taṇhānirodha",
+    "तृष्णानिरोध",
+    "tṛṣṇānirodha"
+  ],
+  "呼吸": [
+    "Breathing",
+    "호흡",
+    "呼吸",
+    "Respiración",
+    "Respiração",
+    "assāsapassāsa",
+    "आश्वासप्रश्वास",
+    "āśvāsapraśvāsa"
+  ],
+  "姿勢": [
+    "Posture",
+    "자세",
+    "姿勢",
+    "Postura",
+    "Postura",
+    "iriyāpatha",
+    "ईर्यापथ",
+    "īryāpatha"
+  ],
+  "日常動作": [
+    "Awareness in action",
+    "일상 동작의 자각",
+    "日常動作",
+    "Conciencia al actuar",
+    "Consciência ao agir",
+    "sampajañña",
+    "संप्रजन्य",
+    "saṃprajanya"
+  ],
+  "身体の各部": [
+    "Body parts",
+    "몸의 각 부분",
+    "身體各部",
+    "Partes del cuerpo",
+    "Partes do corpo",
+    "kāyakoṭṭhāsa",
+    "कायावयव",
+    "kāyāvayava"
+  ],
+  "四界": [
+    "Four elements",
+    "사대",
+    "四界",
+    "Cuatro elementos",
+    "Quatro elementos",
+    "cattāro dhātuyo",
+    "चत्वारि महाभूतानि",
+    "catvāri mahābhūtāni"
+  ],
+  "身体の変化": [
+    "Bodily decay",
+    "몸의 부패",
+    "身體的變化",
+    "Descomposición corporal",
+    "Decomposição do corpo",
+    "sivathikā",
+    "श्मशान",
+    "śmaśāna"
+  ],
+  "楽受": [
+    "Pleasant feeling",
+    "낙수",
+    "樂受",
+    "Sensación agradable",
+    "Sensação agradável",
+    "sukhā vedanā",
+    "सुखा वेदना",
+    "sukhā vedanā"
+  ],
+  "苦受": [
+    "Painful feeling",
+    "고수",
+    "苦受",
+    "Sensación dolorosa",
+    "Sensação dolorosa",
+    "dukkhā vedanā",
+    "दुःखा वेदना",
+    "duḥkhā vedanā"
+  ],
+  "不苦不楽受": [
+    "Neutral feeling",
+    "불고불락수",
+    "不苦不樂受",
+    "Sensación neutra",
+    "Sensação neutra",
+    "adukkhamasukhā vedanā",
+    "अदुःखासुखा वेदना",
+    "aduḥkhāsukhā vedanā"
+  ],
+  "貪の有無": [
+    "With or without passion",
+    "탐욕 유무",
+    "有貪與離貪",
+    "Con o sin deseo",
+    "Com ou sem desejo",
+    "sarāga / vītarāga",
+    "सराग / विगतराग",
+    "sarāga / vigatarāga"
+  ],
+  "瞋の有無": [
+    "With or without aversion",
+    "분노 유무",
+    "有瞋與離瞋",
+    "Con o sin aversión",
+    "Com ou sem aversão",
+    "sadosa / vītadosa",
+    "सद्वेष / विगतद्वेष",
+    "sadveṣa / vigatadveṣa"
+  ],
+  "痴の有無": [
+    "With or without delusion",
+    "어리석음 유무",
+    "有癡與離癡",
+    "Con o sin confusión",
+    "Com ou sem ilusão",
+    "samoha / vītamoha",
+    "समोह / विगतमोह",
+    "samoha / vigatamoha"
+  ],
+  "収縮と散乱": [
+    "Constricted or distracted",
+    "위축과 산란",
+    "收縮與散亂",
+    "Contraída o dispersa",
+    "Contraída ou dispersa",
+    "saṅkhitta / vikkhitta",
+    "संक्षिप्त / विक्षिप्त",
+    "saṃkṣipta / vikṣipta"
+  ],
+  "広大さ": [
+    "Expansive or not",
+    "광대함의 유무",
+    "廣大與不廣大",
+    "Amplia o no",
+    "Ampla ou não",
+    "mahaggata / amahaggata",
+    "महद्गत / अमहद्गत",
+    "mahadgata / amahadgata"
+  ],
+  "有上と無上": [
+    "Surpassable or unsurpassed",
+    "유상과 무상",
+    "有上與無上",
+    "Superable o insuperable",
+    "Superável ou insuperável",
+    "sauttara / anuttara",
+    "सोत्तर / अनुत्तर",
+    "sottara / anuttara"
+  ],
+  "集中の有無": [
+    "Concentrated or not",
+    "집중 유무",
+    "有定與無定",
+    "Concentrada o no",
+    "Concentrada ou não",
+    "samāhita / asamāhita",
+    "समाहित / असमाहित",
+    "samāhita / asamāhita"
+  ],
+  "解放の有無": [
+    "Released or not",
+    "해탈 유무",
+    "解脫與未解脫",
+    "Liberada o no",
+    "Liberada ou não",
+    "vimutta / avimutta",
+    "विमुक्त / अविमुक्त",
+    "vimukta / avimukta"
+  ],
+  "五蓋": [
+    "Five hindrances",
+    "오개",
+    "五蓋",
+    "Cinco obstáculos",
+    "Cinco obstáculos",
+    "pañca nīvaraṇāni",
+    "पञ्च नीवरणानि",
+    "pañca nīvaraṇāni"
+  ],
+  "六内外処": [
+    "Six pairs of sense fields",
+    "여섯 안팎의 감각 영역",
+    "六內外處",
+    "Seis pares de bases sensoriales",
+    "Seis pares de bases sensoriais",
+    "cha ajjhattikabāhirāni āyatanāni",
+    "षड् आध्यात्मिकबाह्यान्य् आयतनानि",
+    "ṣaḍ ādhyātmikabāhyāny āyatanāni"
+  ],
+  "欲貪": [
+    "Sensual desire",
+    "감각적 욕망",
+    "欲貪",
+    "Deseo sensual",
+    "Desejo sensual",
+    "kāmacchanda",
+    "कामच्छन्द",
+    "kāmacchanda"
+  ],
+  "瞋恚": [
+    "Ill will",
+    "악의",
+    "瞋恚",
+    "Hostilidad",
+    "Hostilidade",
+    "byāpāda",
+    "व्यापाद",
+    "vyāpāda"
+  ],
+  "惛沈睡眠": [
+    "Sloth and torpor",
+    "혼침과 졸음",
+    "惛沉睡眠",
+    "Sopor y letargo",
+    "Preguiça e torpor",
+    "thīnamiddha",
+    "स्त्यानमिद्ध",
+    "styānamiddha"
+  ],
+  "掉挙悪作": [
+    "Restlessness and remorse",
+    "들뜸과 후회",
+    "掉舉惡作",
+    "Inquietud y remordimiento",
+    "Inquietação e remorso",
+    "uddhaccakukkucca",
+    "औद्धत्यकौकृत्य",
+    "auddhatyakaukṛtya"
+  ],
+  "疑": [
+    "Doubt",
+    "의심",
+    "疑",
+    "Duda",
+    "Dúvida",
+    "vicikicchā",
+    "विचिकित्सा",
+    "vicikitsā"
+  ],
+  "色": [
+    "Form",
+    "색",
+    "色",
+    "Forma",
+    "Forma",
+    "rūpa",
+    "रूप",
+    "rūpa"
+  ],
+  "受": [
+    "Feeling",
+    "수",
+    "受",
+    "Sensación",
+    "Sensação",
+    "vedanā",
+    "वेदना",
+    "vedanā"
+  ],
+  "想": [
+    "Perception",
+    "상",
+    "想",
+    "Percepción",
+    "Percepção",
+    "saññā",
+    "संज्ञा",
+    "saṃjñā"
+  ],
+  "行": [
+    "Formations",
+    "행",
+    "行",
+    "Formaciones",
+    "Formações",
+    "saṅkhārā",
+    "संस्काराः",
+    "saṃskārāḥ"
+  ],
+  "識": [
+    "Consciousness",
+    "식",
+    "識",
+    "Conciencia",
+    "Consciência",
+    "viññāṇa",
+    "विज्ञान",
+    "vijñāna"
+  ],
+  "眼と色": [
+    "Eye and forms",
+    "눈과 형상",
+    "眼與色",
+    "Ojo y formas",
+    "Olho e formas",
+    "cakkhu / rūpa",
+    "चक्षुस् / रूप",
+    "cakṣus / rūpa"
+  ],
+  "耳と声": [
+    "Ear and sounds",
+    "귀와 소리",
+    "耳與聲",
+    "Oído y sonidos",
+    "Ouvido e sons",
+    "sota / sadda",
+    "श्रोत्र / शब्द",
+    "śrotra / śabda"
+  ],
+  "鼻と香": [
+    "Nose and smells",
+    "코와 냄새",
+    "鼻與香",
+    "Nariz y olores",
+    "Nariz e odores",
+    "ghāna / gandha",
+    "घ्राण / गन्ध",
+    "ghrāṇa / gandha"
+  ],
+  "舌と味": [
+    "Tongue and tastes",
+    "혀와 맛",
+    "舌與味",
+    "Lengua y sabores",
+    "Língua e sabores",
+    "jivhā / rasa",
+    "जिह्वा / रस",
+    "jihvā / rasa"
+  ],
+  "身と触": [
+    "Body and touch",
+    "몸과 촉감",
+    "身與觸",
+    "Cuerpo y tacto",
+    "Corpo e tato",
+    "kāya / phoṭṭhabba",
+    "काय / स्प्रष्टव्य",
+    "kāya / spraṣṭavya"
+  ],
+  "意と法": [
+    "Mind and mental objects",
+    "마음과 대상",
+    "意與法",
+    "Mente y objetos mentales",
+    "Mente e objetos mentais",
+    "mano / dhamma",
+    "मनस् / धर्म",
+    "manas / dharma"
+  ],
+  "如来の覚り": [
+    "The Tathāgata’s awakening",
+    "여래의 깨달음",
+    "如來的覺悟",
+    "Despertar del Tathāgata",
+    "Despertar do Tathāgata",
+    "tathāgatassa bodhi",
+    "तथागतस्य बोधिः",
+    "tathāgatasya bodhiḥ"
+  ],
+  "意欲による集中": [
+    "Concentration by aspiration",
+    "의욕에 의한 집중",
+    "欲定",
+    "Concentración por aspiración",
+    "Concentração por aspiração",
+    "chandasamādhi",
+    "छन्दसमाधि",
+    "chandasamādhi"
+  ],
+  "精進による集中": [
+    "Concentration by effort",
+    "정진에 의한 집중",
+    "勤定",
+    "Concentración por esfuerzo",
+    "Concentração pelo esforço",
+    "viriyasamādhi",
+    "वीर्यसमाधि",
+    "vīryasamādhi"
+  ],
+  "心による集中": [
+    "Concentration by intent",
+    "마음에 의한 집중",
+    "心定",
+    "Concentración por intención",
+    "Concentração pela intenção",
+    "cittasamādhi",
+    "चित्तसमाधि",
+    "cittasamādhi"
+  ],
+  "吟味による集中": [
+    "Concentration by inquiry",
+    "탐구에 의한 집중",
+    "觀定",
+    "Concentración por indagación",
+    "Concentração por investigação",
+    "vīmaṃsāsamādhi",
+    "मीमांसासमाधि",
+    "mīmāṃsāsamādhi"
+  ],
+  "努力の実践": [
+    "Efforts of striving",
+    "노력의 실천",
+    "精勤修習",
+    "Práctica del esfuerzo",
+    "Prática do esforço",
+    "padhānasaṅkhārā",
+    "प्रहाणसंस्काराः",
+    "prahāṇasaṃskārāḥ"
+  ],
+  "明と解脱": [
+    "Knowledge and release",
+    "명과 해탈",
+    "明與解脫",
+    "Conocimiento y liberación",
+    "Conhecimento e libertação",
+    "vijjāvimutti",
+    "विद्याविमुक्ति",
+    "vidyāvimukti"
+  ],
+  "呼吸への気づき": [
+    "Mindfulness of breathing",
+    "호흡 알아차림",
+    "入出息念",
+    "Atención a la respiración",
+    "Atenção à respiração",
+    "ānāpānassati",
+    "आनापानस्मृति",
+    "ānāpānasmṛti"
+  ],
+  "病": [
+    "Illness",
+    "병",
+    "病",
+    "Enfermedad",
+    "Doença",
+    "byādhi",
+    "व्याधि",
+    "vyādhi"
+  ],
+  "十二因縁": [
+    "Twelve links of dependent arising",
+    "십이연기",
+    "十二因緣",
+    "Doce eslabones del origen dependiente",
+    "Doze elos da origem dependente",
+    "dvādasaṅgika paṭiccasamuppāda",
+    "द्वादशाङ्गप्रतीत्यसमुत्पाद",
+    "dvādaśāṅgapratītyasamutpāda"
+  ],
+  "無明": [
+    "Ignorance",
+    "무명",
+    "無明",
+    "Ignorancia",
+    "Ignorância",
+    "avijjā",
+    "अविद्या",
+    "avidyā"
+  ],
+  "名色": [
+    "Name and form",
+    "명색",
+    "名色",
+    "Nombre y forma",
+    "Nome e forma",
+    "nāmarūpa",
+    "नामरूप",
+    "nāmarūpa"
+  ],
+  "六処": [
+    "Six sense bases",
+    "육처",
+    "六處",
+    "Seis bases sensoriales",
+    "Seis bases sensoriais",
+    "saḷāyatana",
+    "षडायतन",
+    "ṣaḍāyatana"
+  ],
+  "触": [
+    "Contact",
+    "촉",
+    "觸",
+    "Contacto",
+    "Contato",
+    "phassa",
+    "स्पर्श",
+    "sparśa"
+  ],
+  "愛（渇愛）": [
+    "Craving",
+    "갈애",
+    "愛",
+    "Ansia",
+    "Sede",
+    "taṇhā",
+    "तृष्णा",
+    "tṛṣṇā"
+  ],
+  "取": [
+    "Clinging",
+    "취",
+    "取",
+    "Apego",
+    "Apego",
+    "upādāna",
+    "उपादान",
+    "upādāna"
+  ],
+  "有": [
+    "Becoming",
+    "유",
+    "有",
+    "Devenir",
+    "Devir",
+    "bhava",
+    "भव",
+    "bhava"
+  ],
+  "老死": [
+    "Aging and death",
+    "노사",
+    "老死",
+    "Vejez y muerte",
+    "Velhice e morte",
+    "jarāmaraṇa",
+    "जरामरण",
+    "jarāmaraṇa"
+  ]
+}
