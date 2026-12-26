@@ -55,7 +55,7 @@ nodes:
     - '[[念根]]'
     - '[[念力]]'
     cause:
-    - '[[呼吸への気づき]]'
+    - '[[入出息念]]'
     index:
     - '[[念根]]'
     - '[[念力]]'
@@ -113,25 +113,25 @@ nodes:
     - '[[精進力]]'
     - '[[精進覚支]]'
     - '[[正精進]]'
-  未生悪の防止:
+  律儀断:
     summary: まだ生じていない不善を防ぐ。
     sources:
     - MN77
     parent_part_of:
     - '[[四正勤]]'
-  已生悪の断除:
+  断断:
     summary: すでに生じた不善を捨てる。
     sources:
     - MN77
     parent_part_of:
     - '[[四正勤]]'
-  未生善の生起:
+  修断:
     summary: まだ生じていない善を起こす。
     sources:
     - MN77
     parent_part_of:
     - '[[四正勤]]'
-  已生善の増長:
+  随護断:
     summary: すでに生じた善を保ち、育てる。
     sources:
     - MN77
@@ -186,11 +186,41 @@ nodes:
     parent_part_of:
     - '[[五根]]'
     subject_object:
-    - '[[如来の覚り]]'
+    - '[[如来菩提]]'
     index:
     - '[[信力]]'
   四預流支:
-    summary: 預流者が備える仏・法・僧への確信と、聖者の愛する戒。
+    summary: 預流に至るための四つの実践。
+    sources:
+    - SN55_5
+    index:
+    - '[[四不壊浄]]'
+  親近善士:
+    summary: 善い人に親しみ、その人から学ぶ。
+    sources:
+    - SN55_5
+    parent_part_of:
+    - '[[四預流支]]'
+  聴聞正法:
+    summary: 正しい教えに耳を傾ける。
+    sources:
+    - SN55_5
+    parent_part_of:
+    - '[[四預流支]]'
+  如理作意:
+    summary: 物事の道理に沿って注意を向ける。
+    sources:
+    - SN55_5
+    parent_part_of:
+    - '[[四預流支]]'
+  法随法行:
+    summary: 教えに沿って実践する。
+    sources:
+    - SN55_5
+    parent_part_of:
+    - '[[四預流支]]'
+  四不壊浄:
+    summary: 預流者が備える仏・法・僧不壊浄と、戒不壊浄。
     sources:
     - SN55_1
     - SN48_8
@@ -198,30 +228,30 @@ nodes:
     parent_part_of:
     - '[[信根]]'
     - '[[信力]]'
-  仏への確信:
+  仏不壊浄:
     summary: 仏が自ら覚り、人々を導く師であると確信する。
     sources:
     - SN55_1
     parent_part_of:
-    - '[[四預流支]]'
-  法への確信:
+    - '[[四不壊浄]]'
+  法不壊浄:
     summary: 仏の説いた教えは、自ら実践して確かめられると確信する。
     sources:
     - SN55_1
     parent_part_of:
-    - '[[四預流支]]'
-  僧への確信:
+    - '[[四不壊浄]]'
+  僧不壊浄:
     summary: 仏の弟子たちの集いが正しく道を歩んでいると確信する。
     sources:
     - SN55_1
     parent_part_of:
-    - '[[四預流支]]'
-  聖者の愛する戒:
-    summary: 聖者が大切にする戒を欠けることなく守る。その戒は心の集中に導く。
+    - '[[四不壊浄]]'
+  戒不壊浄:
+    summary: 聖者の愛する戒を欠けることなく守る。その戒は心の集中に導く。
     sources:
     - SN55_1
     parent_part_of:
-    - '[[四預流支]]'
+    - '[[四不壊浄]]'
   精進根:
     summary: 不善を捨て善を育てる努力を続ける。
     sources:
@@ -281,7 +311,7 @@ nodes:
     parent_part_of:
     - '[[五力]]'
     subject_object:
-    - '[[如来の覚り]]'
+    - '[[如来菩提]]'
   精進力:
     summary: 怠りに揺らがない努力の力。
     sources:
@@ -514,14 +544,14 @@ nodes:
     - MN117
     parent_part_of:
     - '[[正業]]'
-  邪命を離れる:
+  邪命遠離:
     summary: 人を欺いたり不当に利益を得たりする生計の手段をやめる。
     sources:
     - SN45_8
     - MN117
     parent_part_of:
     - '[[正命]]'
-  正しく生計を立てる:
+  正命具足:
     summary: 正しい手段で暮らしを維持する。
     sources:
     - SN45_8
@@ -632,44 +662,44 @@ nodes:
     - SN56_11
     parent_part_of:
     - '[[集諦]]'
-  渇愛の消滅:
+  渇愛滅:
     summary: 渇愛を残さず放棄し、そこから自由になること。
     sources:
     - SN56_11
     parent_part_of:
     - '[[滅諦]]'
-  呼吸:
+  入出息:
     summary: 入息と出息、その長短や静まりに気づく。
     sources:
     - MN10
     parent_part_of:
     - '[[身念処]]'
-  姿勢:
+  行住坐臥:
     summary: 歩く・立つ・座る・横たわる姿勢を知る。
     sources:
     - MN10
     parent_part_of:
     - '[[身念処]]'
-  日常動作:
-    summary: 動く、食べる、話すといった動作を自覚する。
+  正知:
+    summary: 食べる、話す、手足を曲げ伸ばしするなど、日常の動作をはっきりと自覚する。
     sources:
     - MN10
     parent_part_of:
     - '[[身念処]]'
-  身体の各部:
-    summary: 身体を髪・爪・皮膚などの部分から観察する。
+  不浄観:
+    summary: 髪・爪・皮膚など身体の各部を観察し、身体を美しいとみなす執着を離れる。
     sources:
     - MN10
     parent_part_of:
     - '[[身念処]]'
-  四界:
+  四界分別観:
     summary: 身体の性質を地・水・火・風の四つから観察する。
     sources:
     - MN10
     parent_part_of:
     - '[[身念処]]'
-  身体の変化:
-    summary: 遺体の変化を通して、この身体にも同じ変化があると観察する。
+  九墓地観:
+    summary: 墓地で朽ちていく遺体の九つの様相を観察し、自分の身体も同じ変化を免れないと知る。
     sources:
     - MN10
     parent_part_of:
@@ -692,49 +722,49 @@ nodes:
     - MN10
     parent_part_of:
     - '[[受念処]]'
-  貪の有無:
+  有貪心・離貪心:
     summary: 貪りがあるか、離れているか。
     sources:
     - MN10
     parent_part_of:
     - '[[心念処]]'
-  瞋の有無:
+  有瞋心・離瞋心:
     summary: 怒りがあるか、離れているか。
     sources:
     - MN10
     parent_part_of:
     - '[[心念処]]'
-  痴の有無:
+  有痴心・離痴心:
     summary: 迷いがあるか、離れているか。
     sources:
     - MN10
     parent_part_of:
     - '[[心念処]]'
-  収縮と散乱:
+  収縮心・散乱心:
     summary: 心が縮こまっているか、散っているか。
     sources:
     - MN10
     parent_part_of:
     - '[[心念処]]'
-  広大さ:
+  広大心・非広大心:
     summary: 心が広大か、そうでないか。
     sources:
     - MN10
     parent_part_of:
     - '[[心念処]]'
-  有上と無上:
+  有上心・無上心:
     summary: さらに上がある心か、それを超えるものがない心か。
     sources:
     - MN10
     parent_part_of:
     - '[[心念処]]'
-  集中の有無:
+  定心・不定心:
     summary: 心が集中しているか、していないか。
     sources:
     - MN10
     parent_part_of:
     - '[[心念処]]'
-  解放の有無:
+  解脱心・未解脱心:
     summary: 心が解放されているか、されていないか。
     sources:
     - MN10
@@ -821,58 +851,58 @@ nodes:
     cause:
     - '[[行]]'
     - '[[名色]]'
-  眼と色:
+  眼・色:
     summary: 視覚と見えるもの。
     sources:
     - MN10
     parent_part_of:
     - '[[六内外処]]'
-  耳と声:
+  耳・声:
     summary: 聴覚と音。
     sources:
     - MN10
     parent_part_of:
     - '[[六内外処]]'
-  鼻と香:
+  鼻・香:
     summary: 嗅覚とにおい。
     sources:
     - MN10
     parent_part_of:
     - '[[六内外処]]'
-  舌と味:
+  舌・味:
     summary: 味覚と味。
     sources:
     - MN10
     parent_part_of:
     - '[[六内外処]]'
-  身と触:
+  身・触:
     summary: 身体感覚と触れられるもの。
     sources:
     - MN10
     parent_part_of:
     - '[[六内外処]]'
-  意と法:
+  意・法:
     summary: 心と心が捉える対象。
     sources:
     - MN10
     parent_part_of:
     - '[[六内外処]]'
-  如来の覚り:
-    summary: 信根の説明で、信頼の対象として示されるもの。
+  如来菩提:
+    summary: 如来の覚り。信根と信力の説明で、信頼の対象として示される。
     sources:
     - SN48_10
-  明と解脱:
+  明・解脱:
     summary: 七覚支を修めることで、明らかに知ることと解放が満たされる。
     sources:
     - MN118
     cause:
     - '[[七覚支]]'
-  呼吸への気づき:
+  入出息念:
     summary: 入息と出息に気づく実践。中部118では四念処の完成を支える。
     sources:
     - MN118
     subject_object:
-    - '[[呼吸]]'
+    - '[[入出息]]'
   病:
     summary: 病むことも苦である。
     sources:
@@ -1009,34 +1039,58 @@ evidence:
   note: 正見の内容として、苦・集・滅・道を知ることを説く。
 - from: 信根
   type: parent_part_of
-  to: 四預流支
+  to: 四不壊浄
   sources:
   - SN48_8
-  note: 四預流支に信根の働きが現れると説く。
+  note: 四不壊浄に信根の働きが現れると説く。
 - from: 四預流支
   type: parent_part_of
-  to: 仏への確信
+  to: 親近善士
   sources:
-  - SN55_1
-  note: 預流者が備える四つのうち、第1に「仏への確信」を挙げる。
+  - SN55_5
+  note: 預流に至る四つの実践のうち、第1に「親近善士」を挙げる。
 - from: 四預流支
   type: parent_part_of
-  to: 法への確信
+  to: 聴聞正法
   sources:
-  - SN55_1
-  note: 預流者が備える四つのうち、第2に「法への確信」を挙げる。
+  - SN55_5
+  note: 預流に至る四つの実践のうち、第2に「聴聞正法」を挙げる。
 - from: 四預流支
   type: parent_part_of
-  to: 僧への確信
+  to: 如理作意
   sources:
-  - SN55_1
-  note: 預流者が備える四つのうち、第3に「僧への確信」を挙げる。
+  - SN55_5
+  note: 預流に至る四つの実践のうち、第3に「如理作意」を挙げる。
 - from: 四預流支
   type: parent_part_of
-  to: 聖者の愛する戒
+  to: 法随法行
+  sources:
+  - SN55_5
+  note: 預流に至る四つの実践のうち、第4に「法随法行」を挙げる。
+- from: 四不壊浄
+  type: parent_part_of
+  to: 仏不壊浄
   sources:
   - SN55_1
-  note: 預流者が備える四つのうち、第4に「聖者の愛する戒」を挙げる。
+  note: 預流者が備える四つのうち、第1に「仏不壊浄」を挙げる。
+- from: 四不壊浄
+  type: parent_part_of
+  to: 法不壊浄
+  sources:
+  - SN55_1
+  note: 預流者が備える四つのうち、第2に「法不壊浄」を挙げる。
+- from: 四不壊浄
+  type: parent_part_of
+  to: 僧不壊浄
+  sources:
+  - SN55_1
+  note: 預流者が備える四つのうち、第3に「僧不壊浄」を挙げる。
+- from: 四不壊浄
+  type: parent_part_of
+  to: 戒不壊浄
+  sources:
+  - SN55_1
+  note: 預流者が備える四つのうち、第4に「戒不壊浄」を挙げる。
 - from: 精進根
   type: parent_part_of
   to: 四正勤
@@ -1081,10 +1135,10 @@ evidence:
   note: 四聖諦に慧根の働きが現れると説く。
 - from: 信力
   type: parent_part_of
-  to: 四預流支
+  to: 四不壊浄
   sources:
   - AN5_15
-  note: 四預流支に信力の働きが現れると説く。
+  note: 四不壊浄に信力の働きが現れると説く。
 - from: 精進力
   type: parent_part_of
   to: 四正勤

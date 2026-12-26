@@ -8,9 +8,9 @@ class SampleTest(unittest.TestCase):
         bundle = build()
         terms = bundle["terms"]
         rows = terms["rows"]
-        self.assertGreaterEqual(len(rows), 130)
+        self.assertGreaterEqual(len(rows), 135)
         self.assertEqual(Counter(k for _, _, k in terms["edges"]),
-                         {"cause": 21, "parent_part_of": 145, "subject_object": 8, "index": 39})
+                         {"cause": 21, "parent_part_of": 149, "subject_object": 8, "index": 40})
         self.assertEqual(rows[terms["pins"][0]][0], "八正道")
         self.assertEqual({rows[b][0] for a, b, k in terms["edges"]
                           if rows[a][0] == "正思惟" and k == "parent_part_of"},
@@ -20,15 +20,25 @@ class SampleTest(unittest.TestCase):
         self.assertTrue("十二因縁" in bundle["native"] or
                         r"\u5341\u4e8c\u56e0\u7e01" in bundle["native"])
         ids = {row[0]: i for i, row in enumerate(rows)}
-        factors = {"仏への確信", "法への確信", "僧への確信", "聖者の愛する戒"}
-        parent = ids["四預流支"]
-        children = [b for a, b, k in terms["edges"] if a == parent and k == "parent_part_of"]
-        self.assertCountEqual([rows[b][0] for b in children], factors)
-        for child in children:
-            self.assertTrue(all(rows[child][1:9]))
-            record = terms["evidence"][f"{parent}:{child}:parent_part_of"]
-            self.assertEqual(record["sources"], ["SN55_1"])
-            self.assertIn(rows[child][0], record["note"])
+        for group, factors, source in [
+            ("四預流支", "親近善士 聴聞正法 如理作意 法随法行", "SN55_5"),
+            ("四不壊浄", "仏不壊浄 法不壊浄 僧不壊浄 戒不壊浄", "SN55_1"),
+            ("身念処", "入出息 行住坐臥 正知 不浄観 四界分別観 九墓地観", None),
+            ("心念処", "有貪心・離貪心 有瞋心・離瞋心 有痴心・離痴心 収縮心・散乱心 "
+                     "広大心・非広大心 有上心・無上心 定心・不定心 解脱心・未解脱心", None),
+            ("六内外処", "眼・色 耳・声 鼻・香 舌・味 身・触 意・法", None),
+            ("正命", "邪命遠離 正命具足", None),
+            ("四正勤", "律儀断 断断 修断 随護断", None),
+        ]:
+            parent = ids[group]
+            children = [b for a, b, k in terms["edges"] if a == parent and k == "parent_part_of"]
+            self.assertCountEqual([rows[b][0] for b in children], factors.split())
+            for child in children:
+                self.assertTrue(all(rows[child][1:9]))
+                if source:
+                    record = terms["evidence"][f"{parent}:{child}:parent_part_of"]
+                    self.assertEqual(record["sources"], [source])
+                    self.assertIn(rows[child][0], record["note"])
 
         for n, item in enumerate(["五蓋", "五取蘊", "六内外処", "七覚支", "四聖諦"], 1):
             key = f"{ids['法念処']}:{ids[item]}:subject_object"

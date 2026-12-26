@@ -39,7 +39,7 @@ class FourRelations(unittest.TestCase):
                 self.assertFalse(peers & {e["from"], e["to"]})
 
     def test_faculties_and_powers(self):
-        children = {"信": ["四預流支"], "精進": ["四正勤"], "念": ["四念処"],
+        children = {"信": ["四不壊浄"], "精進": ["四正勤"], "念": ["四念処"],
                     "定": ["初禅", "第二禅", "第三禅", "第四禅"], "慧": ["四聖諦"]}
         _, edges, _ = load_graph(self.w.load("dhamma.yaml"), include_evidence=True)
         for suffix, source in [("根", "SN48_8"), ("力", "AN5_15")]:
