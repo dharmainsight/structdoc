@@ -16,7 +16,7 @@
 <aside>
 <section class="section"><div class="heading-row"><h2>ファイル</h2><button id="refresh" title="再読み込み">更新</button></div>
 <select id="file" aria-label="ファイル"></select>
-<button id="map" style="margin-top:9px" hidden>NenMap を開く ↗</button></section>
+<button id="map" style="margin-top:9px" hidden>NenMap 4D を開く ↗</button></section>
 <section class="section"><div class="heading-row"><h2>構造</h2><span class="muted">同名パスは集約</span></div><div id="tree" class="tree"></div></section>
 <section class="section"><h2>検索</h2><form id="search-form">
 <input id="query" aria-label="検索語" placeholder="名前・パス・本文を検索">
@@ -79,13 +79,13 @@ function drawNode(n,parent){
  parent.append(box);
 }
 async function selectPath(path){
- selected=path;clearPreview();$("error").textContent="";
+ selected=path;clearPreview();$("error").textContent="";$("map").hidden=true;
  const request=++currentRead,atFile=file;
  try{
  const r=await api("read",{file,selector:path,depth:Number($("depth").value),max_chars:20000,max_nodes:300,render:true});
  if(request!==currentRead||atFile!==file)return;
  version=r.version;format=r.format;
- $("map").hidden=format!=="yaml"||!(selected[0]==="nodes"||[...$("tree").querySelectorAll(".tree-item")].some(row=>row.dataset.path===key(["nodes"])));
+ $("map").hidden=format!=="yaml";
  $("crumb").textContent=file+"  /  "+pathText(path);$("title").textContent=path.length?String(path.at(-1)):file;
  $("match").textContent=r.match_count+" 件の一致";$("budget").textContent=r.truncated?"表示上限あり":r.returned_nodes+" ノード";
  const content=$("content");content.replaceChildren();r.nodes.forEach(n=>drawNode(n,content));
@@ -99,7 +99,7 @@ async function selectPath(path){
  $("edit-hint").textContent=(r.match_count>1?"同じパスの "+r.match_count+" 件すべてに適用します。 ":"")+hint;
  }catch(e){if(request===currentRead)fail(e)}
 }
-async function openFile(f){file=f;selected=[];expanded.clear();clearPreview();$("error").textContent="";if(!file){$("tree").replaceChildren();return}await populateTree($("tree"));await selectPath([])}
+async function openFile(f){file=f;selected=[];expanded.clear();clearPreview();$("error").textContent="";$("map").hidden=true;if(!file){$("tree").replaceChildren();return}await populateTree($("tree"));await selectPath([])}
 async function refresh(){
  const r=await api("files");const old=file;
  $("file").replaceChildren(el("option","ファイルを選択"));
@@ -114,7 +114,7 @@ $("map").onclick=async()=>{
  if(!tab)return fail(Error("新しいタブを許可してください。"));
  tab.opener=null;
  try{
-  const r=await api("map",{file,node:selected[0]==="nodes"?selected[1]:null});
+  const r=await api("map",{file,selector:selected});
   const url=URL.createObjectURL(new Blob([r.html],{type:"text/html;charset=utf-8"}));
   tab.location.replace(url);
   setTimeout(()=>URL.revokeObjectURL(url),60000);

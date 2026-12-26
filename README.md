@@ -5,7 +5,7 @@
 
 StructDoc は、文書操作エンジン **YuzuDoc** と、知識のつながりを可視化する **NenMap** を組み合わせたツールです。
 
-YuzuDoc で Markdown と YAML の構造を保ったまま読み書きし、NenMap で YAML に記述した項目間の関係をたどれます。すべてローカルで動作します。人間はブラウザのツリーから、エージェントはCLIまたはMCPから同じ操作を利用します。既存のファイルを正本とします。専用DBへの移行や手動の索引管理は不要です。
+YuzuDoc で Markdown と YAML の構造を保ったまま読み書きし、NenMap で YAML から四次元座標を生成して、文書内の項目や関係をたどれます。すべてローカルで動作します。人間はブラウザのツリーから、エージェントはCLIまたはMCPから同じ操作を利用します。既存のファイルを正本とします。専用DBへの移行や手動の索引管理は不要です。
 
 ## 名前の由来 / Behind the names
 
@@ -31,9 +31,20 @@ Windowsで `python` が使えない場合は、インストール時に `py -3` 
 
 `--root` に対象リポジトリのパスを指定すれば、その中のMarkdownとYAMLを操作できます。UIサーバーはループバックアドレスのみにバインドします。終了するには Ctrl+C を押してください。
 
-## NenMap で関係をたどる
+## YAML を NenMap 4D で見る
 
-`demo/workflow.yaml` は業務上の課題と手順、`demo/dhamma.yaml` は複数の体系がつながる例です。ブラウザでファイルを選び「NenMap を開く」を押すと、項目を中心に論理・包含・条件の関係をたどれます。
+ブラウザで YAML の項目を選び「NenMap 4D を開く」を押すと、その項目から探索できます。座標の入力は不要です。CLI からは単独で開ける HTML や座標を含む JSON を出力できます。
+
+```sh
+structdoc --root demo map config.yaml > config.html
+structdoc --root demo map config.yaml --node '["system","auth","methods",0]' --json > config.json
+structdoc --root demo map upanisa.yaml --node 苦 > upanisa.html
+```
+
+- [設定ファイル](demo/config.yaml) など通常の YAML では、親子の深さを Y、同じ階層の広がりを X と Z、文書順を W で表します。キー名や文書順から因果を推定しません。
+- `schema: structdoc.graph/v1` の場合は、明記された論理・包含・条件を読み取ります。[業務フロー](demo/workflow.yaml)、[三十七菩提分法](demo/dhamma.yaml)、[依止経の支えの系列](demo/upanisa.yaml) で試せます。依止経では「内外を反転」で −W の無明と ＋W の尽智がどう移動するかを確認できます。
+
+**HTML と CLI の `map --json` には、選択範囲外の値も含まれます。** 秘密情報を含む設定ファイルの共有には注意してください。
 
 エージェントは `structdoc --root demo graph workflow.yaml 事前確認` で起点の要約と周囲の名前・関係だけを取得できます。MCP からも同じ操作が可能です。[関係の定義と取得範囲](GRAPH.md) を参照してください。
 
@@ -68,7 +79,7 @@ YAMLは指定ノードの値または子ツリーを置換します。元のテ�
 
 ## CLI
 
-HTMLを書き出す map 以外の文書操作コマンドはJSONを返します。見やすく整形するには `--pretty` をコマンド名の前に指定します。以下の引用符はPOSIXシェルおよびPowerShell 7の構文を想定しています。
+`map` は既定で HTML、`map --json` とその他の文書操作コマンドは JSON を返します。見やすく整形するには `--pretty` をコマンド名の前に指定します。以下の引用符はPOSIXシェルおよびPowerShell 7の構文を想定しています。
 
 ### 構造を見る
 
@@ -181,3 +192,5 @@ python -m unittest discover -s tests -v
 ```
 
 構造取得、深さ指定、同名見出しの一括置換、子見出しの保持、YAMLのスカラーと子ツリーの置換、CRLF・コメントの保持、競合検知、検索、出力制限、HTTP経由の操作を検証するテストを同梱しています。
+
+四次元配置と書き出しもテストします。任意のブラウザテストは Playwright の Python パッケージと Chromium を別途用意して `python tools/verify_map.py` で実行できます。ブラウザの実行ファイルを指定する場合は環境変数 `CHROMIUM` を設定します。

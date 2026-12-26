@@ -38,9 +38,10 @@ def main(argv=None):
     p.add_argument("--depth", type=int, default=1)
     p.add_argument("--max-nodes", type=int, default=12)
     p.add_argument("--max-chars", type=int, default=320)
-    p=sub.add_parser("map", help="Print a standalone NenMap HTML map for a graph YAML file")
+    p=sub.add_parser("map", help="Print a standalone NenMap 4D view of a YAML file")
     p.add_argument("file")
-    p.add_argument("--node")
+    p.add_argument("--node", help='Graph name or JSON path, e.g. ["services",0]')
+    p.add_argument("--json", action="store_true", help="Export the full map data and 4D coordinates")
     p=sub.add_parser("search")
     p.add_argument("query")
     p.add_argument("--file")
@@ -70,9 +71,15 @@ def main(argv=None):
         command=options.pop("command")
         w=Workspace(root)
         if command == "map":
-            from .graph import render_map
-            html = render_map(w.load(options["file"]), options["node"])
-            sys.stdout.buffer.write(html.encode("utf-8"))
+            from .graph import map_data, render_map
+            doc = w.load(options["file"])
+            if options["json"]:
+                data = map_data(doc, options["node"])
+                output = json.dumps(data, ensure_ascii=False, indent=2 if pretty else None,
+                                    allow_nan=False) + "\n"
+            else:
+                output = render_map(doc, options["node"])
+            sys.stdout.buffer.write(output.encode("utf-8", errors="backslashreplace"))
             return 0
         if command=="serve":
             from .web import serve

@@ -1,4 +1,4 @@
-"""Bounded navigation and human-readable snapshots from a StructDoc YAML graph."""
+"""Bounded graph navigation and self-contained NenMap snapshots for YAML."""
 
 from collections import deque
 from graphlib import CycleError, TopologicalSorter
@@ -109,14 +109,94 @@ def neighborhood(doc, node, depth=1, family="all", max_nodes=12, max_chars=320):
             "distance": seen, "edges": links, "truncated": truncated}
 
 
-def render_map(doc, node=None):
-    nodes, edges, pins = load_graph(doc)
-    if node is not None and (not isinstance(node, str) or node not in nodes):
-        raise DocumentError("Unknown graph node")
-    source = {n: yaml.safe_dump(row, allow_unicode=True, sort_keys=False)
-              for n, row in nodes.items()}
-    payload = {"nodes": nodes, "edges": edges, "source": source,
-               "pins": pins or [next(iter(nodes))], "focus": node}
-    template = files("structdoc").joinpath("map.html").read_text(encoding="utf-8")
-    safe_json = json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c")
-    return template.replace("__MAP_DATA__", safe_json)
+def _path_id(path):
+    # Preserve the distinction between a mapping key "0" and a sequence index 0.
+    return json.dumps(path, ensure_ascii=False, separators=(",", ":"))
+
+
+def _yaml_tree(doc):
+    # Work directly with the validated representation tree. Reconstructing
+    # Python values would coerce keys, dates, tags and multiline strings.
+    nodes, edges, selectors, source = {}, [], {}, {}
+    for n in doc.root.walk():
+        key = _path_id(n.path)
+        selectors[key] = list(n.path)
+        title = n.label or '""'
+        if n.path:
+            if isinstance(n.path[-1], int):
+                title = f"[{n.label}]"
+            edges.append({"from": _path_id(n.path[:-1]), "type": "parent_part_of", "to": key})
+        end = n.end
+        if n.kind == "scalar":
+            summary = n.yaml_node.value
+            if not summary:
+                summary = "null" if n.yaml_node.tag == "tag:yaml.org,2002:null" else '""'
+        else:
+            kind = "マッピング" if n.kind == "mapping" else "配列"
+            summary = f"{kind}（{len(n.children)}項目）"
+            # Copying every full subtree would duplicate a long scalar once
+            # per ancestor. Bound collection previews but keep all leaves.
+            end = min(end, n.start + 1500)
+        preview = doc.source[n.start:end]
+        if n.kind != "scalar" and n.yaml_node.start_mark.column:
+            # The first line starts at the collection's initial token. Strip
+            # its outer indentation from the remaining lines for display.
+            indent = n.yaml_node.start_mark.column
+            preview = re.sub(r"(?<=\n) {1," + str(indent) + "}", "", preview)
+        if end < n.end:
+            preview += "\n…（以下省略）"
+        source[key] = preview
+        nodes[key] = {"title": title, "summary": summary, "kind": n.kind,
+                      "line": n.line, "source_truncated": end < n.end}
+    return nodes, edges, selectors, source
+
+
+def map_data(doc, node=None, *, selector=None):
+    """Build the complete human-facing snapshot, independent of graph budgets."""
+    from .layout import layout
+
+    if doc.format != "yaml":
+        raise DocumentError("NenMap requires a YAML file")
+    if selector is not None:
+        if node is not None:
+            raise DocumentError("Use either node or selector")
+        doc.select(selector)
+    graph = any(n.label == "schema" and n.kind == "scalar"
+                and n.yaml_node.value == "structdoc.graph/v1" for n in doc.root.children)
+    if graph:
+        # A declared graph always goes through strict link and cycle validation.
+        nodes, edges, pins = load_graph(doc)
+        if selector and len(selector) > 1 and selector[0] == "nodes":
+            node = selector[1]
+        if node is not None and (not isinstance(node, str) or node not in nodes):
+            raise DocumentError("Unknown graph node")
+        selectors = {n: ["nodes", n] for n in nodes}
+        source = {n: yaml.safe_dump(row, allow_unicode=True, sort_keys=False)
+                  for n, row in nodes.items()}
+    else:
+        if node is not None:
+            try:
+                selector = json.loads(node)
+            except (TypeError, ValueError) as exc:
+                raise DocumentError("Use a JSON array for the YAML path") from exc
+            doc.select(selector)
+        nodes, edges, selectors, source = _yaml_tree(doc)
+        pins = ["[]"]
+        node = _path_id(selector) if selector is not None else "[]"
+    return {"nodes": nodes, "edges": edges, "source": source, "pins": pins or [next(iter(nodes))],
+            "focus": node, "tree": not graph, "title": doc.file.name,
+            "selectors": selectors, "coords": layout(nodes, edges, document_order=not graph),
+            "w_basis": "condition_support" if graph else "document_order"}
+
+
+def render_map(doc, node=None, *, selector=None):
+    payload = map_data(doc, node, selector=selector)
+    assets = files("structdoc")
+    template = assets.joinpath("map.html").read_text(encoding="utf-8")
+    for marker, filename in [("__MAP_STYLE__", "map.css"), ("__MAP_SCRIPT__", "map.js")]:
+        template = template.replace(marker, assets.joinpath(filename).read_text(encoding="utf-8"))
+    # Insert user data last so template markers and HTML in YAML stay literal.
+    # YAML escape sequences can even describe isolated UTF-16 surrogates.
+    # Leave those escaped in the UTF-8 HTML document.
+    safe_json = json.dumps(payload, separators=(",", ":"), allow_nan=False)
+    return template.replace("__MAP_DATA__", safe_json.replace("<", r"\u003c"))

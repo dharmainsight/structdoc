@@ -1,0 +1,95 @@
+# 依止経（SN 12.23）の支えの系列。訳語と要約はこの例のためのもの。
+schema: structdoc.graph/v1
+pins: [苦, 無明, 尽智]
+nodes:
+  無明:
+    summary: 実相を知らないこと（avijjā）。
+    sources: [SN12_23]
+  行:
+    summary: 意志による形成作用（saṅkhārā）。
+    sources: [SN12_23]
+    condition_support: ['[[無明]]']
+  識:
+    summary: 対象を識別する働き（viññāṇa）。
+    sources: [SN12_23]
+    condition_support: ['[[行]]']
+  名色:
+    summary: 心的な働きと物質的な形（nāmarūpa）。
+    sources: [SN12_23]
+    condition_support: ['[[識]]']
+  六処:
+    summary: 眼・耳・鼻・舌・身・意（saḷāyatana）。
+    sources: [SN12_23]
+    condition_support: ['[[名色]]']
+  触:
+    summary: 感官と対象と識の出会い（phassa）。
+    sources: [SN12_23]
+    condition_support: ['[[六処]]']
+  受:
+    summary: 快・不快などの感受（vedanā）。
+    sources: [SN12_23]
+    condition_support: ['[[触]]']
+  愛:
+    summary: 渇望（taṇhā）。
+    sources: [SN12_23]
+    condition_support: ['[[受]]']
+  取:
+    summary: 執着し、つかむこと（upādāna）。
+    sources: [SN12_23]
+    condition_support: ['[[愛]]']
+  有:
+    summary: 生存・生成（bhava）。
+    sources: [SN12_23]
+    condition_support: ['[[取]]']
+  生:
+    summary: 生まれること（jāti）。
+    sources: [SN12_23]
+    condition_support: ['[[有]]']
+  苦:
+    summary: 苦しみ（dukkha）。
+    sources: [SN12_23]
+    condition_support: ['[[生]]']
+  信:
+    summary: 教えへの信頼（saddhā）。
+    sources: [SN12_23]
+    condition_support: ['[[苦]]']
+  歓悦:
+    summary: 心が晴れ、喜ぶこと（pāmojja）。
+    sources: [SN12_23]
+    condition_support: ['[[信]]']
+  喜:
+    summary: 心が高まる喜び（pīti）。
+    sources: [SN12_23]
+    condition_support: ['[[歓悦]]']
+  軽安:
+    summary: 心身の静まり（passaddhi）。
+    sources: [SN12_23]
+    condition_support: ['[[喜]]']
+  楽:
+    summary: 安らかな心地よさ（sukha）。
+    sources: [SN12_23]
+    condition_support: ['[[軽安]]']
+  定:
+    summary: 心の集中（samādhi）。
+    sources: [SN12_23]
+    condition_support: ['[[楽]]']
+  如実知見:
+    summary: ありのままに知り見ること（yathābhūtañāṇadassana）。
+    sources: [SN12_23]
+    condition_support: ['[[定]]']
+  厭離:
+    summary: 執着の対象への幻滅（nibbidā）。
+    sources: [SN12_23]
+    condition_support: ['[[如実知見]]']
+  離貪:
+    summary: 貪りが離れること（virāga）。
+    sources: [SN12_23]
+    condition_support: ['[[厭離]]']
+  解脱:
+    summary: 束縛からの解放（vimutti）。
+    sources: [SN12_23]
+    condition_support: ['[[離貪]]']
+  尽智:
+    summary: 煩悩の滅尽を知ること（khaye ñāṇa）。
+    sources: [SN12_23]
+    condition_support: ['[[解脱]]']

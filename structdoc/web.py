@@ -12,8 +12,8 @@ def create_http(workspace,port=0):
     from .graph import render_map
     operations={k:getattr(workspace,k) for k in ("files","graph","index","read","search","preview","apply")}
 
-    def snapshot(file, node=None):
-        return {"html": render_map(workspace.load(file), node)}
+    def snapshot(file, node=None, selector=None):
+        return {"html": render_map(workspace.load(file), node, selector=selector)}
 
     operations["map"] = snapshot
 
