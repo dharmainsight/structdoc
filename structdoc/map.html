@@ -863,7 +863,8 @@
       #hyper input {width:100%; min-width:48px; accent-color:#ffca70}
       #hyper .legend {display:flex; align-items:center; gap:10px; font-size:12px; white-space:nowrap}
       #hyperSummary {font-size:13px; line-height:1.5; margin:6px 0; height:3em; overflow:auto}
-      #hyper #hyperRoute {font-size:clamp(11px,3.35vw,15px); color:#ffcf81}
+      #hyperPick {background:#162a40; color:white; border:1px solid #496079; padding:6px; border-radius:8px; min-width:0; max-width:50%; font:inherit}
+      #hyperScene button[hidden] {display:none}
       #hyperLaunch {font-weight:700; color:#2454a5; padding:0 8px}
       #hyperLaunch[hidden] {display:none}
     </style>
@@ -984,10 +985,10 @@
             <span style="color:#9dbbff">世俗諦側 · 八正道</span>
           </div>
           <div class="bar">
-            <strong id="hyperRoute"></strong>
+            <select id="hyperPick" aria-label="全項目から選択"></select><small id="hyperCount"></small>
             <button id="hyperReset">初期位置</button>
           </div>
-          <div style="font-size:12px;color:#ffdea6"><span id="hyperGroups"></span><span style="color:#f586cc">┄┄ 直方体の接続</span></div>
+          <div style="font-size:12px;color:#d5e9ff"><span style="color:#8ccaff">親子　</span><span style="color:#ffab97">因果　</span><span style="color:#6ce9d4">主客　</span><span style="color:#ceacff">索引　</span><span style="color:#f586cc">┄┄ 直方体の接続</span></div>
           <div id="hyperSummary" aria-live="polite"></div>
           <div class="bar"><small>W 軸は仮配置 · ドラッグで回転</small><button id="hyperDetail">解説を開く</button></div>
         </div>
@@ -2091,16 +2092,60 @@
         ]);
         const grouped = [...groups.values()].flat().every(n => pathNodes.includes(n));
         if (!grouped) groups.clear();
-        const cycle = grouped ? [...route.slice(0,3), "慧", ...route.slice(3)] : route;
+        // Retain every original edge, including 八正道 → 正見 and 正見 → 四聖諦.
+        const edges = [...E];
+        for (const [a,members] of groups)
+          for (const b of members) edges.push({a,b,i:1});
+        const core = new Set([...route,...groups.keys(),...truths,...pathNodes]);
+        const all = [...new Set([...core,...names])];
+        const pick = $("hyperPick");
+        for (const n of all) pick.add(new Option(n,n));
+        const colors = ["#ffab97","#8ccaff","#6ce9d4","#ceacff"];
+        const dots = new Map();
+        let nearby = new Set();
+        // Spread additional concepts inside the hyperrectangle, then pull
+        // connected points closer in 4D without changing the fixed corners.
+        const locations = new Map();
+        const corner = i => [i&1 ? 1 : -1,i&2 ? .85 : -.85,i&4 ? .8 : -.8,i&8 ? 1 : -1];
+        locations.set(route[0],[0,0,0,0]);
+        locations.set(route[2],[1,0,0,1]);
+        truths.forEach((n,i)=>locations.set(n,corner(i)));
+        const order = grouped ? [...groups.values()].flat() : pathNodes;
+        order.forEach((n,i)=>locations.set(n,corner(8+(grouped ? [0,2,6,1,3,7,4,5][i] : i^4))));
+        for (const [group,members] of groups)
+          locations.set(group,[0,1,2,3].map(j=>members.reduce((sum,n)=>sum+locations.get(n)[j],0)/members.length));
+        const extra = all.filter(n=>!core.has(n));
+        extra.forEach((n,i)=>locations.set(n,[.618034,.414214,.732051,.236068].map((step,j)=>
+          ((i+1)*step%1*2-1)*[1,.85,.8,1][j])));
+        const neighbors = new Map(all.map(n=>[n,new Set()]));
+        for (const {a,b} of edges) {
+          neighbors.get(a).add(b);
+          neighbors.get(b).add(a);
+        }
+        for (let t=0;t<30;t++) for (const n of extra) {
+          const v=locations.get(n), force=[0,0,0,0];
+          for (const [m,u] of locations) {
+            if (m===n) continue;
+            const d2=v.reduce((sum,x,j)=>sum+(x-u[j])**2,.02);
+            const k=(neighbors.get(n).has(m) ? .055 : 0)-.002/(d2*d2);
+            for (let j=0;j<4;j++) force[j]+=k*(u[j]-v[j]);
+          }
+          v.forEach((x,j)=>{
+            const bound=[1,.85,.8,1][j];
+            v[j]=Math.max(-bound,Math.min(bound,x+force[j]*.45));
+          });
+        }
         const dialog = $("hyper"), scene = $("hyperScene"), canvas = $("hyperCanvas");
         const ctx = canvas.getContext("2d"), slider = $("hyperAngle");
-        const inner = "#6ce9d4", outer = "#9dbbff", gold = "#ffcf81";
+        const inner = "#6ce9d4", outer = "#9dbbff";
         const tau = 2*Math.PI;
         let selected = route[0], phase = 0, az = .47, el = .32, last = 0, frame;
         let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
         const labels = new Map();
         function select(n) {
-          selected = n;
+          selected = pick.value = n;
+          nearby = neighbors.get(n);
+          $("hyperCount").textContent = all.length + "項目";
           for (const [name,button] of labels) button.setAttribute("aria-pressed", name === n);
           const members = groups.get(n);
           $("hyperSummary").textContent = members
@@ -2108,19 +2153,18 @@
             : n + "　" + D[n].summary;
           $("hyperDetail").textContent = members ? "八正道の解説" : "解説を開く";
           for (const [name,button] of labels)
-            button.classList.toggle("member", Boolean(members?.includes(name)));
+            button.classList.toggle("member", nearby.has(name));
           if (dialog.open) draw();
         }
-        for (const n of new Set([...cycle,...groups.keys(),...truths,...pathNodes])) {
+        for (const n of all) {
           const button = document.createElement("button");
           button.textContent = n;
-          button.style.color = groups.has(n) ? "#ffdea6" : n === route[0] ? "#fff" : truths.includes(n) ? inner : outer;
+          button.style.color = groups.has(n) ? "#efe1ff" : n === route[0] ? "#fff" : truths.includes(n) ? inner : core.has(n) ? outer : "#c7deee";
           button.onclick = () => select(n);
           scene.append(button);
           labels.set(n,button);
         }
-        $("hyperGroups").textContent = grouped ? "三学　戒・定・慧　" : "";
-        $("hyperRoute").textContent = cycle.join("→");
+        pick.onchange = () => select(pick.value);
         $("hyperDetail").onclick = () => { dialog.close(); go(groups.has(selected) ? route[2] : selected); panel(true); };
 
         // Rotate in XW, project along W, then apply the draggable 3D view.
@@ -2160,50 +2204,56 @@
             ctx.setLineDash([]);
             circ(ctx,...points[i],2.7,i&8 ? outer : inner,true);
           }
-          const anchors = new Map([[route[0],screen([0,0])],[route[2],screen(project(1,0,0,1))]]);
-          truths.forEach((n,i) => anchors.set(n,points[i]));
-          const order = grouped ? [...groups.values()].flat() : pathNodes;
-          order.forEach((n,i) => anchors.set(n,points[8+(grouped ? [0,2,6,1,3,7,4,5][i] : i^4)]));
-          for (const [group,members] of groups) {
-            const center = [0,1].map(j => members.reduce((sum,n) => sum + anchors.get(n)[j],0)/members.length);
-            anchors.set(group,center);
-          }
+          dots.clear();
+          for (const [n,v] of locations) dots.set(n,screen(project(...v)));
+          const priority = new Set([route[0],selected,...nearby,...core]);
+          for (const [n,button] of labels) button.hidden=!priority.has(n);
           const occupied = [], positions = new Map();
-          for (const [n,button] of labels) {
-            const a = anchors.get(n), w = button.offsetWidth/2, h = button.offsetHeight/2;
+          for (const n of priority) {
+            const button=labels.get(n);
+            button.hidden=false;
+            const a=dots.get(n), w=button.offsetWidth/2, h=button.offsetHeight/2;
             let x,y;
             // Move colliding captions only, keeping the projected vertices intact.
-            for (let k=0;k<201;k++) {
+            let placed=false;
+            for (let k=0;k<(nearby.has(n) || n===selected ? 400 : 85);k++) {
               const r = 10*Math.sqrt(k);
               x = Math.max(w+2,Math.min(width-w-2,a[0]+r*Math.cos(k*2.4)));
               y = Math.max(h+2,Math.min(height-h-2,a[1]+r*Math.sin(k*2.4)));
-              if (occupied.every(b => Math.abs(b.x-x)>b.w+w+3 || Math.abs(b.y-y)>b.h+h+3)) break;
+              if (occupied.every(b => Math.abs(b.x-x)>b.w+w+3 || Math.abs(b.y-y)>b.h+h+3)) { placed=true; break; }
             }
+            if (!placed) { button.hidden=true; continue; }
             occupied.push({x,y,w,h});
             positions.set(n,[x,y]);
             button.style.left=x+"px"; button.style.top=y+"px";
             line(a,[x,y],"#d1e6ff94");
           }
-          for (const [group,members] of groups) {
-            const active = selected === group || members.includes(selected);
-            for (const n of [route[2],...members])
-              line(positions.get(group),positions.get(n),active ? gold : "#ffe1ac83",active ? 2.4 : 1);
-          }
-          const progress = (phase/tau*3 % 1)*(cycle.length-1);
-          cycle.slice(1).forEach((n,i) => {
-            const a = positions.get(cycle[i]), b = positions.get(n);
-            line(a,b,gold,1.8);
-            const angle = Math.atan2(b[1]-a[1],b[0]-a[0]);
-            const at = t => a.map((v,j)=>v+(b[j]-v)*t);
-            const mid = at(.53);
-            for (const d of [-.5,.5]) line(mid,[mid[0]-8*cos(angle+d),mid[1]-8*sin(angle+d)],gold,2);
-            if (Math.floor(progress)===i) {
-              ctx.shadowBlur=12; ctx.shadowColor=gold;
-              circ(ctx,...at(progress-i),5,gold,true);
-              ctx.shadowBlur=0;
+          for (const active of [false,true]) {
+            for (const {a,b,i} of edges) {
+              if ((a===selected || b===selected)!==active) continue;
+              const start=positions.get(a)||dots.get(a), end=positions.get(b)||dots.get(b);
+              const color=colors[i]+(active ? "ff" : core.has(a)&&core.has(b) ? "82" : "35");
+              line(start,end,color,active ? 1.8 : .85);
+              if (active && i!==3) {
+                const angle=Math.atan2(end[1]-start[1],end[0]-start[0]);
+                const mid=start.map((x,j)=>(x+end[j])/2);
+                for (const d of [-.5,.5])
+                  line(mid,[mid[0]-8*cos(angle+d),mid[1]-8*sin(angle+d)],color,2);
+              }
             }
-          });
+          }
+          for (const [n,p] of dots)
+            circ(ctx,...p,nearby.has(n) ? 4 : 2.6,nearby.has(n) ? "#fff" : "#b8d9f4cc",true);
         }
+        canvas.onclick=e=>{
+          const rect=canvas.getBoundingClientRect();
+          let best=12, hit;
+          for (const [n,[x,y]] of dots) {
+            const d=Math.hypot(e.clientX-rect.left-x,e.clientY-rect.top-y);
+            if (d<best) { best=d; hit=n; }
+          }
+          if (hit && !dragged) select(hit);
+        };
         function animate(t) {
           if (!dialog.open || !playing) return;
           if (t-last>=32) {
@@ -2222,11 +2272,12 @@
         $("hyperPlay").onclick=()=>play(!playing);
         $("hyperReset").onclick=()=>{ phase=0; slider.value=0; az=.47; el=.32; select(route[0]); draw(); };
         slider.oninput=()=>{ play(false); phase=Number(slider.value)*tau/360; draw(); };
-        let drag;
-        canvas.onpointerdown=e=>{ canvas.setPointerCapture(e.pointerId); drag=[e.clientX,e.clientY]; };
+        let drag, dragged, start;
+        canvas.onpointerdown=e=>{ dragged=false; start=[e.clientX,e.clientY]; canvas.setPointerCapture(e.pointerId); drag=[e.clientX,e.clientY]; };
         canvas.onlostpointercapture=()=>drag=null;
         canvas.onpointermove=e=>{
           if (!drag || !canvas.hasPointerCapture(e.pointerId)) return;
+          if (Math.hypot(e.clientX-start[0],e.clientY-start[1])>4) dragged=true;
           az+=(e.clientX-drag[0])*.01; el+=(e.clientY-drag[1])*.01;
           drag=[e.clientX,e.clientY]; draw();
         };
