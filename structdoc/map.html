@@ -843,6 +843,29 @@
         #hist { display: flex; top: 50px; right: 8px; left: auto; }
         #crumb, #prev, #next { display: none; }
       }
+      #hyper[open] {
+        display:grid; grid-template-rows:auto 1fr auto;
+        width:100%; height:100%; max-width:none; max-height:none;
+        border:0; padding:0; border-radius:0; color:#eaf4ff;
+        background:radial-gradient(ellipse at center,#162d45,#071221 76%);
+      }
+      #hyper .bar {display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 4vw}
+      #hyper button {background:#162a40; border:1px solid #496079; color:inherit}
+      #hyper button:hover, #hyper button:focus-visible {background:#294562}
+      #hyperScene {position:relative; min-height:0; overflow:hidden}
+      #hyperScene button {position:absolute; transform:translate(-50%,-50%); border-radius:20px;
+        font-weight:600; font-size:clamp(12px,1.5vw,15px); padding:0 8px; min-height:30px;
+        white-space:nowrap; border-color:currentColor; background:#0b1d31}
+      #hyperScene button[aria-pressed=true] {box-shadow:0 0 16px #ffffff40; background:#294562}
+      #hyper .base {background:#081526ed; border-top:1px solid #30445b; padding:10px 4vw 14px}
+      #hyper .bar strong {font-size:16px}
+      #hyper .base .bar {padding:0}
+      #hyper input {width:100%; min-width:48px; accent-color:#ffca70}
+      #hyper .legend {display:flex; align-items:center; gap:10px; font-size:12px; white-space:nowrap}
+      #hyperSummary {font-size:13px; line-height:1.5; margin:6px 0; height:3em; overflow:auto}
+      #hyper #hyperRoute {font-size:clamp(11px,3.35vw,15px); color:#ffcf81}
+      #hyperLaunch {font-weight:700; color:#2454a5; padding:0 8px}
+      #hyperLaunch[hidden] {display:none}
     </style>
   </head>
   <body>
@@ -860,6 +883,7 @@
         </button>
         <nav></nav>
         <div class="tools">
+          <button hidden id="hyperLaunch" title="四聖諦の4D表示">4D</button>
           <button class="search" onclick="indexOpen()" aria-label="項目を検索" data-i="search">
             <span>項目を検索</span><kbd>/</kbd>
           </button>
@@ -946,6 +970,27 @@
         </p>
       </dialog>
     </div>
+      <dialog id="hyper" aria-label="四聖諦と八正道の四次元射影">
+        <div class="bar">
+          <strong>NenMap　4D</strong>
+          <button id="hyperPlay"></button>
+          <button onclick="$('hyper').close()">地図へ戻る</button>
+        </div>
+        <div id="hyperScene"><canvas id="hyperCanvas" aria-label="ドラッグで視点を回転"></canvas></div>
+        <div class="base">
+          <div class="legend">
+            <span style="color:#6ce9d4">勝義諦側 · 四聖諦</span>
+            <input id="hyperAngle" type="range" min="0" max="360" value="0" aria-label="XW 平面の回転角">
+            <span style="color:#9dbbff">世俗諦側 · 八正道</span>
+          </div>
+          <div class="bar">
+            <strong id="hyperRoute"></strong>
+            <button id="hyperReset">初期位置</button>
+          </div>
+          <div id="hyperSummary" aria-live="polite"></div>
+          <div class="bar"><small>W 軸は仮配置 · ドラッグで回転</small><button id="hyperDetail">解説を開く</button></div>
+        </div>
+      </dialog>
     <script>
       "use strict";
       __RELATIONS__
@@ -1592,7 +1637,7 @@
       }
       let prevClock = 0;
       function loop(clock) {
-        if (!W || !H) return requestAnimationFrame(loop);
+        if ($("hyper").open || !W || !H) return requestAnimationFrame(loop);
         let dt = min(0.07, (clock - prevClock) / 1000);
         if (
           dirty ||
@@ -2029,6 +2074,140 @@
       new ResizeObserver(syncFrame).observe($("app"));
       syncFrame();
       toggleMotion(true);
+      // Optional projection of the four-truths cycle in the demo graph.
+      function setupHyper() {
+        const children = n => E.filter(e => e.k === "parent_part_of" && e.a === n).map(e => e.b);
+        const route = ["四聖諦", "道諦", "八正道", "正見", "四聖諦"];
+        const truths = children(route[0]), pathNodes = children(route[2]);
+        if (truths.length !== 4 || pathNodes.length !== 8 ||
+            !route.slice(1).every((n,i) => children(route[i]).includes(n))) return;
+
+        const dialog = $("hyper"), scene = $("hyperScene"), canvas = $("hyperCanvas");
+        const ctx = canvas.getContext("2d"), slider = $("hyperAngle");
+        const inner = "#6ce9d4", outer = "#9dbbff", gold = "#ffcf81";
+        const tau = 2*Math.PI;
+        let selected = route[0], phase = 0, az = .47, el = .32, last = 0, frame;
+        let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const labels = new Map();
+        function select(n) {
+          selected = n;
+          for (const [name,button] of labels) button.setAttribute("aria-pressed", name === n);
+          $("hyperSummary").textContent = n + "　" + D[n].summary;
+        }
+        for (const n of new Set([...route,...truths,...pathNodes])) {
+          const button = document.createElement("button");
+          button.textContent = n;
+          button.style.color = n === route[0] ? "#fff" : truths.includes(n) ? inner : outer;
+          button.onclick = () => select(n);
+          scene.append(button);
+          labels.set(n,button);
+        }
+        $("hyperRoute").textContent = route.join(" → ");
+        $("hyperDetail").onclick = () => { dialog.close(); go(selected); panel(true); };
+
+        // Rotate in XW, project along W, then apply the draggable 3D view.
+        function project(x,y,z,w) {
+          const u = x*cos(phase) - w*sin(phase);
+          const v = x*sin(phase) + w*cos(phase);
+          const p = rotate(u,y,z,az,el);
+          const scale = 1/(1 - v/2.5 - p.z/12);
+          return [p.x*scale,p.y*scale];
+        }
+        function draw() {
+          const width = scene.clientWidth, height = scene.clientHeight;
+          const ratio = Math.min(2,devicePixelRatio);
+          if (!width || !height) return;
+          if (canvas.width !== Math.round(width*ratio) || canvas.height !== Math.round(height*ratio)) {
+            canvas.width = Math.round(width*ratio);
+            canvas.height = Math.round(height*ratio);
+          }
+          ctx.setTransform(ratio,0,0,ratio,0,0);
+          ctx.clearRect(0,0,width,height);
+          // Four sign bits give 16 corners. One bit flip gives an edge.
+          const vertices = Array.from({length:16},(_,i) =>
+            project(i&1 ? 1 : -1,i&2 ? .85 : -.85,i&4 ? .8 : -.8,i&8 ? 1 : -1));
+          const radius = Math.min((width/2-36)/Math.max(...vertices.map(p=>Math.abs(p[0]))),
+                                  (height/2-22)/Math.max(...vertices.map(p=>Math.abs(p[1]))));
+          const screen = ([x,y]) => [width/2+x*radius,height/2+y*radius];
+          const points = vertices.map(screen);
+          function line(a,b,color,weight=1) {
+            ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b);
+            ctx.strokeStyle=color; ctx.lineWidth=weight; ctx.stroke();
+          }
+          for (let i=0;i<16;i++) {
+            for (const bit of [1,2,4,8]) if (!(i&bit))
+              line(points[i],points[i|bit],bit===8 ? "#7c9bbc88" : (i&8 ? outer : inner)+"bc",1.4);
+            circ(ctx,...points[i],2.7,i&8 ? outer : inner,true);
+          }
+          const anchors = new Map([[route[0],screen([0,0])],[route[2],screen(project(1,0,0,1))]]);
+          truths.forEach((n,i) => anchors.set(n,points[i]));
+          pathNodes.forEach((n,i) => anchors.set(n,points[8+(i^4)]));
+          const occupied = [], positions = new Map();
+          for (const [n,button] of labels) {
+            const a = anchors.get(n), w = button.offsetWidth/2, h = button.offsetHeight/2;
+            let x,y;
+            // Move colliding captions only, keeping the projected vertices intact.
+            for (let k=0;k<201;k++) {
+              const r = 10*Math.sqrt(k);
+              x = Math.max(w+2,Math.min(width-w-2,a[0]+r*Math.cos(k*2.4)));
+              y = Math.max(h+2,Math.min(height-h-2,a[1]+r*Math.sin(k*2.4)));
+              if (occupied.every(b => Math.abs(b.x-x)>b.w+w+3 || Math.abs(b.y-y)>b.h+h+3)) break;
+            }
+            occupied.push({x,y,w,h});
+            positions.set(n,[x,y]);
+            button.style.left=x+"px"; button.style.top=y+"px";
+            line(a,[x,y],"#d1e6ff94");
+          }
+          const progress = (phase/tau*12)%4;
+          route.slice(1).forEach((n,i) => {
+            const a = positions.get(route[i]), b = positions.get(n);
+            line(a,b,gold,1.8);
+            const angle = Math.atan2(b[1]-a[1],b[0]-a[0]);
+            const at = t => a.map((v,j)=>v+(b[j]-v)*t);
+            const mid = at(.53);
+            for (const d of [-.5,.5]) line(mid,[mid[0]-8*cos(angle+d),mid[1]-8*sin(angle+d)],gold,2);
+            if (Math.floor(progress)===i) {
+              ctx.shadowBlur=12; ctx.shadowColor=gold;
+              circ(ctx,...at(progress-i),5,gold,true);
+              ctx.shadowBlur=0;
+            }
+          });
+        }
+        function animate(t) {
+          if (!dialog.open || !playing) return;
+          if (t-last>=32) {
+            phase=(phase+Math.min(64,t-last)*tau/36000)%tau;
+            last=t; slider.value=phase*360/tau; draw();
+          }
+          frame=requestAnimationFrame(animate);
+        }
+        function play(value) {
+          cancelAnimationFrame(frame);
+          playing=value;
+          $("hyperPlay").textContent=value ? "一時停止" : "再生";
+          last=performance.now();
+          if (playing) frame=requestAnimationFrame(animate);
+        }
+        $("hyperPlay").onclick=()=>play(!playing);
+        $("hyperReset").onclick=()=>{ phase=0; slider.value=0; az=.47; el=.32; select(route[0]); draw(); };
+        slider.oninput=()=>{ play(false); phase=Number(slider.value)*tau/360; draw(); };
+        let drag;
+        canvas.onpointerdown=e=>{ canvas.setPointerCapture(e.pointerId); drag=[e.clientX,e.clientY]; };
+        canvas.onlostpointercapture=()=>drag=null;
+        canvas.onpointermove=e=>{
+          if (!drag || !canvas.hasPointerCapture(e.pointerId)) return;
+          az+=(e.clientX-drag[0])*.01; el+=(e.clientY-drag[1])*.01;
+          drag=[e.clientX,e.clientY]; draw();
+        };
+        new ResizeObserver(()=>{ if (dialog.open) draw(); }).observe(scene);
+        dialog.onclose=()=>cancelAnimationFrame(frame);
+        $("hyperLaunch").hidden=false;
+        $("hyperLaunch").onclick=()=>{
+          dialog.showModal(); select(selected); play(playing); draw();
+        };
+        if (location.hash === "#4d") $("hyperLaunch").click();
+      }
+      setupHyper();
       requestAnimationFrame(loop);
     </script>
   </body>
