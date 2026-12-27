@@ -856,7 +856,7 @@
       #hyperScene button {position:absolute; transform:translate(-50%,-50%); border-radius:20px;
         font-weight:600; font-size:clamp(12px,1.5vw,15px); padding:0 8px; min-height:30px;
         white-space:nowrap; border-color:currentColor; background:#0b1d31}
-      #hyperScene button[aria-pressed=true] {box-shadow:0 0 16px #ffffff40; background:#294562}
+      #hyperScene button.member, #hyperScene button[aria-pressed=true] {box-shadow:0 0 16px #ffffff40; background:#294562}
       #hyper .base {background:#081526ed; border-top:1px solid #30445b; padding:10px 4vw 14px}
       #hyper .bar strong {font-size:16px}
       #hyper .base .bar {padding:0}
@@ -987,6 +987,7 @@
             <strong id="hyperRoute"></strong>
             <button id="hyperReset">初期位置</button>
           </div>
+          <div style="font-size:12px;color:#ffdea6"><span id="hyperGroups"></span><span style="color:#f586cc">┄┄ 直方体の接続</span></div>
           <div id="hyperSummary" aria-live="polite"></div>
           <div class="bar"><small>W 軸は仮配置 · ドラッグで回転</small><button id="hyperDetail">解説を開く</button></div>
         </div>
@@ -2082,6 +2083,15 @@
         if (truths.length !== 4 || pathNodes.length !== 8 ||
             !route.slice(1).every((n,i) => children(route[i]).includes(n))) return;
 
+        // MN 44 groups the eight factors. Keep this overlay out of the YAML graph.
+        const groups = new Map([
+          ["戒", ["正語","正業","正命"]],
+          ["定", ["正精進","正念","正定"]],
+          ["慧", ["正見","正思惟"]],
+        ]);
+        const grouped = [...groups.values()].flat().every(n => pathNodes.includes(n));
+        if (!grouped) groups.clear();
+        const cycle = grouped ? [...route.slice(0,3), "慧", ...route.slice(3)] : route;
         const dialog = $("hyper"), scene = $("hyperScene"), canvas = $("hyperCanvas");
         const ctx = canvas.getContext("2d"), slider = $("hyperAngle");
         const inner = "#6ce9d4", outer = "#9dbbff", gold = "#ffcf81";
@@ -2092,18 +2102,26 @@
         function select(n) {
           selected = n;
           for (const [name,button] of labels) button.setAttribute("aria-pressed", name === n);
-          $("hyperSummary").textContent = n + "　" + D[n].summary;
+          const members = groups.get(n);
+          $("hyperSummary").textContent = members
+            ? "三学の" + n + "　" + members.join("・") + "（MN 44）"
+            : n + "　" + D[n].summary;
+          $("hyperDetail").textContent = members ? "八正道の解説" : "解説を開く";
+          for (const [name,button] of labels)
+            button.classList.toggle("member", Boolean(members?.includes(name)));
+          if (dialog.open) draw();
         }
-        for (const n of new Set([...route,...truths,...pathNodes])) {
+        for (const n of new Set([...cycle,...groups.keys(),...truths,...pathNodes])) {
           const button = document.createElement("button");
           button.textContent = n;
-          button.style.color = n === route[0] ? "#fff" : truths.includes(n) ? inner : outer;
+          button.style.color = groups.has(n) ? "#ffdea6" : n === route[0] ? "#fff" : truths.includes(n) ? inner : outer;
           button.onclick = () => select(n);
           scene.append(button);
           labels.set(n,button);
         }
-        $("hyperRoute").textContent = route.join(" → ");
-        $("hyperDetail").onclick = () => { dialog.close(); go(selected); panel(true); };
+        $("hyperGroups").textContent = grouped ? "三学　戒・定・慧　" : "";
+        $("hyperRoute").textContent = cycle.join("→");
+        $("hyperDetail").onclick = () => { dialog.close(); go(groups.has(selected) ? route[2] : selected); panel(true); };
 
         // Rotate in XW, project along W, then apply the draggable 3D view.
         function project(x,y,z,w) {
@@ -2135,13 +2153,21 @@
             ctx.strokeStyle=color; ctx.lineWidth=weight; ctx.stroke();
           }
           for (let i=0;i<16;i++) {
-            for (const bit of [1,2,4,8]) if (!(i&bit))
-              line(points[i],points[i|bit],bit===8 ? "#7c9bbc88" : (i&8 ? outer : inner)+"bc",1.4);
+            for (const bit of [1,2,4,8]) if (!(i&bit)) {
+              ctx.setLineDash(bit===8 ? [6,4] : []);
+              line(points[i],points[i|bit],bit===8 ? "#f586cce0" : (i&8 ? outer : inner)+"bc",1.4);
+            }
+            ctx.setLineDash([]);
             circ(ctx,...points[i],2.7,i&8 ? outer : inner,true);
           }
           const anchors = new Map([[route[0],screen([0,0])],[route[2],screen(project(1,0,0,1))]]);
           truths.forEach((n,i) => anchors.set(n,points[i]));
-          pathNodes.forEach((n,i) => anchors.set(n,points[8+(i^4)]));
+          const order = grouped ? [...groups.values()].flat() : pathNodes;
+          order.forEach((n,i) => anchors.set(n,points[8+(grouped ? [0,2,6,1,3,7,4,5][i] : i^4)]));
+          for (const [group,members] of groups) {
+            const center = [0,1].map(j => members.reduce((sum,n) => sum + anchors.get(n)[j],0)/members.length);
+            anchors.set(group,center);
+          }
           const occupied = [], positions = new Map();
           for (const [n,button] of labels) {
             const a = anchors.get(n), w = button.offsetWidth/2, h = button.offsetHeight/2;
@@ -2158,9 +2184,14 @@
             button.style.left=x+"px"; button.style.top=y+"px";
             line(a,[x,y],"#d1e6ff94");
           }
-          const progress = (phase/tau*12)%4;
-          route.slice(1).forEach((n,i) => {
-            const a = positions.get(route[i]), b = positions.get(n);
+          for (const [group,members] of groups) {
+            const active = selected === group || members.includes(selected);
+            for (const n of [route[2],...members])
+              line(positions.get(group),positions.get(n),active ? gold : "#ffe1ac83",active ? 2.4 : 1);
+          }
+          const progress = (phase/tau*3 % 1)*(cycle.length-1);
+          cycle.slice(1).forEach((n,i) => {
+            const a = positions.get(cycle[i]), b = positions.get(n);
             line(a,b,gold,1.8);
             const angle = Math.atan2(b[1]-a[1],b[0]-a[0]);
             const at = t => a.map((v,j)=>v+(b[j]-v)*t);
