@@ -2014,7 +2014,7 @@
         '<div style="color:' + C[i] + ';margin:6px 0">' + name +
         (i === 3 ? "（類似する項目を強調）" : "（" + roles[i].join("→") + "）") + "</div>"
       ).join("");
-      $("key").append("相対は選択項目を中心に表示します。絶対は全項目の重心が原点です。Xは因から果、Yは親から子、Zは主から客へ増えます。循環と往復は矢印で確認できます。");
+      $("key").append("相対は選択項目を中心に表示します。絶対では、親から子へ進むほど原点から遠くなります。Xは因から果、Yは親から子、Zは主から客へ増えます。循環する部分は矢印で向きを確認してください。");
       function syncFrame() {
         const app = $("app");
         if (!app.clientWidth || !app.clientHeight ||
