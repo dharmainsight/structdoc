@@ -105,31 +105,9 @@ function absoluteSpace(ids, triples) {
         if (group[a] !== group[b]) p[b][k] = Math.max(p[b][k], p[a][k] + 0.65);
     });
   }
-  // Anchor the hierarchy at its roots. Unrelated nodes must not move the
-  // origin away from a single root. Without a hierarchy keep the centroid.
-  const {groups, group, out} = axes[1];
-  const parents = new Set(), children = new Set();
-  for (const [a,b,k] of links) {
-    if (k !== 1 || group[a] === group[b]) continue;
-    parents.add(group[a]);
-    children.add(group[b]);
-  }
-  const roots = [...parents].filter(g => !children.has(g)).flatMap(g => groups[g]);
-  const anchors = roots.length ? roots.map(i => p[i]) : p;
   for (let j = 0; j < 3; j++) {
-    const mean = anchors.reduce((sum,v) => sum + v[j], 0) / (anchors.length || 1);
+    const mean = p.reduce((sum,v) => sum + v[j], 0) / (n || 1);
     for (const v of p) v[j] -= mean;
-  }
-  // Process parents first. Only raise Y, preserving the X and Z order.
-  // A shared child must clear every parent, including one moved earlier.
-  for (const members of groups) for (const a of members) for (const b of out[a]) {
-    if (group[a] === group[b]) continue;
-    const child = p[b];
-    child[1] = Math.max(0, child[1], p[a][1] + 0.65);
-    const radius = Math.hypot(...p[a]) + 0.15;
-    if (Math.hypot(...child) < radius) {
-      child[1] = Math.sqrt(Math.max(0, radius**2 - child[0]**2 - child[2]**2));
-    }
   }
   return new Map(ids.map((id,i) => [id,p[i]]));
 }
