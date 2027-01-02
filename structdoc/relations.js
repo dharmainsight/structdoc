@@ -1,6 +1,84 @@
-// Local coordinates relative to the selected node. Each relation contributes
-// to exactly one axis. Index proximity is symmetric and never a direction.
-function relationSpace(center, triples, enabled) {
+// Keep edge identities separate from display axes. A view never rewrites an edge.
+const axisRelations = ["cause", "parent_part_of", "subject_object", "index"];
+const defaultAxes = {x: "cause", y: "parent_part_of", z: "subject_object"};
+
+function resolveAxes(settings, ids) {
+  if (!settings || Object.keys(settings).length !== 3) throw new Error("Invalid axes");
+  const used = new Set();
+  return ["x", "y", "z"].map(axis => {
+    const value = settings[axis];
+    if (Array.isArray(value) && value.length === 2 && value[0] !== value[1] &&
+        value.every(name => typeof name === "string" && ids.has(name))) {
+      const key = JSON.stringify([...value].sort());
+      if (used.has(key)) throw new Error("Duplicate axis");
+      used.add(key);
+      return {pair: value.map(name => ids.get(name))};
+    }
+    const kind = typeof value === "string" ? axisRelations.indexOf(value.replace(/^-/, "")) : -1;
+    if (kind < 0 || used.has(kind)) throw new Error("Invalid axis");
+    used.add(kind);
+    return {kind, sign: value.startsWith("-") ? -1 : 1};
+  });
+}
+
+// Distance ignores edge direction and index highlights. An unreachable pole
+// contributes zero proximity, including when the two poles are disconnected.
+function proximity(neighbors, pole) {
+  const distance = new Map([[pole, 0]]);
+  for (const [id, d] of distance) {
+    for (const next of neighbors.get(id))
+      if (!distance.has(next)) distance.set(next, d + 1);
+  }
+  return id => distance.has(id) ? 1 / (1 + distance.get(id)) : 0;
+}
+
+function axisProjection(settings, ids, triples) {
+  const columns = resolveAxes(settings, ids);
+  const custom = columns.some(({kind, sign}, i) => kind !== i || sign !== 1);
+  if (!custom) return {columns, custom};
+  const names = [...ids.values()];
+  const counts = new Map(names.map(n => [n, 0]));
+  const neighbors = new Map(names.map(n => [n, []]));
+  for (const [a,b,k] of triples) {
+    if (k === 3) {
+      counts.set(a, counts.get(a) + 1);
+      counts.set(b, counts.get(b) + 1);
+    } else {
+      neighbors.get(a).push(b);
+      neighbors.get(b).push(a);
+    }
+  }
+  const values = columns.map(({pair, kind, sign}) => {
+    if (kind < 3) return null;
+    let score;
+    if (pair) {
+      const minus = proximity(neighbors, pair[0]), plus = proximity(neighbors, pair[1]);
+      score = id => plus(id) - minus(id);
+    } else {
+      score = id => sign * counts.get(id);
+    }
+    const mean = names.reduce((sum,id) => sum + score(id), 0) / names.length;
+    // Proximity differences are usually much smaller than one graph step.
+    // Give each pair a unit standard deviation, keeping counts in links.
+    const scale = pair
+      ? Math.sqrt(names.reduce((sum,id) => sum + (score(id) - mean) ** 2, 0) / names.length)
+      : 1;
+    return new Map(names.map(id => [id, (score(id) - mean) / scale]));
+  });
+  function project(id, point, center) {
+    return columns.map(({kind, sign}, i) => {
+      if (kind < 3) return sign * point[kind];
+      const value = values[i].get(id);
+      if (center === undefined) return value;
+      return Math.max(-1, Math.min(1, value - values[i].get(center)));
+    });
+  }
+  return {columns, custom, project};
+}
+
+// Local coordinates relative to the selected node. The fourth component
+// remains a highlight flag regardless of the choice of X, Y and Z.
+function relationSpace(center, triples, enabled, projection) {
   const points = new Map();
   for (const [a, b, axis] of triples) {
     if (!enabled[axis] || (a !== center && b !== center)) continue;
@@ -12,9 +90,23 @@ function relationSpace(center, triples, enabled) {
     points.set(peer, v);
   }
   const indexed = new Set([...points].filter(([, v]) => v[3]).map(([id]) => id));
+  if (projection?.custom) {
+    for (const [id, point] of points)
+      points.set(id, [...projection.project(id, point, center), point[3]]);
+  }
   // Allocate distinct screen positions. Causal predecessors prefer the left,
   // parents the top, objects the far plane and index matches a brighter layer.
   function arrange(ids, angles) {
+    // With only one or two neighbors, rotate the available slots so the
+    // strongest planar difference actually follows the chosen axis.
+    if (projection?.custom && ids.length && ids.length <= 2) {
+      const [x,y] = points.get(ids[0]);
+      const [u,v] = ids.length === 2 ? points.get(ids[1]) : [0,0];
+      if (x !== u || y !== v) {
+        angles[0] = Math.atan2(y - v, x - u);
+        if (ids.length === 2) angles[1] = angles[0] + Math.PI;
+      }
+    }
     const vacant = angles.map((_, i) => i);
     const slots = [];
     const ordered = ids.slice().sort((a,b) => Math.abs(points.get(b)[0]) - Math.abs(points.get(a)[0]));
@@ -63,7 +155,7 @@ function orderedComponents(count, pairs) {
   return {groups, group, out};
 }
 
-function absoluteSpace(ids, triples) {
+function absoluteSpace(ids, triples, projection) {
   const n = ids.length, number = new Map(ids.map((id,i) => [id,i]));
   const links = triples.filter(([a,b,k]) => k >= 0 && k < 3 && a !== b)
     .map(([a,b,k]) => [number.get(a),number.get(b),k]);
@@ -109,17 +201,39 @@ function absoluteSpace(ids, triples) {
     const mean = p.reduce((sum,v) => sum + v[j], 0) / (n || 1);
     for (const v of p) v[j] -= mean;
   }
-  return new Map(ids.map((id,i) => [id,p[i]]));
+  return new Map(ids.map((id,i) => [id,projection?.custom ? projection.project(id, p[i]) : p[i]]));
 }
 
 function coordinates(p) {
   return p.map((x,i) => "XYZ"[i] + " " + (x > 0.005 ? "+" : "") + x.toFixed(2)).join("   ");
 }
 
+// Equal link counts or distances can put many nodes on a single point.
+// Move only screen-space hit targets, in document order, before painting edges.
+function separatePoints(points, width, top, bottom) {
+  const occupied = new Set();
+  const step = width < 500 ? 11 : 15;
+  for (const p of points.values()) {
+    const [x,y] = p;
+    if (x < 0 || x > width || y < top || y > bottom) continue;
+    for (let i = 0; i < 2 * points.size; i++) {
+      const r = step * Math.sqrt(i / Math.PI);
+      const X = x + r * Math.cos(i * 2.4), Y = y + r * Math.sin(i * 2.4);
+      if (X < 4 || X > width-4 || Y < top+4 || Y > bottom-4) continue;
+      const key = Math.floor(X / step) + "," + Math.floor(Y / step);
+      if (occupied.has(key)) continue;
+      occupied.add(key);
+      p[0] = X;
+      p[1] = Y;
+      break;
+    }
+  }
+}
+
 // Orthographic overview shared by the standalone and multilingual maps.
 // Camera rotation and selection never write to world coordinates.
 function drawOverview(ctx, world, triples, {width, top, bottom, yaw, pitch, zoom,
-    selected, hover, enabled, colors, roles, label, dark = false}) {
+    selected, hover, enabled, colors, roles, axisColors = colors, spread = false, label, dark = false}) {
   const cx = width/2, cy = (top+bottom)/2;
   const ink = dark ? "#ecf5ff" : "#19395f", paper = dark ? "#091a31" : "#f7fbff";
   const u = yaw + 0.56, v = pitch - 0.38;
@@ -138,6 +252,7 @@ function drawOverview(ctx, world, triples, {width, top, bottom, yaw, pitch, zoom
   }
   scale = zoom * Math.min(Math.max(1,cx-22)/extentX, Math.max(1,cy-top-25)/extentY);
   const points = new Map([...world].map(([id,p]) => [id,project(p)]));
+  if (spread) separatePoints(points, width, top, bottom);
   const near = new Map(), hits = [], lines = [], occupied = [];
   ctx.save();
   ctx.beginPath();
@@ -167,13 +282,15 @@ function drawOverview(ctx, world, triples, {width, top, bottom, yaw, pitch, zoom
     axis[k] = sign/scale;
     const [ax,ay] = project(axis), dx = ax-cx, dy = ay-cy;
     if (Math.hypot(dx,dy) < 0.02) continue;
-    const length = Math.min((cx-Math.min(cx/2, 20+roles[k][sign<0?0:1].length*7))/Math.max(0.01,Math.abs(dx)),
+    let role = roles[k][sign<0?0:1];
+    if (role.length > 12) role = role.slice(0, 11) + "…";
+    const length = Math.min((cx-Math.min(cx/2, 20+role.length*7))/Math.max(0.01,Math.abs(dx)),
       (cy-top-16)/Math.max(0.01,Math.abs(dy)));
     const x = cx+dx*length, y = cy+dy*length;
     ctx.setLineDash([4,5]);
-    line(cx,cy,x,y,colors[k],1,0.57);
+    line(cx,cy,x,y,axisColors[k],1,0.57);
     ctx.setLineDash([]);
-    text((sign<0 ? "−" : "+")+"XYZ"[k]+" "+roles[k][sign<0?0:1],x,y,colors[k],true);
+    text((sign<0 ? "−" : "+")+"XYZ"[k]+" "+role,x,y,axisColors[k],true);
   }
   occupied.push([cx,cy,10]);
   line(cx-4,cy,cx+4,cy,ink,1.5,1);

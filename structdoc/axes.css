@@ -1,0 +1,91 @@
+/* The same modal in the light standalone map and the dark embedded map. */
+dialog.nm-axes {
+  --nm-bg: #fff;
+  --nm-panel: #f3f6fb;
+  --nm-border: #d4dfed;
+  --nm-text: #172c45;
+  --nm-muted: #506681;
+  --nm-primary: #2056b6;
+  --nm-action: #fff;
+  background: var(--nm-bg);
+  color: var(--nm-text);
+  border: 1px solid var(--nm-border);
+  border-radius: 18px;
+  box-shadow: 0 16px 70px #10213d30;
+  width: min(460px, 94vw);
+  max-width: 94vw;
+  max-height: 92dvh;
+  padding: clamp(14px, 4vw, 24px);
+  font: 14px/1.5 system-ui, sans-serif;
+  overflow: auto;
+}
+.tbi-kmap dialog.nm-axes {
+  --nm-bg: #101f32;
+  --nm-panel: #14283f;
+  --nm-border: #39516c;
+  --nm-text: #eff7ff;
+  --nm-muted: #b6cce1;
+  --nm-primary: #a4e1fe;
+  --nm-action: #0b2341;
+}
+.nm-axes::backdrop { background: #07192f70; backdrop-filter: blur(4px); }
+.nm-axes h2 { margin: 0; color: inherit; font: 650 21px/1.4 system-ui, sans-serif; }
+.nm-axes p { color: var(--nm-muted); margin: 6px 0 14px; font-size: 13px; }
+.nm-fields { display: grid; gap: 8px; }
+.nm-axis {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 10px;
+  background: var(--nm-panel);
+  border-radius: 12px;
+}
+.nm-axis b { text-align: center; font: 700 17px system-ui, sans-serif; }
+.nm-axes select, .nm-axes button {
+  background: var(--nm-bg);
+  color: var(--nm-text);
+  border: 1px solid var(--nm-border);
+  font: inherit;
+  border-radius: 8px;
+  padding: 6px 9px;
+  min-height: 36px;
+  min-width: 0;
+  cursor: pointer;
+}
+.nm-axes select { width: 100%; text-overflow: ellipsis; }
+.nm-axes button.nm-flip { font-size: 19px; padding: 0; }
+.nm-poles {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+  color: var(--nm-muted);
+  font-size: 13px;
+}
+.nm-axes details { padding: 0; margin: 12px 0 0; color: var(--nm-muted); font-size: 13px; }
+.nm-axes summary { cursor: pointer; }
+.nm-axes pre { user-select: all; color: var(--nm-text); background: var(--nm-panel); padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nm-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.nm-actions button:first-child { margin-right: auto; }
+.nm-axes .nm-actions button.nm-apply, body.site-page .tbi-kmap .nm-axes button.nm-apply {
+  color: var(--nm-action) !important;
+  background: var(--nm-primary) !important;
+  padding-inline: 18px;
+}
+.nm-axes button:disabled { opacity: 0.5; }
+.nm-warning:not(:empty) { margin-top: 8px; color: var(--nm-muted); }
+#chooseAxes[data-custom="true"]::after, .km-axis-button[data-custom="true"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (max-width: 460px) {
+  .nm-axis { padding: 8px; column-gap: 5px; }
+  .nm-poles { grid-column: 1 / -1; }
+  .nm-axes select { font-size: 16px; }
+  .nm-actions button { padding-inline: 7px; font-size: 13px; }
+}

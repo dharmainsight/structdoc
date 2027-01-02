@@ -3,6 +3,11 @@
 # 実際の出来事を結ぶ例は eclipse.yaml を参照。
 schema: structdoc.graph/v2
 pins: [関係の凡例, 自然哲学, 論理学]
+# X は二つの見出しへの近さ、Y は目次の親子、Z は比較先の数。
+axes:
+  x: [自然哲学, 論理学]
+  y: parent_part_of
+  z: index
 nodes:
   関係の凡例:
     summary: '線を引くときは「YAMLの書き方」、現象を説明するときは「自然哲学」、条件や推論を書くときは「論理学」へ。A, B, C は対象、P, Q, R は命題、x, y, z は変数を表す。'

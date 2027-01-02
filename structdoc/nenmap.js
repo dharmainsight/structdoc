@@ -16,7 +16,7 @@
     "Buscar término|Idioma|Volver|Inicio|Conexiones directas|Fuentes|Siguiente nivel|Configuración|Relaciones|Restablecer ejemplo|Guardar YAML|Diagrama actualizado|Revisa los datos|Línea|Último diagrama válido|Enlace sin destino|Clave duplicada|Revisa la sangría y los signos|No se admiten anclas ni alias|Límite|elementos|Entrada|Selección|Copiar|Copiado|Selecciona y copia el texto|Sin resultados|Ampliar|Cerrar|Grupo|Solicitud|Revisión|Responsable|Asignar responsable|Revisar antes de enviar|Usa un solo documento|Revisa nombres, resúmenes y enlaces|Explorar|Configuración|Centrar en este elemento|Anterior|Siguiente",
     "Buscar termo|Idioma|Voltar|Início|Conexões diretas|Fontes|Próximo nível|Configuração|Relações|Restaurar exemplo|Salvar YAML|Diagrama atualizado|Verifique a entrada|Linha|Último diagrama válido|Link sem destino|Chave duplicada|Verifique o recuo e a pontuação|Âncoras e aliases não são aceitos|Limite|itens|Entrada|Seleção|Copiar|Copiado|Selecione e copie o texto|Sem resultados|Ampliar|Fechar|Grupo|Pedido|Revisão|Responsável|Definir responsável|Revisar antes de enviar|Use apenas um documento|Verifique nomes, resumos e links|Explorar|Configuração|Centralizar neste item|Anterior|Próximo",
   ][idx].split("|");
-  const kinds = ["cause", "parent_part_of", "subject_object", "index"];
+  const kinds = axisRelations;
   const labels = [
     "因果|親子|主客|索引|因|果|親|子|主|客",
     "Causality|Hierarchy|Subject & object|Index|Cause|Effect|Parent|Child|Subject|Object",
@@ -74,7 +74,7 @@
     "Profundidade|Reduzir|Ampliar|Redefinir vista|Pausar movimento|Retomar movimento|Arraste para girar · Escolha um item para navegar|Editar YAML|Mostrar gráfico",
   ][idx].split("|");
   const control = el("div", mount, null, "bar");
-  let absolute = false, world, triples, worldVersion;
+  let absolute = false, world, triples;
   const modes = el("div", control, null, "coordinates");
   const names = ["相対|絶対","Relative|Absolute","상대|절대","相對|絕對","Relativo|Absoluto","Relativo|Absoluto"][idx];
   names.split("|").forEach((name,i) => {
@@ -90,6 +90,9 @@
     });
     b.setAttribute("aria-pressed", String(!i));
   });
+  const axisButton = el("button", control, "", "axis-button");
+  axisButton.type = "button";
+  axisButton.disabled = true;
   const back = btn(control, "← " + t[2], () => {
     if (history.length) go(history.pop(), false);
   });
@@ -111,7 +114,7 @@
     requestAnimationFrame(resize);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && mount.classList.contains("km-wide")) expand.click();
+    if (e.key === "Escape" && !mount.querySelector("dialog[open]") && mount.classList.contains("km-wide")) expand.click();
   });
   const results = el("div", mount, null, "results"),
     nav = el("div", mount, null, "nav");
@@ -125,6 +128,7 @@
     sel.value = idx;
     sel.onchange = () => {
       variant = Number(sel.value);
+      picker.showSelection();
       setNav();
       draw();
       find();
@@ -279,6 +283,19 @@ nodes:
     mix = (a, b, t) => a + (b - a) * t,
     pi = Math.PI;
   const colours = ["#ffb866", "#6fc2ff", "#52e4c0", "#dfb1ff"];
+  const picker = createAxisPicker({
+    button: axisButton, container: mount, labels, colors: colours, language: idx,
+    title: id => terms ? rows[id][variant] : rows[id].path?.join(" / ") || title(id),
+    onApply() {
+      world = null;
+      draw();
+    },
+  });
+  function loadAxes(ids, settings, preserve, exportable) {
+    triples = edges.map(([a,b,k]) => [a,b,getType(k)]);
+    picker.load(ids, triples, settings, preserve, exportable);
+    world = null;
+  }
   const clamps = (v, lim) => limit(v, -lim, lim);
   const groupType = (k) => getType(k);
   const directColour = (es) => colours[groupType(es[0][2])];
@@ -600,8 +617,7 @@ nodes:
   }
   function makeScene(base) {
     const near = around(cur);
-    const space = relationSpace(cur, edges.map(([a,b,k]) => [a,b,getType(k)]),
-      kinds.map((_,i) => active < 0 || i === active));
+    const space = relationSpace(cur, triples, kinds.map((_,i) => active < 0 || i === active), picker.projection);
     const related = space.indexed;
     const isChild = (id) => near.get(id).some(([a, , k]) => a === cur && k === "parent_part_of");
     const isParent = (id) => near.get(id).some(([, b, k]) => b === cur && k === "parent_part_of");
@@ -873,11 +889,7 @@ nodes:
     prepareSize();
     if (!w || !h) return;
     if (absolute) {
-      if (!world || worldVersion !== draftVersion) {
-        triples = edges.map(([a,b,k]) => [a,b,getType(k)]);
-        world = absoluteSpace(rows.map((_,i) => i), triples);
-        worldVersion = draftVersion;
-      }
+      world ??= absoluteSpace(rows.map((_,i) => i), triples, picker.projection);
       flight = null;
       chip.lastChild.textContent = coordinates(world.get(cur));
       const spots = new Map([...world.keys()].map(id => [id,{id,l:2}]));
@@ -1316,7 +1328,7 @@ nodes:
       ctx.clearRect(0,0,w,h);
       const {hits} = drawOverview(ctx,world,triples,{
         width:w,top:38,bottom:h,yaw,pitch,zoom,selected:cur,hover:over,colors:colours,
-        enabled:kinds.map((_,i) => active<0 || active===i),roles:[0,1,2].map(roles),label:title,dark:true
+        enabled:kinds.map((_,i) => active<0 || active===i),...picker.legend(),label:title,dark:true
       });
       const visibleIds = new Set(hits.map(p => p.n));
       for (const [id,b] of nodeButtons) if (!visibleIds.has(id)) b.style.display = "none";
@@ -1667,7 +1679,7 @@ nodes:
       }
       inspect(doc.contents, 0);
       const data = doc.toJS({ mapAsMap: true, maxAliasCount: 0 });
-      let initial = 0;
+      let initial = 0, settings = defaultAxes;
       if (data instanceof Map && (data.get("schema") === "structdoc.graph/v2" || mode === 1)) {
         const nodes = data.get("nodes"),
           strings = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
@@ -1690,6 +1702,12 @@ nodes:
         }
         const pins = data.has("pins") ? data.get("pins") : [];
         if (!strings(pins) || pins.some((n) => !ids.has(n))) fail(15);
+        if (data.has("axes")) {
+          if (!(data.get("axes") instanceof Map)) fail(36, " · axes");
+          settings = Object.fromEntries(data.get("axes"));
+          try { resolveAxes(settings, ids); }
+          catch { fail(36, " · axes"); }
+        }
         initial = ids.get(pins[0]) ?? 0;
         for (const [name, node] of nodes)
           for (const [k, values] of node) {
@@ -1735,6 +1753,7 @@ nodes:
       draftVersion++;
       rows = next;
       edges = links;
+      loadAxes(new Map(rows.map((row,i) => [key(row),i])), settings, !reset, !rows[0].path);
       home = initial;
       history = [];
       status.classList.remove("km-bad");
@@ -1747,8 +1766,10 @@ nodes:
       area.setAttribute("aria-invalid", "true");
     }
   }
-  if (terms) draw();
-  else apply(true);
+  if (terms) {
+    loadAxes(new Map(rows.map((row,i) => [row[0],i])), window.TbiTerms.axes ?? defaultAxes, false, true);
+    draw();
+  } else apply(true);
   document.fonts?.ready.then(() => {
     if (scene) {
       fitLabels();
