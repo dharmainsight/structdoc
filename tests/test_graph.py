@@ -3,12 +3,59 @@ import tempfile
 import unittest
 
 from structdoc import DocumentError, Workspace
-from structdoc.graph import render_map
+from structdoc.graph import load_map_data, render_map
 
 
 class TestGraph(unittest.TestCase):
     def setUp(self):
         self.w = Workspace(Path(__file__).resolve().parents[1] / "demo")
+
+    def test_relation_legend(self):
+        related = self.w.graph("relations.yaml", "因果", family="index")
+        self.assertTrue({"時間的先行", "相関", "含意"}.issubset(related["distance"]))
+        self.assertFalse(related["truncated"])
+
+    def test_eclipse_example(self):
+        result = self.w.graph("eclipse.yaml", "月食")
+        self.assertCountEqual(result["edges"], [
+            {"from": "地球による遮光", "type": "cause", "to": "月食"},
+            {"from": "食の分類", "type": "parent_part_of", "to": "月食"},
+            {"from": "観測者", "type": "subject_object", "to": "月食"},
+            {"from": "月食", "type": "index", "to": "日食"},
+        ])
+
+    def test_axis_presets_are_display_only(self):
+        doc = self.w.load("relations.yaml")
+        self.assertEqual(load_map_data(doc)[3], {
+            "x": ["自然哲学", "論理学"], "y": "parent_part_of", "z": "index",
+        })
+        self.assertIsNone(load_map_data(self.w.load("workflow.yaml"))[3])
+        with tempfile.TemporaryDirectory() as root:
+            w = Workspace(root)
+            path = Path(root) / "axes.yaml"
+            source = self.w.load("eclipse.yaml").source
+            path.write_text(source + "axes: {x: -index, y: [月食, 日食], z: cause}\n", encoding="utf8")
+            self.assertEqual(w.graph(path.name, "月食")["edges"],
+                             self.w.graph("eclipse.yaml", "月食")["edges"])
+            html = render_map(w.load(path.name))
+            self.assertIn('"axes": {"x": "-index", "y": ["月食", "日食"], "z": "cause"}', html)
+            self.assertNotIn("__AXES_CSS__", html)
+            self.assertIn("function createAxisPicker", html)
+
+    def test_invalid_axis_presets(self):
+        with tempfile.TemporaryDirectory() as root:
+            w = Workspace(root)
+            path = Path(root) / "axes.yaml"
+            source = self.w.load("eclipse.yaml").source
+            for axes in ("null", "[]", "{x: index}", "{x: cause, y: -cause, z: index}",
+                         "{x: [月食, 月食], y: index, z: cause}",
+                         "{x: [月食, 未定義], y: index, z: cause}",
+                         "{x: [月食, 日食], y: [日食, 月食], z: index}",
+                         "{x: index, y: true, z: cause}", "{x: index, y: typo, z: cause}"):
+                with self.subTest(axes=axes):
+                    path.write_text(source + "axes: " + axes + "\n", encoding="utf8")
+                    with self.assertRaisesRegex(DocumentError, "axes"):
+                        render_map(w.load(path.name))
 
     def test_locality(self):
         r = self.w.graph("dhamma.yaml", "正思惟")

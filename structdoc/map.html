@@ -833,16 +833,19 @@
       #coordinates { border-radius: 10px; padding: 2px; }
       #coordinates [aria-pressed="true"] { background: #2056b6; color: white; }
       #hist #coordinates button { padding: 0 12px; }
+      #hist #chooseAxes { padding-inline: 11px; border-radius: 10px; color: var(--gold); }
       #app.absolute #depth, #app.absolute #motion, #app.absolute #crumb { display: none; }
       @media (max-width: 780px) {
-        nav { max-width: calc(100% - 186px); overflow-x: auto; scrollbar-width: none; }
+        nav { max-width: calc(100% - 256px); overflow-x: auto; scrollbar-width: none; }
         nav button { flex: none; }
         #hist #coordinates button { padding-inline: 8px; }
+        #hist #chooseAxes { padding-inline: 7px; }
       }
       @media (max-height: 560px) {
         #hist { display: flex; top: 50px; right: 8px; left: auto; }
         #crumb, #prev, #next { display: none; }
       }
+      __AXES_CSS__
     </style>
   </head>
   <body>
@@ -875,6 +878,7 @@
           <button onclick="setAbsolute(false)" aria-pressed="true">相対</button>
           <button onclick="setAbsolute(true)" aria-pressed="false">絶対</button>
         </div>
+        <button class="glass" id="chooseAxes"></button>
         <div id="crumb"></div>
       </div>
       <div id="related" aria-label="索引" hidden></div>
@@ -949,20 +953,17 @@
     <script>
       "use strict";
       __RELATIONS__
-      const { nodes: D, source: Y, pins, focus, edges: links } = __MAP_DATA__;
+      const { nodes: D, source: Y, pins, focus, edges: links, axes } = __MAP_DATA__;
       const $ = (id) => document.getElementById(id),
         names = Object.keys(D),
         root = focus || pins[0],
         C = ["#ad4f10", "#2060bf", "#007969", "#7736aa"],
         family = ["因果", "親子", "主客", "索引"],
         roles = [["因", "果"], ["親", "子"], ["主", "客"], ["類似", "類似"]];
-      const keys = {
-        cause: [0, "因果"],
-        parent_part_of: [1, "親子"],
-        subject_object: [2, "主客"],
-        index: [3, "索引"],
-      };
-      const E = links.map(({ from: a, to: b, type: k, evidence }, id) => ({ a, b, k, evidence, id, i: keys[k][0], l: keys[k][1] }));
+      const E = links.map(({ from: a, to: b, type: k, evidence }, id) => {
+        const i = axisRelations.indexOf(k);
+        return {a, b, k, evidence, id, i, l: family[i]};
+      });
       const escapeText = (s) =>
         String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
       document.querySelector("nav").innerHTML =
@@ -1088,6 +1089,17 @@
       }
       const triples = E.map(e => [e.a,e.b,e.i]);
       let absolute = false, world;
+      const picker = createAxisPicker({
+        button: $("chooseAxes"), container: $("app"), labels: [...family, ...roles.slice(0,3).flat()],
+        colors: C, title: n => n,
+        onApply() {
+          world = null;
+          highlight("");
+          layout(false);
+          menu();
+        },
+      });
+      picker.load(new Map(names.map(n => [n,n])), triples, axes ?? defaultAxes);
       function setAbsolute(value) {
         if (absolute === value) return;
         absolute = value;
@@ -1101,7 +1113,7 @@
       }
       function layout(animate = true) {
         // An index match must never shorten a causal, hierarchy or subject path.
-        const space = relationSpace(cur, triples, active);
+        const space = relationSpace(cur, triples, active, picker.projection);
         related = space.indexed;
         const strip = $("related");
         strip.hidden = !related.size;
@@ -1120,7 +1132,7 @@
         if (absolute) {
           selected = [...new Set(E.filter(e => e.i !== 3 && active[e.i] && (e.a === cur || e.b === cur))
             .map(e => e.a === cur ? e.b : e.a))];
-          world ??= absoluteSpace(names, triples);
+          world ??= absoluteSpace(names, triples, picker.projection);
           flight = null;
           dirty = true;
           return;
@@ -1177,7 +1189,7 @@
           for (let j = 0; j < count; j++)
             angles.push(-PI / 2 + ((j + (count % 2 ? 0 : 0.5)) * tau) / count);
         const oneToThree =
-          count === 4 &&
+          !picker.projection.custom && count === 4 &&
           selected.filter((n) => usable.some((e) => e.i === 1 && e.a === cur && e.b === n)).length ===
             3 &&
           selected.some((n) => usable.some((e) => e.i === 1 && e.a === n && e.b === cur));
@@ -1332,7 +1344,7 @@
         if (absolute) {
           const result = drawOverview(ctx, world, triples, {
             width: viewW, top: topY+20, bottom: botY-(sm ? 30 : 0),
-            yaw, pitch, zoom, selected:cur, hover:hot, enabled:active, colors:C, roles, label:n=>n
+            yaw, pitch, zoom, selected:cur, hover:hot, enabled:active, colors:C, ...picker.legend(), label:n=>n
           });
           rects = result.hits;
           bonds = result.lines.map(({a,b,edge:[from,to]}) => ({
@@ -2014,7 +2026,7 @@
         '<div style="color:' + C[i] + ';margin:6px 0">' + name +
         (i === 3 ? "（類似する項目を強調）" : "（" + roles[i].join("→") + "）") + "</div>"
       ).join("");
-      $("key").append("相対は選択項目を中心に表示します。絶対は全項目の重心が原点です。Xは因から果、Yは親から子、Zは主から客へ増えます。循環と往復は矢印で確認できます。");
+      $("key").append("「座標軸」で X・Y・Z の関係や両端の項目を選び、⇄ で向きを反転できます。相対は選択項目を中心に、絶対は全項目の重心を原点に表示します。線の色と矢印は元の関係を示します。");
       function syncFrame() {
         const app = $("app");
         if (!app.clientWidth || !app.clientHeight ||

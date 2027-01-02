@@ -63,3 +63,66 @@ test('an overview keeps every point fixed across selections and filters', () => 
   }
   assert.deepEqual(positions(0,[true,true,true,true]),positions(2,[false,true,false,false]));
 });
+
+const { axisProjection, defaultAxes, resolveAxes, separatePoints } =
+  new Function(source + '\nreturn {axisProjection,defaultAxes,resolveAxes,separatePoints};')();
+
+test('reordering and reversing axes transforms positions, preserving edge types and index highlights', () => {
+  const keys = new Map([['A',0],['B',1],['C',2],['D',3]]);
+  const ids = [...keys.values()];
+  const links = [[0,1,0],[0,2,1],[3,0,2],[0,3,3]];
+  const original = JSON.stringify(links);
+  const base = absoluteSpace(ids,links);
+  assert.deepEqual(absoluteSpace(ids,links,axisProjection(defaultAxes,keys,links)),base);
+  const view = axisProjection({x:'-parent_part_of',y:'subject_object',z:'cause'},keys,links);
+  const world = absoluteSpace(ids,links,view);
+  for (const [id,[x,y,z]] of base) assert.deepEqual(world.get(id),[-y,z,x]);
+  const local = relationSpace(0,links,[true,true,true,true],view);
+  assert.equal(local.points.get(1)[2],1);
+  assert.equal(local.points.get(2)[0],-1);
+  assert.equal(local.points.get(3)[1],-1);
+  assert.deepEqual([...local.indexed],[3]);
+  const angles = [0];
+  local.arrange([2],angles);
+  assert.equal(Math.cos(angles[0]),-1);
+  assert.equal(JSON.stringify(links),original);
+});
+
+test('node pairs use YAML keys, ignore index shortcuts and stay centered for disconnected components', () => {
+  const ids = new Map([['始点',0],['中間',1],['終点',2],['別',3],['孤立',4]]);
+  const links = [[1,0,1],[1,2,0],[2,1,2],[0,2,3],[3,0,3]];
+  const config = {x:['始点','終点'], y:['別','中間'], z:'index'};
+  function positions(edges, settings=config) {
+    return absoluteSpace([...ids.values()],edges,axisProjection(settings,ids,edges));
+  }
+  const world = positions(links);
+  const noIndex = positions(links.slice(0,3));
+  const reversed = positions(links,{...config,x:['終点','始点'],z:'-index'});
+  const swapped = positions(links.map(([a,b,k])=> k===3 ? [b,a,k] : [a,b,k]));
+  assert.deepEqual(world,swapped);
+  for (const [id,point] of world) {
+    assert.ok(point.every(Number.isFinite));
+    assert.deepEqual(point.slice(0,2),noIndex.get(id).slice(0,2));
+    assert.ok(Math.abs(point[0]+reversed.get(id)[0])<1e-9);
+    assert.ok(Math.abs(point[2]+reversed.get(id)[2])<1e-9);
+  }
+  for (let k=0;k<3;k++) assert.ok(Math.abs([...world.values()].reduce((s,p)=>s+p[k],0))<1e-9);
+  assert.ok(world.get(0)[0] < world.get(1)[0] && world.get(1)[0] < world.get(2)[0]);
+  assert.ok(world.get(3)[1] < world.get(4)[1] && world.get(4)[1] < world.get(1)[1]);
+  assert.equal(world.get(0)[2]-world.get(4)[2],2);
+});
+
+test('invalid axes cannot silently replace the current configuration', () => {
+  const ids = new Map([['a',0],['b',1]]);
+  for (const axes of [
+    null, {}, {...defaultAxes,w:'index'}, {...defaultAxes,x:'unknown'},
+    {...defaultAxes,x:'-subject_object'}, {...defaultAxes,x:['a','a']},
+    {...defaultAxes,x:['a','absent']}, {...defaultAxes,x:['a','b'],y:['b','a']},
+  ]) assert.throws(()=>resolveAxes(axes,ids));
+});
+
+test('equal distances get distinct hit targets without changing the reported coordinates', () => {
+  const points = new Map(Array.from({length:24},(_,i)=>[i,[150,200,0]]));
+  separatePoints(points,320,60,400);
+  assert.equal(new Set([...points.values()].map(p=>p.join(','))).size,points.size);
+});

@@ -23,7 +23,30 @@ def strings(values):
     return isinstance(values, list) and all(isinstance(v, str) for v in values)
 
 
+def validate_axes(axes, nodes):
+    """An axis is a relation (optionally reversed) or an ordered pair of node names."""
+    if not isinstance(axes, dict) or set(axes) != {"x", "y", "z"}:
+        raise DocumentError("Expected axes with x, y and z")
+    seen = set()
+    for axis, value in axes.items():
+        if isinstance(value, str) and value.removeprefix("-") in RELATIONS:
+            key = value.removeprefix("-")
+        elif (strings(value) and len(value) == 2 and value[0] != value[1]
+              and all(name in nodes for name in value)):
+            key = frozenset(value)
+        else:
+            raise DocumentError(f"Expected a relation or two distinct node names in axes.{axis}")
+        if key in seen:
+            raise DocumentError(f"Duplicate coordinate axis in axes.{axis}")
+        seen.add(key)
+
+
 def load_graph(doc, *, include_evidence=False):
+    nodes, edges, pins, _ = load_map_data(doc, include_evidence=include_evidence)
+    return nodes, edges, pins
+
+
+def load_map_data(doc, *, include_evidence=False):
     if doc.format != "yaml":
         raise DocumentError("Expected a StructDoc graph YAML file")
     # Workspace.load has already rejected duplicate keys and aliases.
@@ -41,6 +64,10 @@ def load_graph(doc, *, include_evidence=False):
         raise DocumentError("Invalid graph pins")
     edges = []
     legacy = data["schema"] == "structdoc.graph/v1"
+    axes = None
+    if not legacy and "axes" in data:
+        axes = data["axes"]
+        validate_axes(axes, nodes)
     pairs = set()
     for name, row in nodes.items():
         if (not isinstance(name, str) or not ID.fullmatch(name) or
@@ -101,7 +128,7 @@ def load_graph(doc, *, include_evidence=False):
         edge = index.pop(key)
         if include_evidence:
             edge["evidence"] = {"sources": sources, "note": note}
-    return nodes, edges, pins
+    return nodes, edges, pins, axes
 
 
 def neighborhood(doc, node, depth=1, family="all", max_nodes=12, max_chars=320):
@@ -146,14 +173,18 @@ def neighborhood(doc, node, depth=1, family="all", max_nodes=12, max_chars=320):
 
 
 def render_map(doc, node=None):
-    nodes, edges, pins = load_graph(doc, include_evidence=True)
+    nodes, edges, pins, axes = load_map_data(doc, include_evidence=True)
     if node is not None and (not isinstance(node, str) or node not in nodes):
         raise DocumentError("Unknown graph node")
     source = {n: yaml.safe_dump(row, allow_unicode=True, sort_keys=False)
               for n, row in nodes.items()}
     payload = {"nodes": nodes, "edges": edges, "source": source,
-               "pins": pins or [next(iter(nodes))], "focus": node}
+               "pins": pins or [next(iter(nodes))], "focus": node, "axes": axes}
     template = files("structdoc").joinpath("map.html").read_text(encoding="utf-8")
     safe_json = json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c")
-    script = files("structdoc").joinpath("relations.js").read_text(encoding="utf-8")
-    return template.replace("__RELATIONS__", script).replace("__MAP_DATA__", safe_json)
+    assets = files("structdoc")
+    script = "\n".join(assets.joinpath(name).read_text(encoding="utf-8")
+                       for name in ("relations.js", "axes.js"))
+    styles = assets.joinpath("axes.css").read_text(encoding="utf-8")
+    return (template.replace("__AXES_CSS__", styles).replace("__RELATIONS__", script)
+            .replace("__MAP_DATA__", safe_json))
