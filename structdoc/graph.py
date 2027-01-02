@@ -8,7 +8,7 @@ import yaml
 
 from .core import DocumentError
 
-# Each map dimension has one storage key. Index links are undirected.
+# Built-ins retain their existing storage directions and CLI family names.
 FAMILIES = {
     "causal": ("cause",),
     "hierarchy": ("parent_part_of",),
@@ -16,6 +16,8 @@ FAMILIES = {
     "index": ("index",),
 }
 RELATIONS = {key: family for family, keys in FAMILIES.items() for key in keys}
+RESERVED_RELATIONS = {*RELATIONS, *FAMILIES, "all", "pair", "summary", "sources",
+                      "__proto__", "prototype", "constructor"}
 ID = re.compile(r"[\w一-龥々ぁ-んァ-ヶー][\w .・()（）/+ー々-]{0,47}")
 
 
@@ -23,13 +25,43 @@ def strings(values):
     return isinstance(values, list) and all(isinstance(v, str) for v in values)
 
 
-def validate_axes(axes, nodes):
+def validate_relations(definitions):
+    """Validate file-local binary relations without extending the global registry."""
+    if not isinstance(definitions, dict):
+        raise DocumentError("Expected a relations mapping")
+
+    def text(value, limit):
+        return (isinstance(value, str) and 0 < len(value) <= limit
+                and value == value.strip() and value.isprintable())
+
+    for key, fields in definitions.items():
+        if (not isinstance(key, str) or key in RESERVED_RELATIONS
+                or not re.fullmatch(r"[\w-]{1,48}", key)
+                or not (key[0].isalpha() or key[0] == "_")):
+            raise DocumentError(f"Invalid or reserved relation key: {key}")
+        if not isinstance(fields, dict) or set(fields) - {"label", "symbol", "roles", "directed"}:
+            raise DocumentError(f"Invalid fields in relations.{key}")
+        if not text(fields.get("label", key), 48) or not text(fields.get("symbol", "→"), 12):
+            raise DocumentError(f"Invalid label or symbol in relations.{key}")
+        directed = fields.get("directed", True)
+        roles = fields.get("roles")
+        if type(directed) is not bool:
+            raise DocumentError(f"Expected a boolean in relations.{key}.directed")
+        if directed:
+            if not strings(roles) or len(roles) != 2 or not all(text(role, 24) for role in roles):
+                raise DocumentError(f"Expected two roles in relations.{key}")
+        elif "roles" in fields:
+            raise DocumentError(f"Undirected relations.{key} cannot have ordered roles")
+
+
+def validate_axes(axes, nodes, definitions=()):
     """An axis is a relation (optionally reversed) or an ordered pair of node names."""
     if not isinstance(axes, dict) or set(axes) != {"x", "y", "z"}:
         raise DocumentError("Expected axes with x, y and z")
+    allowed = RELATIONS.keys() | set(definitions)
     seen = set()
     for axis, value in axes.items():
-        if isinstance(value, str) and value.removeprefix("-") in RELATIONS:
+        if isinstance(value, str) and value.removeprefix("-") in allowed:
             key = value.removeprefix("-")
         elif (strings(value) and len(value) == 2 and value[0] != value[1]
               and all(name in nodes for name in value)):
@@ -47,6 +79,10 @@ def load_graph(doc, *, include_evidence=False):
 
 
 def load_map_data(doc, *, include_evidence=False):
+    return parse_graph(doc, include_evidence=include_evidence)[:4]
+
+
+def parse_graph(doc, *, include_evidence=False):
     if doc.format != "yaml":
         raise DocumentError("Expected a StructDoc graph YAML file")
     # Workspace.load has already rejected duplicate keys and aliases.
@@ -64,10 +100,13 @@ def load_map_data(doc, *, include_evidence=False):
         raise DocumentError("Invalid graph pins")
     edges = []
     legacy = data["schema"] == "structdoc.graph/v1"
+    definitions = {} if legacy else data.get("relations", {})
+    validate_relations(definitions)
+    undirected = {"index"} | {key for key, spec in definitions.items() if not spec.get("directed", True)}
     axes = None
     if not legacy and "axes" in data:
         axes = data["axes"]
-        validate_axes(axes, nodes)
+        validate_axes(axes, nodes, definitions)
     pairs = set()
     for name, row in nodes.items():
         if (not isinstance(name, str) or not ID.fullmatch(name) or
@@ -88,8 +127,9 @@ def load_map_data(doc, *, include_evidence=False):
                     continue
                 key = {"condition_support": "cause", "condition_object": "subject_object",
                        "parent_theme": "index"}.get(key, key)
-            if key not in RELATIONS or not strings(values) or len(values) != len(set(values)):
-                raise DocumentError(f"Invalid relation in {name}")
+            if ((key not in RELATIONS and key not in definitions)
+                    or not strings(values) or len(values) != len(set(values))):
+                raise DocumentError(f"Invalid relation in {name}.{key}")
             for raw in values:
                 other = raw[2:-2]
                 if raw != f"[[{other}]]" or other not in nodes:
@@ -97,14 +137,17 @@ def load_map_data(doc, *, include_evidence=False):
                 if name == other:
                     raise DocumentError(f"Self link in {name}.{key}")
                 a, b = (other, name) if key in ("cause", "parent_part_of") else (name, other)
-                if key == "index":
-                    pair = frozenset((a, b))
+                edge = {"from": a, "type": key, "to": b}
+                if key in undirected:
+                    pair = (key, frozenset((a, b)))
                     if pair in pairs:
-                        raise DocumentError("Duplicate index pair")
+                        raise DocumentError(f"Duplicate {key} pair")
                     pairs.add(pair)
-                edges.append({"from": a, "type": key, "to": b})
+                    if key != "index":
+                        edge["directed"] = False
+                edges.append(edge)
     # Cycles across distinct nodes are valid. All traversals track visited nodes.
-    # Evidence belongs to a directed, typed edge, never to the pair alone.
+    # Evidence uses the stored order even when the relation is symmetric.
     records = data.get("evidence", [])
     if not isinstance(records, list):
         raise DocumentError("Expected an evidence list")
@@ -128,21 +171,23 @@ def load_map_data(doc, *, include_evidence=False):
         edge = index.pop(key)
         if include_evidence:
             edge["evidence"] = {"sources": sources, "note": note}
-    return nodes, edges, pins, axes
+    return nodes, edges, pins, axes, definitions
 
 
 def neighborhood(doc, node, depth=1, family="all", max_nodes=12, max_chars=320):
-    if not isinstance(node, str) or family not in ("all", *FAMILIES):
+    if not isinstance(node, str) or not isinstance(family, str):
         raise DocumentError("Invalid node or relation family")
     for value, low, high in [(depth, 0, 3), (max_nodes, 1, 64), (max_chars, 0, 2000)]:
         if type(value) is not int or not low <= value <= high:
             raise DocumentError(f"Expected an integer in {low}..{high}")
-    nodes, edges, _ = load_graph(doc)
+    nodes, edges, _, _, definitions = parse_graph(doc)
+    if family != "all" and family not in FAMILIES and family not in definitions:
+        raise DocumentError("Invalid node or relation family")
     if node not in nodes:
         raise DocumentError("Unknown graph node")
     graph = {n: [] for n in nodes}
     for edge in edges:
-        if family == "all" or RELATIONS[edge["type"]] == family:
+        if family == "all" or RELATIONS.get(edge["type"], edge["type"]) == family:
             for n in (edge["from"], edge["to"]):
                 graph[n].append(edge)
     queue = deque([node])
@@ -173,13 +218,14 @@ def neighborhood(doc, node, depth=1, family="all", max_nodes=12, max_chars=320):
 
 
 def render_map(doc, node=None):
-    nodes, edges, pins, axes = load_map_data(doc, include_evidence=True)
+    nodes, edges, pins, axes, definitions = parse_graph(doc, include_evidence=True)
     if node is not None and (not isinstance(node, str) or node not in nodes):
         raise DocumentError("Unknown graph node")
     source = {n: yaml.safe_dump(row, allow_unicode=True, sort_keys=False)
               for n, row in nodes.items()}
     payload = {"nodes": nodes, "edges": edges, "source": source,
-               "pins": pins or [next(iter(nodes))], "focus": node, "axes": axes}
+               "pins": pins or [next(iter(nodes))], "focus": node, "axes": axes,
+               "relations": definitions}
     template = files("structdoc").joinpath("map.html").read_text(encoding="utf-8")
     safe_json = json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c")
     assets = files("structdoc")

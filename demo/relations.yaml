@@ -1,8 +1,77 @@
 # 関係と論理記号の凡例。NenMap では「関係の凡例」から各項目をたどれる。
 # このファイルの parent_part_of は目次、index は比較して読む項目を示す。
-# 実際の出来事を結ぶ例は eclipse.yaml を参照。
+# 使いたい定義を自分の文書の relations にコピーする。実例は lunar-cycle.yaml。
 schema: structdoc.graph/v2
 pins: [関係の凡例, 自然哲学, 論理学]
+relations:
+  # A の下に B を書くと、左の役割が A、右の役割が B になる。
+  含意: {symbol: '→', roles: [前件, 後件]}
+  依存: {roles: [依存するもの, 支える条件]}
+  類似: {directed: false}
+  時間的先行: {symbol: '<', roles: [先, 後]}
+  質料因: {roles: [材料, もの]}
+  形相因: {roles: [形や構造, もの]}
+  作用因: {roles: [変化の起点, 生成物]}
+  目的因: {roles: [行為やもの, 目的]}
+  部分と全体: {roles: [部分, 全体]}
+  実体と属性: {roles: [担い手, 性質]}
+  可能態と現実態: {roles: [可能態, 現実態]}
+  状態変化: {roles: [変化前, 変化後]}
+  促進: {roles: [促すもの, 現象]}
+  抑制: {roles: [抑えるもの, 現象]}
+  相互作用: {directed: false}
+  同時: {directed: false}
+  重なり: {directed: false}
+  # 数値・単位・観測時刻は summary または evidence の note に記す。
+  距離: {symbol: 'd', directed: false}
+  未満: {symbol: '<', roles: [小さい量, 大きい量]}
+  以下: {symbol: '≤', roles: [比較する量, 上限]}
+  相関: {directed: false}
+  比例: {symbol: '∝', directed: false}
+  反比例: {directed: false}
+  近似: {symbol: '≈', directed: false}
+  # 命題同士を結ぶ場合は、各項目が表す命題と変数をそろえる。
+  十分条件: {roles: [十分条件, 帰結]}
+  必要条件: {roles: [成立させたい事柄, 必要条件]}
+  連言: {symbol: '∧', directed: false}
+  選言: {symbol: '∨', directed: false}
+  排他的論理和: {symbol: '⊕', directed: false}
+  否定論理積: {symbol: '↑', directed: false}
+  否定論理和: {symbol: '↓', directed: false}
+  双条件: {symbol: '↔', directed: false}
+  論理的同値: {symbol: '≡', directed: false}
+  矛盾: {directed: false}
+  両立: {directed: false}
+  # 一つの式に作用する操作は、もとの式と操作後の式を別の項目にする。
+  否定: {symbol: '¬', roles: [もとの命題, 否定した命題]}
+  可能: {symbol: '◇', roles: [もとの命題, 可能性を述べる命題]}
+  必然: {symbol: '□', roles: [もとの命題, 必然性を述べる命題]}
+  逆: {roles: [もとの含意, 逆]}
+  裏: {roles: [もとの含意, 裏]}
+  対偶: {roles: [もとの含意, 対偶]}
+  定義: {symbol: '≔', roles: [定義されるもの, 定義する式]}
+  前提と結論: {symbol: '∴', roles: [前提の組, 結論]}
+  導出可能性: {symbol: '⊢', roles: [前提の組, 結論]}
+  意味論的帰結: {symbol: '⊨', roles: [前提の組, 結論]}
+  述語: {symbol: 'G(x,y)', roles: [第1引数, 第2引数]}
+  全称量化: {symbol: '∀', roles: [量化前の式, 全称命題]}
+  存在量化: {symbol: '∃', roles: [量化前の式, 存在命題]}
+  唯一存在: {symbol: '∃!', roles: [量化前の式, 唯一性を含む存在命題]}
+  同一: {symbol: '=', directed: false}
+  相違: {symbol: '≠', directed: false}
+  所属: {symbol: '∈', roles: [要素, 集合]}
+  非所属: {symbol: '∉', roles: [属さない対象, 集合]}
+  包含: {symbol: '⊆', roles: [部分集合, 上位集合]}
+  真包含: {symbol: '⊊', roles: [真部分集合, 上位集合]}
+  和集合: {symbol: '∪', directed: false}
+  共通部分: {symbol: '∩', directed: false}
+  差集合: {symbol: '∖', roles: [もとの集合, 除く集合]}
+  補集合: {symbol: 'ᶜ', roles: [もとの集合, 補集合]}
+  直積: {symbol: '×', roles: [第1成分の集合, 第2成分の集合]}
+  互いに素: {directed: false}
+  同値関係: {symbol: '∼', directed: false}
+  逆関係: {symbol: '⁻¹', directed: false}
+  関係の合成: {symbol: '∘', roles: [先にたどる関係, 次にたどる関係]}
 # X は二つの見出しへの近さ、Y は目次の親子、Z は比較先の数。
 axes:
   x: [自然哲学, 論理学]
@@ -14,7 +83,7 @@ nodes:
 
   # どの項目に何を書くか
   YAMLの書き方:
-    summary: '標準版のボタンは ━━ 因果、┄┄ 親子、···· 主客、◆ 索引。リンクは関係キーの配列に、式は summary に引用符で囲んで書く。NenMap は式の真偽を判定しない。'
+    summary: '基本の4種類に加えて relations に定義したキーで項目を結べる。「座標軸」で含意・依存・類似を選んでみよう。式の意味や条件は summary に記す。NenMap は式の真偽を判定しない。'
     parent_part_of: ['[[関係の凡例]]']
   因果:
     summary: "A ━━→ B。A が原因、B が結果。B に cause: ['[[A]]'] と書く。例は地球による遮光と月食。A だけで必ず B が起こるとまでは言えない。"
@@ -145,13 +214,19 @@ nodes:
     index: ['[[否定論理積]]', '[[否定論理和]]']
   連言:
     summary: 'P ∧ Q（論理積、AND）。両方が真。P ∧ Q ∧ R なら三つすべてが真。例は「食の始まりを記録した」かつ「食の終わりを記録した」。'
+    否定: ['[[否定論理積]]']
+    含意: ['[[選言]]']
+    類似: ['[[共通部分]]']
     parent_part_of: ['[[命題の結合]]']
   選言:
     summary: 'P ∨ Q（論理和、OR）。少なくとも一方が真。P と Q がともに真の場合も含む。'
+    否定: ['[[否定論理和]]']
+    類似: ['[[和集合]]']
     parent_part_of: ['[[命題の結合]]']
     index: ['[[排他的論理和]]']
   排他的論理和:
     summary: 'P ⊕ Q（XOR）。二つのうちちょうど一方が真。(P ∨ Q) ∧ ¬(P ∧ Q) と同値。三つ以上の命題を ⊕ で結ぶと、真の個数が奇数のときに真。'
+    含意: ['[[選言]]', '[[否定論理積]]']
     parent_part_of: ['[[命題の結合]]']
     index: ['[[唯一存在]]']
   否定論理積:
@@ -159,6 +234,7 @@ nodes:
     parent_part_of: ['[[命題の結合]]']
   否定論理和:
     summary: 'P ↓ Q（NOR）は ¬(P ∨ Q)。両方が偽。どちらも満たさないときに真になる。'
+    含意: ['[[否定論理積]]']
     parent_part_of: ['[[命題の結合]]']
   含意:
     summary: 'P → Q。前件 P が真なら後件 Q が真。古典論理の実質含意は、P が真で Q が偽のときだけ偽。原因や時間の順序は指定しない。'
@@ -166,6 +242,7 @@ nodes:
     index: ['[[十分条件]]', '[[必要条件]]', '[[逆と裏と対偶]]', '[[意味論的帰結]]']
   双条件:
     summary: 'P ↔ Q（必要十分条件）。P → Q と Q → P がともに成立する。P と Q の真理値が同じときに真。例は整数 n について「n が偶数」と「n が 2 で割り切れる」。'
+    含意: ['[[含意]]']
     parent_part_of: ['[[命題の結合]]']
     index: ['[[論理的同値]]']
   可能と必然:
@@ -185,6 +262,7 @@ nodes:
     parent_part_of: ['[[条件と推論]]']
   逆と裏と対偶:
     summary: 'P → Q の逆は Q → P、裏は ¬P → ¬Q、対偶は ¬Q → ¬P。元の式と対偶は古典論理で同値。逆や裏は元の式だけからは導けない。'
+    依存: ['[[含意]]', '[[否定]]']
     parent_part_of: ['[[条件と推論]]']
   前提と結論:
     summary: 'P, P → Q ∴ Q。P と「P ならば Q」を前提に Q を結論する（前件肯定）。∴ は「ゆえに」、∵ は「なぜなら」。記号だけで推論の正しさは保証されない。'
@@ -224,6 +302,7 @@ nodes:
     index: ['[[全称量化]]']
   唯一存在:
     summary: '∃!x F(x)。F を満たす x がちょうど一つある。例は整数を範囲とした ∃!x (x + 1 = 3)。'
+    含意: ['[[存在量化]]']
     parent_part_of: ['[[述語と量化]]']
   量化の順序:
     summary: '∀x ∃y G(x, y) は x ごとに y を選べる。∃y ∀x G(x, y) はすべての x に共通の y がある。整数で G(x, y) を x < y とすると前者は真、後者は偽。'
@@ -279,6 +358,7 @@ nodes:
     parent_part_of: ['[[関係の性質と操作]]']
   非対称性:
     summary: 'x r y なら ¬(y r x)。例は <。同じ対象についても x r x は成り立たない。'
+    含意: ['[[反対称性]]']
     parent_part_of: ['[[関係の性質と操作]]']
     index: ['[[反対称性]]']
   推移性:
@@ -287,6 +367,7 @@ nodes:
     index: ['[[包含]]']
   同値関係:
     summary: 'x ∼ y。反射性・対称性・推移性をすべてもつ関係。例は整数どうしの「偶奇が同じ」。どの基準で同じとみなすかを指定する。'
+    含意: ['[[反射性]]', '[[対称性]]', '[[推移性]]']
     parent_part_of: ['[[関係の性質と操作]]']
     index: ['[[反射性]]', '[[対称性]]', '[[推移性]]']
   逆関係:
@@ -295,5 +376,6 @@ nodes:
     index: ['[[対称性]]']
   関係の合成:
     summary: 'x (s ∘ r) z は ∃y (x r y ∧ y s z)。まず r、次に s をたどる。例は「親である」を二回たどって「祖父母である」を得ること。'
+    依存: ['[[存在量化]]', '[[連言]]']
     parent_part_of: ['[[関係の性質と操作]]']
     index: ['[[推移性]]']

@@ -16,7 +16,7 @@
     "Buscar término|Idioma|Volver|Inicio|Conexiones directas|Fuentes|Siguiente nivel|Configuración|Relaciones|Restablecer ejemplo|Guardar YAML|Diagrama actualizado|Revisa los datos|Línea|Último diagrama válido|Enlace sin destino|Clave duplicada|Revisa la sangría y los signos|No se admiten anclas ni alias|Límite|elementos|Entrada|Selección|Copiar|Copiado|Selecciona y copia el texto|Sin resultados|Ampliar|Cerrar|Grupo|Solicitud|Revisión|Responsable|Asignar responsable|Revisar antes de enviar|Usa un solo documento|Revisa nombres, resúmenes y enlaces|Explorar|Configuración|Centrar en este elemento|Anterior|Siguiente",
     "Buscar termo|Idioma|Voltar|Início|Conexões diretas|Fontes|Próximo nível|Configuração|Relações|Restaurar exemplo|Salvar YAML|Diagrama atualizado|Verifique a entrada|Linha|Último diagrama válido|Link sem destino|Chave duplicada|Verifique o recuo e a pontuação|Âncoras e aliases não são aceitos|Limite|itens|Entrada|Seleção|Copiar|Copiado|Selecione e copie o texto|Sem resultados|Ampliar|Fechar|Grupo|Pedido|Revisão|Responsável|Definir responsável|Revisar antes de enviar|Use apenas um documento|Verifique nomes, resumos e links|Explorar|Configuração|Centralizar neste item|Anterior|Próximo",
   ][idx].split("|");
-  const kinds = axisRelations;
+  let styles, kinds, colours, usedKinds;
   const labels = [
     "因果|親子|主客|索引|因|果|親|子|主|客",
     "Causality|Hierarchy|Subject & object|Index|Cause|Effect|Parent|Child|Subject|Object",
@@ -25,7 +25,7 @@
     "Causalidad|Jerarquía|Sujeto y objeto|Índice|Causa|Efecto|Padre|Hijo|Sujeto|Objeto",
     "Causalidade|Hierarquia|Sujeito e objeto|Índice|Causa|Efeito|Pai|Filho|Sujeito|Objeto",
   ][idx].split("|");
-  const roles = kind => labels.slice(4 + kind * 2, 6 + kind * 2);
+  const roles = kind => styles.roles[kind];
   const el = (tag, p, txt, cls) => {
     const x = document.createElement(tag);
     if (cls) x.className = "km-" + cls;
@@ -46,8 +46,8 @@
           .join("") + "…"
       : s;
   const getType = k => kinds.indexOf(k);
-  const label = k => labels[getType(k)];
-  const col = (k) => "var(--c" + getType(k) + ")";
+  const label = k => styles.names[getType(k)];
+  const col = k => colours[getType(k)];
   let rows = [],
     edges = [],
     cur = 0,
@@ -143,12 +143,20 @@
     };
     setNav();
   } else {
+    const [precedence, earlier, later] = [
+      "時間的先行|先|後", "Precedence|Earlier|Later", "시간적 선행|이전|이후",
+      "時間先後|先|後", "Precedencia|Antes|Después", "Precedência|Antes|Depois",
+    ][idx].split("|");
     inputs = [
       "system:\n  database:\n    host: localhost\n    port: 5432\n  auth:\n    enabled: true\n    methods: [email, code]\n",
       `schema: structdoc.graph/v2
+relations:
+  precedes: {label: ${precedence}, symbol: '<', roles: [${earlier}, ${later}]}
+axes: {x: precedes, y: parent_part_of, z: subject_object}
 nodes:
   ${t[30]}:
     summary: ${t[34]}
+    precedes: ['[[${t[31]}]]']
     subject_object: ['[[${t[31]}]]']
   ${t[31]}:
     summary: ${t[34]}
@@ -282,18 +290,21 @@ nodes:
   const limit = (x, l, u) => Math.max(l, Math.min(u, x)),
     mix = (a, b, t) => a + (b - a) * t,
     pi = Math.PI;
-  const colours = ["#ffb866", "#6fc2ff", "#52e4c0", "#dfb1ff"];
   const picker = createAxisPicker({
-    button: axisButton, container: mount, labels, colors: colours, language: idx,
+    button: axisButton, container: mount, language: idx,
     title: id => terms ? rows[id][variant] : rows[id].path?.join(" / ") || title(id),
     onApply() {
       world = null;
       draw();
     },
   });
-  function loadAxes(ids, settings, preserve, exportable) {
+  function loadAxes(ids, catalog, settings, preserve, exportable) {
+    styles = relationStyles(catalog, labels, ["#ffb866", "#6fc2ff", "#52e4c0", "#dfb1ff"], true);
+    kinds = catalog.keys;
+    colours = styles.colors;
     triples = edges.map(([a,b,k]) => [a,b,getType(k)]);
-    picker.load(ids, triples, settings, preserve, exportable);
+    usedKinds = filterKinds(triples.map(e => e[2]));
+    picker.load(ids, triples, styles, settings, preserve, exportable);
     world = null;
   }
   const clamps = (v, lim) => limit(v, -lim, lim);
@@ -422,7 +433,8 @@ nodes:
         let r = el(
           "span",
           b,
-          (k === "index" ? label(k) :
+          (styles.catalog.undirected.has(getType(k)) ? label(k) :
+            (getType(k) >= 4 ? label(k) + " " : "") +
             (a === cur ? "→ " : "← ") + roles(getType(k))[a === cur ? 1 : 0]) + " · ",
         );
         r.style.color = col(k);
@@ -432,7 +444,8 @@ nodes:
         const proof = window.TbiTerms.evidence?.[[from, to, kind].join(":")];
         if (!proof) continue;
         const box = el("details", rel, null, "evidence");
-        el("summary", box, title(from) + " → " + title(to) + " · " + label(kind) + " · " + t[5]);
+        const joiner = styles.catalog.undirected.has(getType(kind)) ? " ― " : " → ";
+        el("summary", box, title(from) + joiner + title(to) + " · " + label(kind) + " · " + t[5]);
         if (proof.note) el("p", box, proof.note).lang = "ja";
         addSources(box, proof.sources);
       }
@@ -564,14 +577,16 @@ nodes:
     pages.replaceChildren();
     if (terms || !rows[0].path) {
       for (let i = 0; i < kinds.length; i++) {
+        if (!usedKinds.has(i)) continue;
         const b = btn(legend, "", () => {
           active = active === i ? -1 : i;
           page = 0;
           draw();
         });
         b.style.setProperty("--accent", colours[i]);
-        el("i", b, null, "line" + i);
-        el("span", b, labels[i]);
+        if (i < 4) el("i", b, null, "line" + i);
+        else el("span", b, styles.marks[i]).style.color = colours[i];
+        el("span", b, styles.names[i]);
         b.setAttribute("aria-pressed", String(active === i));
         b.classList.toggle("km-muted", active >= 0 && active !== i);
       }
@@ -1237,7 +1252,8 @@ nodes:
     if (kind === 2) ctx.setLineDash([1, 5]);
     stroke(x, y, X, Y, color, hot ? 2.3 : 1.55);
     ctx.setLineDash([]);
-    if (d > 24) {
+    const directed = !styles.catalog.undirected.has(kind);
+    if (directed && d > 24) {
       const m = (x + X) / 2,
         n = (y + Y) / 2;
       ctx.beginPath();
@@ -1252,7 +1268,7 @@ nodes:
       ctx.fillStyle = color;
       ctx.fill();
     }
-    if (!paused && d > 28) {
+    if (directed && !paused && d > 28) {
       const f = (progress * 0.000245 + ((edge.a * 3 + edge.b * 7) % 17) / 17) % 1;
       const S = x + u * d * f,
         T = y + v * d * f;
@@ -1267,7 +1283,7 @@ nodes:
     }
     ctx.globalAlpha = 1;
     if (d < 35 || alpha < 0.5) return;
-    const marks = off === 0 ? roles(kind) : [roles(kind)[0], ""];
+    const marks = off === 0 && directed ? roles(kind) : [roles(kind)[0], ""];
     marks.forEach((text, i) => {
       if (!text) return;
       const z = Math.min(d * 0.29, 21);
@@ -1679,7 +1695,7 @@ nodes:
       }
       inspect(doc.contents, 0);
       const data = doc.toJS({ mapAsMap: true, maxAliasCount: 0 });
-      let initial = 0, settings = defaultAxes;
+      let initial = 0, settings = defaultAxes, catalog = builtinCatalog;
       if (data instanceof Map && (data.get("schema") === "structdoc.graph/v2" || mode === 1)) {
         const nodes = data.get("nodes"),
           strings = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
@@ -1702,17 +1718,23 @@ nodes:
         }
         const pins = data.has("pins") ? data.get("pins") : [];
         if (!strings(pins) || pins.some((n) => !ids.has(n))) fail(15);
+        if (data.has("relations")) {
+          try { catalog = relationCatalog(data.get("relations")); }
+          catch { fail(36, " · relations"); }
+        }
         if (data.has("axes")) {
           if (!(data.get("axes") instanceof Map)) fail(36, " · axes");
           settings = Object.fromEntries(data.get("axes"));
-          try { resolveAxes(settings, ids); }
+          try { resolveAxes(settings, ids, catalog); }
           catch { fail(36, " · axes"); }
         }
         initial = ids.get(pins[0]) ?? 0;
+        const pairs = new Set();
         for (const [name, node] of nodes)
           for (const [k, values] of node) {
             if (["summary", "sources"].includes(k)) continue;
-            if (!kinds.includes(k) || !strings(values) || values.length !== new Set(values).size)
+            const kind = catalog.keys.indexOf(k);
+            if (kind < 0 || !strings(values) || values.length !== new Set(values).size)
               fail(36);
             for (const v of values) {
               const target = v.slice(2, -2);
@@ -1720,6 +1742,11 @@ nodes:
               const a = ids.get(name),
                 b = ids.get(target);
               if (a === b) fail(36);
+              if (catalog.undirected.has(kind)) {
+                const pair = [kind, Math.min(a,b), Math.max(a,b)].join(":");
+                if (pairs.has(pair)) fail(36, " · " + k);
+                pairs.add(pair);
+              }
               links.push(k === "cause" || k === "parent_part_of" ? [b, a, k] : [a, b, k]);
             }
           }
@@ -1753,7 +1780,7 @@ nodes:
       draftVersion++;
       rows = next;
       edges = links;
-      loadAxes(new Map(rows.map((row,i) => [key(row),i])), settings, !reset, !rows[0].path);
+      loadAxes(new Map(rows.map((row,i) => [key(row),i])), catalog, settings, !reset, !rows[0].path);
       home = initial;
       history = [];
       status.classList.remove("km-bad");
@@ -1767,7 +1794,8 @@ nodes:
     }
   }
   if (terms) {
-    loadAxes(new Map(rows.map((row,i) => [row[0],i])), window.TbiTerms.axes ?? defaultAxes, false, true);
+    loadAxes(new Map(rows.map((row,i) => [row[0],i])), relationCatalog(window.TbiTerms.relations),
+      window.TbiTerms.axes ?? defaultAxes, false, true);
     draw();
   } else apply(true);
   document.fonts?.ready.then(() => {

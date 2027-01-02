@@ -3,7 +3,8 @@ import tempfile
 import unittest
 
 from structdoc import DocumentError, Workspace
-from structdoc.graph import load_map_data, render_map
+from structdoc.core import Document
+from structdoc.graph import load_map_data, parse_graph, render_map
 
 
 class TestGraph(unittest.TestCase):
@@ -14,6 +15,60 @@ class TestGraph(unittest.TestCase):
         related = self.w.graph("relations.yaml", "因果", family="index")
         self.assertTrue({"時間的先行", "相関", "含意"}.issubset(related["distance"]))
         self.assertFalse(related["truncated"])
+        definitions = parse_graph(self.w.load("relations.yaml"))[4]
+        self.assertTrue({"質料因", "依存", "含意", "類似", "所属"}.issubset(definitions))
+        negative = self.w.graph("relations.yaml", "連言", family="否定")
+        self.assertEqual(negative["edges"], [{"from": "連言", "type": "否定", "to": "否定論理積"}])
+
+    def test_file_local_relations_as_axes_and_families(self):
+        doc = self.w.load("lunar-cycle.yaml")
+        _, edges, _, axes, definitions = parse_graph(doc, include_evidence=True)
+        self.assertEqual(axes, {"x": "時間的先行", "y": "含意", "z": "類似"})
+        self.assertEqual(definitions["含意"]["roles"], ["前件", "後件"])
+        self.assertEqual({e["type"] for e in edges}, set(axes.values()))
+        self.assertTrue(any(e["type"] == "含意" and "evidence" in e for e in edges))
+        result = self.w.graph("lunar-cycle.yaml", "月食", family="含意")
+        self.assertCountEqual(result["edges"], [
+            {"from": "皆既月食", "type": "含意", "to": "月食"},
+            {"from": "月食", "type": "含意", "to": "満月の頃"},
+        ])
+        for name in ["月食", "日食"]:
+            self.assertEqual(self.w.graph("lunar-cycle.yaml", name, family="類似")["edges"], [
+                {"from": "月食", "type": "類似", "to": "日食", "directed": False},
+            ])
+        with self.assertRaisesRegex(DocumentError, "family"):
+            self.w.graph("eclipse.yaml", "月食", family="含意")
+
+    def test_parallel_relations_and_safe_display_labels(self):
+        source = """schema: structdoc.graph/v2
+relations:
+  pre: {label: '</script><b>', symbol: '<', roles: [先, 後]}
+  near: {directed: false}
+axes: {x: -pre, y: near, z: index}
+nodes:
+  A: {summary: a, pre: ['[[B]]'], near: ['[[B]]'], index: ['[[B]]']}
+  B: {summary: b, pre: ['[[A]]']}
+"""
+        doc = Document(Path("links.yaml"), source.encode())
+        _, edges, _, axes = load_map_data(doc)
+        self.assertEqual(axes["x"], "-pre")
+        self.assertEqual([e["type"] for e in edges], ["pre", "near", "index", "pre"])
+        html = render_map(doc)
+        self.assertNotIn("</script><b>", html)
+        self.assertIn(r'\u003c/script>\u003cb>', html)
+        for bad in ("near: ['[[A]]']", "pre: ['[[B]]']", "pre: ['[[C]]']", "typo: []"):
+            with self.subTest(bad=bad), self.assertRaises(DocumentError):
+                parse_graph(Document(Path("links.yaml"), source.replace("pre: ['[[A]]']", bad).encode()))
+
+    def test_invalid_relation_declarations(self):
+        for fields in ("null", "[]", "{cause: {directed: false}}", "{all: {directed: false}}",
+                       "{__proto__: {directed: false}}", "{summary: {directed: false}}",
+                       "{-pre: {roles: [a, b]}}", "{pre: {}}", "{pre: {roles: [a]}}",
+                       "{pre: {roles: [a, b], directed: false}}", "{pre: {directed: 'false'}}",
+                       "{pre: {directed: false, other: 1}}", "{pre: {directed: false, symbol: ''}}"):
+            source = f"schema: structdoc.graph/v2\nrelations: {fields}\nnodes: {{A: {{summary: a}}}}"
+            with self.subTest(fields=fields), self.assertRaises(DocumentError):
+                parse_graph(Document(Path("links.yaml"), source.encode()))
 
     def test_eclipse_example(self):
         result = self.w.graph("eclipse.yaml", "月食")
