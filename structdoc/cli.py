@@ -59,19 +59,36 @@ def main(argv=None):
         content=p.add_mutually_exclusive_group(required=True)
         content.add_argument("--content")
         content.add_argument("--content-file",help="UTF-8 file, or - for stdin")
-    from .memory import FACULTIES
+    from .ledger import FACULTIES, PROFILES
     for command in ("memory-cycle", "memory-map"):
         p=sub.add_parser(command, help="Compute recursive memory state" if command == "memory-cycle" else "Render a derived NenMap")
         p.add_argument("file")
         p.add_argument("--scope")
         p.add_argument("--limit", type=int, default=64)
-    p=sub.add_parser("memory-recall", help="Retrieve only applicable verified memories and governance")
+        if command == "memory-cycle":
+            p.add_argument("--brief", action="store_true", help="Return counts and one next action only")
+    for command in ("memory-index", "memory-recall"):
+        recall = command == "memory-recall"
+        p=sub.add_parser(command, help="Retrieve verified claims and governance" if recall
+                         else "Discover concepts and pending experiences without raw evidence")
+        p.add_argument("file")
+        p.add_argument("scope")
+        p.add_argument("--query", default="")
+        p.add_argument("--faculty", choices=FACULTIES)
+        p.add_argument("--limit", type=int, default=12)
+        p.add_argument("--max-chars", type=int, default=12000 if recall else 6000)
+        if recall:
+            p.add_argument("--profile", choices=PROFILES, default="full")
+    p=sub.add_parser("memory-raw", help="Read an explicitly archived source fragment by experience ID")
     p.add_argument("file")
-    p.add_argument("scope")
-    p.add_argument("--query", default="")
-    p.add_argument("--faculty", choices=FACULTIES)
-    p.add_argument("--limit", type=int, default=12)
-    p.add_argument("--max-chars", type=int, default=12000)
+    p.add_argument("experience")
+    p.add_argument("--source", type=int, default=0)
+    p.add_argument("--offset", type=int, default=0)
+    p.add_argument("--max-chars", type=int, default=1200)
+    p=sub.add_parser("memory-optimize", help="Replay a fixed YAML evaluation plan without writes")
+    p.add_argument("file")
+    p.add_argument("plan")
+    p.add_argument("--expected-plan", help="Expected SHA-256 of the replay plan")
     p=sub.add_parser("memory-inspect", help="Inspect a stable claim and its evidence")
     p.add_argument("file")
     p.add_argument("claim")

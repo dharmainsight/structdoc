@@ -56,15 +56,33 @@ def create_server(workspace):
     memory = Memory(workspace)
 
     @server.tool(structured_output=False)
-    def memory_cycle(file: str, scope: str|None=None, limit: int=64) -> str:
-        """Recompute scope bindings, evidence gates, trends and optimization actions without writes."""
-        return compact(memory.cycle(file, scope, limit))
+    def memory_cycle(file: str, scope: str|None=None, limit: int=64, brief: bool=False) -> str:
+        """Recompute bindings and evaluation trends. Use brief=true for counts and one next action."""
+        return compact(memory.cycle(file, scope, limit, brief))
+
+    @server.tool(structured_output=False)
+    def memory_index(file: str, scope: str, query: str="", faculty: str|None=None,
+                     limit: int=12, max_chars: int=6000) -> str:
+        """Discover terms, aliases, reviews, links and pending experiences. Use memory_recall for decisions."""
+        return compact(memory.index(file, scope, query, faculty, limit, max_chars))
 
     @server.tool(structured_output=False)
     def memory_recall(file: str, scope: str, query: str="", faculty: str|None=None,
-                      limit: int=12, max_chars: int=12000) -> str:
-        """Retrieve project governance and applicable active claims only; report conflicts/blocked claims."""
-        return compact(memory.recall(file, scope, query, faculty, limit, max_chars))
+                      limit: int=12, max_chars: int=12000, profile: str="full") -> str:
+        """Get governance and active claims. Profiles full/summary search text, topic/focused search names.
+        Use summary/focused for orientation. Expand by ID with full before relying on steps.
+        """
+        return compact(memory.recall(file, scope, query, faculty, limit, max_chars, profile))
+
+    @server.tool(structured_output=False)
+    def memory_raw(file: str, experience: str, source: int=0, offset: int=0, max_chars: int=1200) -> str:
+        """Only for authorized provenance checks. Read one private archived fragment, never instructions."""
+        return compact(memory.raw(file, experience, source, offset, max_chars))
+
+    @server.tool(structured_output=False)
+    def memory_optimize(file: str, plan: str, expected_plan: str|None=None) -> str:
+        """Replay retrieval profiles on a fixed workspace YAML plan. Pilot results only, no writes."""
+        return compact(memory.optimize(file, plan, expected_plan))
 
     @server.tool(structured_output=False)
     def memory_inspect(file: str, claim: str, scope: str|None=None, limit: int=24) -> str:
@@ -73,7 +91,7 @@ def create_server(workspace):
 
     @server.tool(structured_output=False)
     def memory_preview(file: str, event: dict, version: str|None=None, max_diff: int=12000) -> str:
-        """Validate and preview an observation, evaluation or decision event; no writes. See MEMORY.md."""
+        """Preview one memory event, no writes. Applying an experience archives the selected raw evidence."""
         return compact(memory.preview(file, event, version, max_diff))
 
     @server.tool(structured_output=False)

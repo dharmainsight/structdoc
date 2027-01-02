@@ -9,14 +9,20 @@ YuzuDoc で Markdown と YAML の構造を保ったまま読み書きし、NenMa
 
 ## 記憶管理
 
-観測・原理・評価・失効を記録し、独立した根拠から有効な原理をチャット横断・プロジェクト全体へ再帰的に昇格させます。YAMLが正本で、索引・適用状態・評価傾向を毎回計算します。人間はブラウザとNenMap、AIはCLI・MCPから共通の操作を利用できます。
+[StructDoc 管理スキル](SKILL.md) は、作業中のコンテキストに方針と必要な原理だけを戻します。原文を保存する場合は指定した箇所をローカルに保全し、通常の取得では要約から手順、根拠へと段階的に開きます。観測と評価を追加すると、同じ原理を上位の範囲で使えるかを再計算します。人間はブラウザと NenMap、エージェントは CLI・MCP で操作できます。
+
+リポジトリ直下の `SKILL.md` が起動手順です。スキルをディレクトリで読み込む環境では本体と参照資料を含む `structdoc/` を登録し、[起動](#起動) の手順で CLI または MCP を利用可能にします。既存のプロジェクトには [AGENTS.example.md](AGENTS.example.md) の記憶管理の節を必要に応じて組み込めます。
 
 七科三十七道品と三学に対応する運用規約、スキーマ、評価と最適化の手順は [MEMORY.md](MEMORY.md) に記載しています。架空の実例を試すには以下を実行します。
 
 ```sh
-structdoc --root demo --pretty memory-cycle memory.yaml
-structdoc --root demo --pretty memory-recall memory.yaml demo/other --query '安全'
+structdoc --root demo --pretty memory-recall memory.yaml demo/other --query '限定更新' --profile summary
+structdoc --root demo --pretty memory-index memory.yaml demo/other --query '部分編集'
+structdoc --root demo --pretty memory-cycle memory.yaml --brief
+structdoc --root demo --pretty memory-optimize memory.yaml memory-replay.yaml
 ```
+
+比較には必須情報と取得した原理の一致度、返却 JSON の文字数を使います。実際の回答品質やトークン消費は、対象エージェントの実課題で別途確認します。
 
 ## 名前の由来 / Behind the names
 

@@ -76,6 +76,18 @@ class TestHTTP(unittest.TestCase):
         self.assertEqual(self.call("memory_cycle",{"file":"memory.yaml"})["counts"],{"candidate":1})
         result=self.call("memory_recall",{"file":"memory.yaml","scope":"demo"})
         self.assertEqual(len(result["blocked"]),1)
+        index=self.call("memory_index",{"file":"memory.yaml","scope":"demo"})
+        self.assertFalse(index["concepts"][0]["applicable"])
+        capture={"id":"raw-1","kind":"experience","scope":"demo","chat":"chat-a",
+                 "outcome":"failure","topic":"review","sources":event["sources"]}
+        raw_args={"file":"memory.yaml","event":capture}
+        raw_preview=self.call("memory_preview",raw_args)
+        self.call("memory_apply",{**raw_args,"version":raw_preview["version"],"expected":raw_preview["new_version"]})
+        with self.assertRaises(HTTPError) as e:
+            self.call("memory_raw",{"file":"memory.yaml","experience":"raw-1"},token="bad")
+        self.assertEqual(e.exception.code,403)
+        raw=self.call("memory_raw",{"file":"memory.yaml","experience":"raw-1"})
+        self.assertEqual(raw["content"].strip(),"old")
         self.assertIn(written["claim"],self.call("memory_map",{"file":"memory.yaml"})["html"])
         with self.assertRaises(HTTPError) as e:
             self.call("memory_apply",args)

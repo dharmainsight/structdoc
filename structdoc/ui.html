@@ -9,6 +9,16 @@
 @media(max-width:720px){.layout{grid-template-columns:1fr}.top{height:54px;padding:0 16px}aside{border-right:0;border-bottom:1px solid var(--line);padding:16px}main{padding:20px 14px}.panel{padding:13px}.tree{max-height:280px;overflow:auto}h1{font-size:22px}.top small{display:none}}
 .rendered{font-size:14px;line-height:1.7;overflow-wrap:anywhere}.rendered p,.rendered ul,.rendered ol,.rendered table,.rendered blockquote{margin:8px 0}.rendered table{border-collapse:collapse;max-width:100%}.rendered td,.rendered th{border:1px solid var(--line);padding:5px 8px}.rendered img{max-width:100%}.rendered blockquote{padding-left:10px;border-left:3px solid var(--line);color:var(--muted)}.rendered code{background:#f0f2ec;padding:1px 2px}.rendered pre code{background:transparent}.rendered a{color:var(--green)}
 .memory-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.memory-result{padding:10px 0;border-top:1px solid var(--line)}.memory-result button{margin-top:5px}.memory-record{margin-top:16px}.memory-record summary{font-weight:650;cursor:pointer}.memory-record textarea{margin-top:8px}.memory-state{display:inline-block;font-size:12px;padding:3px 6px;border-radius:5px;background:#e6eee4;margin-right:6px}.memory-state.blocked{background:#f5e6d9;color:#794a27}@media(max-width:540px){.memory-controls{grid-template-columns:1fr}}
+#memory-panel{overflow-wrap:anywhere}
+#memory-results:not(:empty){margin-top:14px}
+#memory-results p{margin:7px 0;line-height:1.65;white-space:pre-wrap}
+#memory-results ol{padding-left:22px;line-height:1.75}
+#memory-results button{margin-right:6px}
+#memory-results details{margin-top:8px;font-size:13px}
+#memory-results summary{cursor:pointer;color:var(--green)}
+#memory-plan{max-width:310px}
+.memory-result pre{max-height:320px;overflow:auto}
+.memory-controls>div{min-width:0}
 </style>
 </head>
 <body>
@@ -29,22 +39,31 @@
 <div id="crumb" class="crumb"></div><h1 id="title">ファイルを選択</h1>
 <div class="toolbar"><span id="match" class="muted"></span><div class="spacer"></div><label for="depth" style="margin:0">読み込み深さ</label><select id="depth"><option value="0">0 · 選択ノード</option><option value="1">1 · 直下</option><option value="2">2 · 2階層</option><option value="-1">全階層（上限あり）</option></select></div>
 <div class="error" id="error" role="alert"></div>
-<section class="panel"><div class="heading-row"><h2>内容</h2><span id="budget" class="muted"></span></div><div id="content"><div class="empty">左のツリーから項目を選択してください。</div></div></section>
 <section class="panel" id="memory-panel" hidden>
 <div class="heading-row"><h2>記憶管理</h2><button id="memory-map">NenMap を開く ↗</button></div>
 <div class="memory-controls">
   <div><label for="memory-scope">適用範囲</label><input id="memory-scope" placeholder="project/module"></div>
-  <div><label for="memory-query">検索語</label><input id="memory-query" placeholder="原理・問題・手順"></div>
+  <div><label for="memory-query">検索語</label><input id="memory-query" placeholder="原理・別名・問題・手順"></div>
 </div>
-<div class="toolbar"><button class="primary" id="memory-recall">必要な記憶を取得</button><button id="memory-cycle">評価・改善状況</button><span id="memory-status" class="muted" role="status"></span></div>
+<div class="toolbar">
+  <select id="memory-profile" aria-label="取得方法"><option value="summary">本文検索 · 要約</option><option value="full">本文検索 · 手順を含む</option><option value="focused">題目・別名 · 要約</option><option value="topic">題目・別名 · 手順を含む</option></select>
+  <button class="primary" id="memory-recall">必要な記憶を取得</button><button id="memory-index">概念索引</button><button id="memory-cycle">評価・改善状況</button>
+</div>
+<p id="memory-status" class="hint" role="status"></p>
 <div id="memory-results" aria-live="polite"></div>
-<details class="memory-record"><summary>観測・評価・失効を記録</summary>
-<div class="toolbar" style="margin-top:10px"><label for="memory-kind" style="margin:0">種類</label><select id="memory-kind"><option value="observation">観測</option><option value="evaluation">評価</option><option value="decision">失効・復帰</option></select><button id="memory-example">入力例を表示</button></div>
+<details class="memory-record"><summary>取得方法を比較する</summary>
+<p class="hint">固定した評価計画で必須情報と返却文字数を比較します。結果は試行用で、自動適用されません。</p>
+<div class="toolbar"><input id="memory-plan" aria-label="評価計画のファイル" placeholder="memory-replay.yaml"><button id="memory-optimize">評価を実行</button></div>
+</details>
+<details class="memory-record" id="memory-record"><summary>経験・原理・評価を記録する</summary>
+<div class="toolbar" style="margin-top:10px"><label for="memory-kind" style="margin:0">種類</label><select id="memory-kind"><option value="experience">経験の原文を保存</option><option value="observation" selected>観測</option><option value="concept">概念・別名</option><option value="evaluation">評価</option><option value="decision">失効・復帰</option></select><button id="memory-example">入力例を表示</button></div>
 <p class="hint">根拠のファイル・セレクターを指定します。実際の観測と評価だけを記録してください。</p>
 <label for="memory-event">記録イベント（JSON）</label><textarea id="memory-event" spellcheck="false"></textarea>
+<p class="hint" id="memory-archive-warning" hidden>適用すると選んだ原文を .structdoc-raw に複製します。保存の許可と範囲を確認してください。原文は差分には表示されません。</p>
 <div class="toolbar" style="margin-top:8px"><button id="memory-preview">差分を確認</button><button id="memory-apply" class="primary" disabled>記録を適用</button></div><pre id="memory-diff" class="diff" hidden></pre>
 </details>
 </section>
+<section class="panel"><div class="heading-row"><h2>内容</h2><span id="budget" class="muted"></span></div><div id="content"><div class="empty">左のツリーから項目を選択してください。</div></div></section>
 <section class="panel" id="edit-panel" hidden><div class="heading-row"><h2>更新</h2><select id="operation" aria-label="操作"><option value="replace">置換</option><option value="append">追記</option><option value="prepend">先頭に追加</option></select></div>
 <div id="edit-hint" class="hint"></div><button id="load-source" hidden style="margin-bottom:8px">編集用ソースを読み込む</button><textarea id="edit" aria-label="更新する内容" spellcheck="false"></textarea>
 <div class="toolbar" style="margin-top:10px"><button id="preview">差分を確認</button><button class="primary" id="apply" disabled>変更を適用</button><span class="success" id="status"></span></div><pre class="diff" id="diff" hidden></pre>
@@ -127,9 +146,13 @@ async function openFile(f){
    const schema=await api("read",{file:f,selector:["schema"],depth:0,max_chars:100});
    if(f!==file||schema.nodes[0]?.content?.trim().replace(/^['"]|['"]$/g,"")!=="structdoc.memory/v1")return;
    $("memory-panel").hidden=false;$("memory-scope").value="";$("memory-query").value="";
+   $("memory-profile").value="summary";$("memory-plan").value="";
+   $("memory-archive-warning").hidden=true;
+   for(const details of $("memory-panel").querySelectorAll("details"))details.open=false;
    const d=await api("memory_cycle",{file:f,limit:1});
    if(f!==file)return;
    $("memory-scope").value=d.project;
+   $("memory-status").textContent="取得した要約は、手順と根拠を確認してから利用してください。";
  }catch(e){if(f===file&&!$("memory-panel").hidden)fail(e)}
 }
 async function refresh(){
@@ -154,49 +177,137 @@ $("map").onclick=async()=>{
 };
 function clearMemoryPreview(){
  memoryPreview=null;$("memory-apply").disabled=true;$("memory-diff").hidden=true;
+ $("memory-archive-warning").hidden=true;
 }
-function memoryRow(title,body,status=null,inspect=null){
+function setEvent(event){
+ $("memory-record").open=true;
+ $("memory-event").value=JSON.stringify(event,null,2);clearMemoryPreview();
+ $("memory-archive-warning").hidden=event.kind!=="experience";
+ $("memory-event").focus();
+}
+function memoryRow(title,body,status=null){
  const row=el("div",undefined,"memory-result");
- if(status){row.append(el("span",status,"memory-state"+(status==="active"?"":" blocked")))}
+ if(status)row.append(el("span",status,"memory-state"+(["active","有効"].includes(status)?"":" blocked")));
  row.append(el("strong",title));
- if(body)row.append(el("pre",typeof body==="string"?body:JSON.stringify(body,null,2)));
- if(inspect){const b=el("button","根拠・評価を確認");b.onclick=inspect;row.append(b)}
+ if(body)row.append(el("p",body));
  $("memory-results").append(row);
+ return row;
 }
-async function inspectMemory(claim,scope){
- const f=file,request=++memoryRequest;
- try{
-   const result=await api("memory_inspect",{file:f,claim,scope});
-   if(f!==file||request!==memoryRequest)return;
-   $("memory-results").replaceChildren();memoryRow(result.claim.topic,result);
-   $("memory-status").textContent=result.truncated?"取得上限あり":"根拠・評価";
- }catch(e){fail(e)}
+function action(row,label,fn){
+ const b=el("button",label);
+ b.onclick=fn;row.append(b);
 }
-$("memory-recall").onclick=async()=>{
+function disclosure(row,label,data){
+ const details=el("details");
+ details.append(el("summary",label),el("pre",JSON.stringify(data,null,2)));
+ row.append(details);
+}
+function describeClaim(row,claim){
+ const c=claim.content;
+ row.append(el("p",c.summary));
+ if(c.steps){
+   row.append(el("p","問題　"+c.problem+"\n原因　"+c.root_cause+"\n目標　"+c.target));
+   const ol=el("ol");
+   for(const step of c.steps)ol.append(el("li",step));
+   row.append(ol);
+ }
+}
+async function memoryView(name,args,show){
  const f=file,request=++memoryRequest;
+ $("error").textContent="";$("memory-status").textContent="確認中…";
+ $("memory-results").replaceChildren();
  try{
-   const d=await api("memory_recall",{file:f,scope:$("memory-scope").value,query:$("memory-query").value});
+   const result=await api("memory_"+name,{file:f,...args});
    if(f!==file||request!==memoryRequest)return;
-   $("memory-results").replaceChildren();
-   memoryRow("プロジェクト方針",d.governance);
-   for(const m of d.memories)memoryRow(m.topic+" · "+m.scope,m.content,"active",()=>inspectMemory(m.id,m.scope));
-   for(const b of d.blocked)memoryRow(b.topic,b.candidates,"保留");
-   $("memory-status").textContent=d.memories.length+" 件取得 · "+d.blocked.length+" 件保留"+(d.truncated?" · 取得上限あり":"");
- }catch(e){fail(e)}
-};
-$("memory-cycle").onclick=async()=>{
- const f=file,request=++memoryRequest;
- try{
-   const d=await api("memory_cycle",{file:f});
-   if(f!==file||request!==memoryRequest)return;
-   $("memory-results").replaceChildren();
-   memoryRow("評価・最適化",{counts:d.counts,measurements:d.measurements,evaluators:d.evaluators,optimization:d.optimization,trends:d.trends});
-   for(const b of d.bindings)memoryRow(b.topic+" · "+b.scope,
-       {id:b.id,support:b.support,passed:b.passed,failed:b.failed,reasons:b.reasons,cost:b.cost},
-       b.status,()=>inspectMemory(b.id,b.scope));
-   $("memory-status").textContent=d.truncated?"取得上限あり":"評価状態を再計算しました";
- }catch(e){fail(e)}
-};
+   const message=show(result);
+   $("memory-status").textContent=message+(result.truncated?" · 取得上限あり":"");
+ }catch(e){if(f===file&&request===memoryRequest){$("memory-status").textContent="";fail(e)}}
+}
+function viewRaw(experience,source,offset=0){
+ memoryView("raw",{experience,source,offset},d=>{
+   const row=memoryRow(experience+" · 原文 "+(source+1),null,d.source_current?"原資料と一致":"原資料に変更あり");
+   row.append(el("pre",d.content));
+   if(d.truncated)action(row,"続きの原文",()=>viewRaw(experience,source,d.next_offset));
+   action(row,"原文を閉じる",()=>$("memory-index").click());
+   return "保存時の記録 · "+offset+" 文字目から";
+ });
+}
+function rawButtons(row,id,count){
+ for(let i=0;i<count;i++)action(row,"保存した原文 "+(i+1)+" を表示",()=>viewRaw(id,i));
+}
+function inspectMemory(claim,scope){
+ memoryView("inspect",{claim,scope},result=>{
+   const row=memoryRow(result.claim.topic,null,result.bindings[0]?.status);
+   describeClaim(row,result.claim);
+   disclosure(row,"判定と昇格元",result.bindings);
+   for(const event of result.events){
+     const item=memoryRow(event.id+" · "+event.kind,null,event.evidence_current===false?"再確認が必要":null);
+     if(event.kind==="experience")rawButtons(item,event.id,event.sources.length);
+     disclosure(item,"記録と出典",event);
+   }
+   return "根拠・評価 · "+result.events.length+" 件";
+ });
+}
+function memorySearch(){
+ return {scope:$("memory-scope").value,query:$("memory-query").value};
+}
+$("memory-query").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$("memory-recall").click()};
+$("memory-index").onclick=()=>memoryView("index",memorySearch(),d=>{
+ for(const p of d.pending){
+   const row=memoryRow(p.topic+" · "+p.outcome,p.id,p.source_current?"未整理":"原資料を再確認");
+   rawButtons(row,p.id,p.source_count);
+   if(p.source_current)action(row,"観測の下書きを作る",()=>setEvent({
+     id:"obs-"+p.id.slice(0,76),kind:"observation",scope:d.scope,experience:p.id,
+     faculty:"",topic:p.topic,content:{summary:""}
+   }));
+ }
+ for(const c of d.concepts){
+   const concept=c.concept;
+   const row=memoryRow(c.topic+" · "+c.scope,concept?concept.aliases.join(" / ")+"　("+concept.review+")":null,
+                      c.ambiguous?"同名あり":c.applicable?"有効":"要確認");
+   row.append(el("p",c.faculty+" · 観測 "+c.support+" 件 · 合格 "+c.passed+" 件","muted"));
+   action(row,"根拠・評価を確認",()=>inspectMemory(c.id,c.scope));
+   disclosure(row,"索引の詳細",c);
+ }
+ return "概念 "+d.concepts.length+" 件 · 未整理 "+d.pending.length+" 件";
+});
+$("memory-recall").onclick=()=>memoryView("recall",{...memorySearch(),profile:$("memory-profile").value},d=>{
+ const policy=memoryRow("プロジェクト方針",d.governance.right_view);
+ disclosure(policy,"方針をすべて確認",d.governance);
+ for(const m of d.memories){
+   const row=memoryRow(m.topic+" · "+m.scope,null,"有効");
+   describeClaim(row,m);
+   action(row,"手順・根拠を確認",()=>inspectMemory(m.id,m.scope));
+ }
+ for(const b of d.blocked){
+   const row=memoryRow(b.topic,"採用条件や同名の原理を確認してください。","保留");
+   for(const c of b.candidates)action(row,c.id+" · "+c.scope,()=>inspectMemory(c.id,c.scope));
+   disclosure(row,b.truncated?"保留の理由（一部）":"保留の理由",b.candidates);
+ }
+ return d.memories.length+" 件取得 · "+d.blocked.length+" 件保留";
+});
+$("memory-cycle").onclick=()=>memoryView("cycle",{scope:$("memory-scope").value||null},d=>{
+ const row=memoryRow("評価・改善状況","有効 "+(d.counts.active||0)+" 件 · 未整理の経験 "+d.pending_experiences.count+" 件");
+ disclosure(row,"計測値・判定理由と改善案・前回の比較",{...d,bindings:undefined});
+ for(const b of d.bindings){
+   const item=memoryRow(b.topic+" · "+b.scope,"観測 "+b.support+" 件 · 合格 "+b.passed+" 件 · 失敗 "+b.failed+" 件",b.status);
+   action(item,"根拠・評価を確認",()=>inspectMemory(b.id,b.scope));
+   if(b.reasons.length)disclosure(item,"判定理由",b.reasons);
+ }
+ return "評価状態を再計算しました";
+});
+$("memory-optimize").onclick=()=>memoryView("optimize",{plan:$("memory-plan").value},d=>{
+ const target=d.recommended||d.validation?.profile;
+ const label=d.recommended?"試行候補　"+d.recommended:d.status==="rejected"?"候補を棄却":"評価課題を見直す";
+ const row=memoryRow(label,"基準 "+d.baseline+" · 計画 "+d.id+" · 適用範囲 "+d.scope);
+ for(const [name,score] of [["学習",d.train.find(t=>t.profile===target)],["検証",d.validation],["試験",d.test]]){
+   if(score)row.append(el("p",name+"　"+score.baseline_chars+" → "+score.chars+" 文字 · 失敗 "+score.failed+" / "+score.cases));
+ }
+ if(d.recommended)action(row,"候補を検索欄で試す",()=>{$("memory-profile").value=d.recommended;$("memory-recall").click()});
+ action(row,"判定を記録欄に転記",()=>setEvent(d.event));
+ disclosure(row,"比較条件・判定と次の手順",d);
+ return "取得結果を比較しました。文字数は圧縮形式の JSON で計測しています。";
+});
 $("memory-map").onclick=async()=>{
  const tab=window.open("about:blank","_blank");if(!tab)return fail(Error("新しいタブを許可してください。"));
  tab.opener=null;
@@ -209,10 +320,12 @@ $("memory-map").onclick=async()=>{
 $("memory-example").onclick=()=>{
  const kind=$("memory-kind").value,scope=$("memory-scope").value;
  const sources=[{file:"evidence.md",selector:["根拠"]}];
- const sample=kind==="observation"?{id:"obs-001",kind,scope,chat:"chat-001",faculty:"effort",topic:"更新",content:{summary:""},facets:{body:""},effort:"prevent",sources}:
+ const sample=kind==="experience"?{id:"raw-001",kind,scope,chat:"chat-001",topic:"",outcome:"success",sources}:
+     kind==="concept"?{id:"concept-001",kind,scope,claim:"m-...",aliases:[],related:[],metric:"",review:"draft",sources}:
+     kind==="observation"?{id:"obs-001",kind,scope,chat:"chat-001",faculty:"effort",topic:"更新",content:{summary:""},facets:{body:""},effort:"prevent",sources}:
      kind==="evaluation"?{id:"eval-001",kind,scope,claim:"m-...",case:"case-001",passed:false,required_complete:false,sources}:
      {id:"decision-001",kind,scope,claim:"m-...",action:"retire",reason:""};
- $("memory-event").value=JSON.stringify(sample,null,2);clearMemoryPreview();
+ setEvent(sample);
 };
 $("memory-event").oninput=clearMemoryPreview;
 $("memory-preview").onclick=async()=>{
@@ -222,6 +335,7 @@ $("memory-preview").onclick=async()=>{
    const event=JSON.parse(raw),p=await api("memory_preview",{file:f,event});
    if(f!==file||raw!==$("memory-event").value)return;
    memoryPreview={file:f,event,raw,p};$("memory-diff").textContent=p.diff||"変更なし";
+   $("memory-archive-warning").hidden=event.kind!=="experience";
    $("memory-diff").hidden=false;$("memory-apply").disabled=!p.changed||p.truncated;
    $("memory-status").textContent=p.truncated?"差分上限あり":"差分を確認";
  }catch(e){fail(e)}
@@ -233,7 +347,7 @@ $("memory-apply").onclick=async()=>{
  try{
    const d=await api("memory_apply",{file:snapshot.file,event:snapshot.event,version:snapshot.p.version,expected:snapshot.p.new_version});
    if(snapshot.file!==file)return;
-   clearMemoryPreview();$("memory-status").textContent="記録しました: "+d.claim;
+   clearMemoryPreview();$("memory-status").textContent="記録しました　"+d.id;
    await populateTree($("tree"));await selectPath(["records"]);$("memory-cycle").click();
  }catch(e){clearMemoryPreview();fail(e)}
 };

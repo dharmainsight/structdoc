@@ -204,6 +204,13 @@ class TestMemory(unittest.TestCase):
         self.assertEqual(self.binding(cid)["status"], "active")
         self.assertEqual(self.memory.cycle(self.file)["measurements"]["tokens"], {"measured": 50, "baseline": 100, "pairs": 1})
 
+    def test_savings_cannot_mask_an_individual_regression(self):
+        cid = self.activate()
+        self.add(self.evaluation(cid, cost={"calls": 1, "baseline_calls": 10}))
+        self.add(self.evaluation(cid, cost={"calls": 2, "baseline_calls": 1}))
+        self.assertIn("cost_regression", self.binding(cid)["reasons"])
+        self.assertFalse(self.memory.recall(self.file, "demo")["memories"])
+
     def test_preview_conflict_for_ledger_or_evidence(self):
         e = self.observation()
         p = self.memory.preview(self.file, e)

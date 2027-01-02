@@ -17,7 +17,7 @@ from yaml.nodes import MappingNode, ScalarNode, SequenceNode
 
 MAX_FILE_BYTES = 4 * 1024 * 1024
 EXTENSIONS = {".md", ".markdown", ".yaml", ".yml"}
-EXCLUDED = {".git", ".venv", "node_modules", "__pycache__", ".codex"}
+EXCLUDED = {".git", ".venv", "node_modules", "__pycache__", ".codex", ".structdoc-raw"}
 _LOCK = threading.RLock()
 _MD = MarkdownIt("commonmark")
 _RENDER = MarkdownIt("commonmark", {"html": False}).enable(["table","strikethrough"])

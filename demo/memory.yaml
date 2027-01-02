@@ -178,3 +178,21 @@ records:
       - プロジェクトの検査 B
       occurrence: 1
       digest: cf898c192aa0f6675cdb309e8cde112b8c06a391bbb4366ad90f3ce47911a9a1
+  concept-update:
+    kind: concept
+    scope: demo
+    claim: m-5b22d09c5db779050ba48571
+    aliases:
+    - 部分編集
+    - 限定更新
+    related: []
+    metric: 差分に指定対象以外の変更がないこと
+    review: certified
+    reviewer: demo-reviewer
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - 用語の確認
+      occurrence: 1
+      digest: 47ddc435df3584189777ee0a8d1ea782d36201fbb85e4a9447c4f575ccb8d4be
