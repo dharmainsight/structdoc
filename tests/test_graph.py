@@ -10,6 +10,20 @@ class TestGraph(unittest.TestCase):
     def setUp(self):
         self.w = Workspace(Path(__file__).resolve().parents[1] / "demo")
 
+    def test_relation_legend(self):
+        related = self.w.graph("relations.yaml", "因果", family="index")
+        self.assertTrue({"時間的先行", "相関", "含意"}.issubset(related["distance"]))
+        self.assertFalse(related["truncated"])
+
+    def test_eclipse_example(self):
+        result = self.w.graph("eclipse.yaml", "月食")
+        self.assertCountEqual(result["edges"], [
+            {"from": "地球による遮光", "type": "cause", "to": "月食"},
+            {"from": "食の分類", "type": "parent_part_of", "to": "月食"},
+            {"from": "観測者", "type": "subject_object", "to": "月食"},
+            {"from": "月食", "type": "index", "to": "日食"},
+        ])
+
     def test_locality(self):
         r = self.w.graph("dhamma.yaml", "正思惟")
         self.assertEqual(set(r["distance"]), {"八正道", "正思惟", "離欲", "無瞋", "無害"})

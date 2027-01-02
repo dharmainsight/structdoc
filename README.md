@@ -62,6 +62,8 @@ Windowsで `python` が使えない場合は、インストール時に `py -3` 
 
 `demo/workflow.yaml` は業務上の課題と手順、`demo/dhamma.yaml` は複数の体系がつながる例です。ブラウザでファイルを選び「NenMap を開く」を押すと、因果、親子、主客の矢印をたどれます。索引では、選んだ項目と共通点のある語を紫色で強調します。
 
+[関係と論理記号の凡例](GRAPH.md#関係と論理記号の凡例)では、因果と「ならば」の違い、必要条件と十分条件の向き、三つ以上の要素を結ぶ書き方を確認できます。[凡例の地図](demo/relations.yaml)と[月食の記入例](demo/eclipse.yaml)はどちらも NenMap で開けます。
+
 エージェントは `structdoc --root demo graph workflow.yaml 事前確認` で起点の要約と周囲の名前・関係だけを取得できます。MCP からも同じ操作が可能です。[関係の定義と取得範囲](GRAPH.md) を参照してください。
 
 ## YuzuDoc の構造とアドレス
