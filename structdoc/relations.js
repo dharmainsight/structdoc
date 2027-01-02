@@ -1,8 +1,57 @@
 // Keep edge identities separate from display axes. A view never rewrites an edge.
-const axisRelations = ["cause", "parent_part_of", "subject_object", "index"];
+const builtinRelations = ["cause", "parent_part_of", "subject_object", "index"];
 const defaultAxes = {x: "cause", y: "parent_part_of", z: "subject_object"};
 
-function resolveAxes(settings, ids) {
+// The editor supplies Maps, the standalone and translated snapshots use JSON.
+function relationCatalog(definitions = {}) {
+  const entries = obj => {
+    if (obj instanceof Map) return [...obj];
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("Invalid relations");
+    return Object.entries(obj);
+  };
+  const keys = [...builtinRelations], undirected = new Set([3]), extra = [];
+  const reserved = new Set([...keys, "causal", "hierarchy", "subject", "all", "pair", "summary",
+    "sources", "__proto__", "prototype", "constructor"]);
+  const valid = (s, limit) => typeof s === "string" && s && s.trim() === s &&
+    Array.from(s).length <= limit && !/[\p{C}\p{Z}]/u.test(s.replaceAll(" ", ""));
+  for (const [key, spec] of entries(definitions)) {
+    if (typeof key !== "string" || reserved.has(key) || !/^[\p{L}_][\p{L}\p{N}_-]{0,47}$/u.test(key))
+      throw new Error("Invalid relation key");
+    const fields = Object.fromEntries(entries(spec));
+    const {label = key, directed = true, roles, symbol = directed ? "→" : "―"} = fields;
+    if (Object.keys(fields).some(k => !["label","directed","roles","symbol"].includes(k)) ||
+        !valid(label,48) || !valid(symbol,12) || typeof directed !== "boolean" ||
+        (directed ? !Array.isArray(roles) || roles.length !== 2 || !roles.every(s => valid(s,24))
+                  : roles !== undefined)) throw new Error("Invalid relation definition");
+    if (!directed) undirected.add(keys.length);
+    extra.push({label, symbol, roles: roles || [label,label]});
+    keys.push(key);
+  }
+  return {keys, undirected, extra};
+}
+const builtinCatalog = relationCatalog();
+
+// Keep the original toolbar on existing maps. With custom links, give the
+// space to relations that actually have lines to toggle.
+function filterKinds(kinds) {
+  return new Set(kinds.some(k => k >= 4) ? kinds : [0,1,2,3]);
+}
+
+function relationStyles(catalog, labels, palette, dark = false) {
+  const hues = dark ? ["#ff99bc","#a2da78","#ffc966","#62d4fa","#c6b0ff","#ffa392"] :
+    ["#af315c","#43740b","#8f6200","#006c86","#6044b1","#a53724"];
+  const names = labels.slice(0,4), marks = ["━━","┄┄","····","◆"], colors = [...palette];
+  const roles = [labels.slice(4,6), labels.slice(6,8), labels.slice(8,10), [labels[3],labels[3]]];
+  catalog.extra.forEach((item,i) => {
+    names.push(item.label);
+    marks.push(item.symbol);
+    roles.push(item.roles);
+    colors.push(hues[i % hues.length]);
+  });
+  return {catalog, names, marks, roles, colors};
+}
+
+function resolveAxes(settings, ids, catalog = builtinCatalog) {
   if (!settings || Object.keys(settings).length !== 3) throw new Error("Invalid axes");
   const used = new Set();
   return ["x", "y", "z"].map(axis => {
@@ -14,7 +63,7 @@ function resolveAxes(settings, ids) {
       used.add(key);
       return {pair: value.map(name => ids.get(name))};
     }
-    const kind = typeof value === "string" ? axisRelations.indexOf(value.replace(/^-/, "")) : -1;
+    const kind = typeof value === "string" ? catalog.keys.indexOf(value.replace(/^-/, "")) : -1;
     if (kind < 0 || used.has(kind)) throw new Error("Invalid axis");
     used.add(kind);
     return {kind, sign: value.startsWith("-") ? -1 : 1};
@@ -32,18 +81,32 @@ function proximity(neighbors, pole) {
   return id => distance.has(id) ? 1 / (1 + distance.get(id)) : 0;
 }
 
-function axisProjection(settings, ids, triples) {
-  const columns = resolveAxes(settings, ids);
+// Rank the acyclic graph of components in both directions. A reciprocal pair
+// has no preferred order; isolated nodes have a neutral score before centering.
+function directedRanks(names, links) {
+  const ids = new Map(names.map((id,i) => [id,i]));
+  const {groups,group,out} = orderedComponents(names.length, links.map(([a,b]) => [ids.get(a),ids.get(b)]));
+  const before = groups.map(() => 0), after = groups.map(() => 0);
+  for (const members of groups)
+    for (const a of members) for (const b of out[a]) if (group[a] !== group[b])
+      before[group[b]] = Math.max(before[group[b]],before[group[a]] + 1);
+  for (const members of groups.reverse())
+    for (const a of members) for (const b of out[a]) if (group[a] !== group[b])
+      after[group[a]] = Math.max(after[group[a]],after[group[b]] + 1);
+  return id => {
+    const i = group[ids.get(id)];
+    return (before[i] - after[i]) / 2;
+  };
+}
+
+function axisProjection(settings, ids, triples, catalog = builtinCatalog) {
+  const columns = resolveAxes(settings, ids, catalog);
   const custom = columns.some(({kind, sign}, i) => kind !== i || sign !== 1);
   if (!custom) return {columns, custom};
   const names = [...ids.values()];
-  const counts = new Map(names.map(n => [n, 0]));
   const neighbors = new Map(names.map(n => [n, []]));
   for (const [a,b,k] of triples) {
-    if (k === 3) {
-      counts.set(a, counts.get(a) + 1);
-      counts.set(b, counts.get(b) + 1);
-    } else {
+    if (k !== 3) {
       neighbors.get(a).push(b);
       neighbors.get(b).push(a);
     }
@@ -54,8 +117,16 @@ function axisProjection(settings, ids, triples) {
     if (pair) {
       const minus = proximity(neighbors, pair[0]), plus = proximity(neighbors, pair[1]);
       score = id => plus(id) - minus(id);
-    } else {
+    } else if (catalog.undirected.has(kind)) {
+      const counts = new Map(names.map(n => [n, 0]));
+      for (const [a,b,k] of triples) if (k === kind) {
+        counts.set(a, counts.get(a) + 1);
+        counts.set(b, counts.get(b) + 1);
+      }
       score = id => sign * counts.get(id);
+    } else {
+      const rank = directedRanks(names, triples.filter(([,,k]) => k === kind));
+      score = id => sign * rank(id);
     }
     const mean = names.reduce((sum,id) => sum + score(id), 0) / names.length;
     // Proximity differences are usually much smaller than one graph step.
@@ -67,7 +138,8 @@ function axisProjection(settings, ids, triples) {
   });
   function project(id, point, center) {
     return columns.map(({kind, sign}, i) => {
-      if (kind < 3) return sign * point[kind];
+      if (kind < 3 || (center !== undefined && kind !== undefined && !catalog.undirected.has(kind)))
+        return sign * (point[kind] || 0);
       const value = values[i].get(id);
       if (center === undefined) return value;
       return Math.max(-1, Math.min(1, value - values[i].get(center)));
@@ -156,6 +228,9 @@ function orderedComponents(count, pairs) {
 }
 
 function absoluteSpace(ids, triples, projection) {
+  // Only the three built-in directed axes use the spring layout.
+  if (projection?.custom && projection.columns.every(c => c.pair || c.kind >= 3))
+    return new Map(ids.map(id => [id,projection.project(id)]));
   const n = ids.length, number = new Map(ids.map((id,i) => [id,i]));
   const links = triples.filter(([a,b,k]) => k >= 0 && k < 3 && a !== b)
     .map(([a,b,k]) => [number.get(a),number.get(b),k]);
@@ -233,7 +308,8 @@ function separatePoints(points, width, top, bottom) {
 // Orthographic overview shared by the standalone and multilingual maps.
 // Camera rotation and selection never write to world coordinates.
 function drawOverview(ctx, world, triples, {width, top, bottom, yaw, pitch, zoom,
-    selected, hover, enabled, colors, roles, axisColors = colors, spread = false, label, dark = false}) {
+    selected, hover, enabled, colors, roles, axisColors = colors, spread = false, label,
+    undirected = builtinCatalog.undirected, dark = false}) {
   const cx = width/2, cy = (top+bottom)/2;
   const ink = dark ? "#ecf5ff" : "#19395f", paper = dark ? "#091a31" : "#f7fbff";
   const u = yaw + 0.56, v = pitch - 0.38;
@@ -308,7 +384,7 @@ function drawOverview(ctx, world, triples, {width, top, bottom, yaw, pitch, zoom
     line(x-dy*offset,y+dx*offset,X-dy*offset,Y+dx*offset,colors[k],direct?1.8:0.9,direct?0.95:0.32);
     ctx.setLineDash([]);
     if (direct) lines.push({a:[x,y],b:[X,Y],edge:[a,b,k]});
-    if (k===3 || len<15) continue;
+    if (undirected.has(k) || len<15) continue;
     const px=x+dx*len*0.64-dy*offset, py=y+dy*len*0.64+dx*offset;
     const r=direct?6:3;
     for (const s of [-1,1])

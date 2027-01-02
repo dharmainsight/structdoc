@@ -64,6 +64,7 @@ dialog.nm-axes {
   color: var(--nm-muted);
   font-size: 13px;
 }
+.nm-poles span { overflow-wrap: anywhere; }
 .nm-axes details { padding: 0; margin: 12px 0 0; color: var(--nm-muted); font-size: 13px; }
 .nm-axes summary { cursor: pointer; }
 .nm-axes pre { user-select: all; color: var(--nm-text); background: var(--nm-panel); padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }

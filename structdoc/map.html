@@ -822,6 +822,14 @@
       }
       #related button:is(:hover,:focus-visible) { color: white; background: #692b9e; }
       #filters button { gap: 4px; padding-inline: 7px; }
+      #filters.extended {
+        justify-content: flex-start;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+      #filters.extended > * { flex: none; }
+      #depth, #controls { flex: none; }
       @media (max-width: 780px) {
         #related:not([hidden]) { bottom: 150px; gap: 3px; }
         #related button { padding-inline: 5px; font-size: 12px; }
@@ -953,19 +961,23 @@
     <script>
       "use strict";
       __RELATIONS__
-      const { nodes: D, source: Y, pins, focus, edges: links, axes } = __MAP_DATA__;
+      const { nodes: D, source: Y, pins, focus, edges: links, axes, relations } = __MAP_DATA__;
+      const styles = relationStyles(relationCatalog(relations),
+        ["因果", "親子", "主客", "索引", "因", "果", "親", "子", "主", "客"],
+        ["#ad4f10", "#2060bf", "#007969", "#7736aa"]);
+      const {catalog, colors: C, names: family, roles, marks} = styles;
       const $ = (id) => document.getElementById(id),
         names = Object.keys(D),
-        root = focus || pins[0],
-        C = ["#ad4f10", "#2060bf", "#007969", "#7736aa"],
-        family = ["因果", "親子", "主客", "索引"],
-        roles = [["因", "果"], ["親", "子"], ["主", "客"], ["類似", "類似"]];
+        root = focus || pins[0];
       const E = links.map(({ from: a, to: b, type: k, evidence }, id) => {
-        const i = axisRelations.indexOf(k);
+        const i = catalog.keys.indexOf(k);
         return {a, b, k, evidence, id, i, l: family[i]};
       });
+      const usedKinds = filterKinds(E.map(e => e.i));
+      const visibleKind = i => usedKinds.has(i);
+      $("filters").classList.toggle("extended", E.some(e => e.i >= 4));
       const escapeText = (s) =>
-        String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+        String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
       document.querySelector("nav").innerHTML =
         pins
           .slice(0, 3)
@@ -1090,8 +1102,7 @@
       const triples = E.map(e => [e.a,e.b,e.i]);
       let absolute = false, world;
       const picker = createAxisPicker({
-        button: $("chooseAxes"), container: $("app"), labels: [...family, ...roles.slice(0,3).flat()],
-        colors: C, title: n => n,
+        button: $("chooseAxes"), container: $("app"), title: n => n,
         onApply() {
           world = null;
           highlight("");
@@ -1099,7 +1110,7 @@
           menu();
         },
       });
-      picker.load(new Map(names.map(n => [n,n])), triples, axes ?? defaultAxes);
+      picker.load(new Map(names.map(n => [n,n])), triples, styles, axes ?? defaultAxes);
       function setAbsolute(value) {
         if (absolute === value) return;
         absolute = value;
@@ -1424,12 +1435,13 @@
               ctx.strokeStyle = col + "14";
               ctx.lineWidth = distant ? 1.8 : lit ? 6 : 4;
               ctx.stroke();
-              ctx.setLineDash(edge.i === 0 ? [] : edge.i === 1 ? [6, 4] : [1.2, 4]);
+              ctx.setLineDash(edge.i === 1 ? [6, 4] : edge.i === 2 ? [1.2, 4] : []);
               ctx.lineCap = "round";
               ctx.strokeStyle = col;
               ctx.lineWidth = distant ? 0.85 : lit ? 2.1 : 1.45;
               ctx.stroke();
               ctx.setLineDash([]);
+              if (catalog.undirected.has(edge.i)) continue;
               let dt = (t * 0.13 + j * 0.4 + names.indexOf(e.b) * 0.263) % 1;
               let [px, py] = pos(reverse ? 1 - dt : dt, offset);
               if (moving && !distant) {
@@ -1456,7 +1468,8 @@
                 sz = sm ? 10.5 : 12,
                 h = sm ? 11 : 13;
               if (e.list.length > 1) h += 3;
-              if (e.list.some(v => v.a !== e.a)) base = ["", ""];
+              if (catalog.undirected.has(e2.i)) base = [e2.l, ""];
+              else if (e.list.some(v => v.a !== e.a)) base = ["", ""];
               let gap = sz * (base[0].length + base[1].length) + 16;
               let side = ux < 0 ? 1 : -1;
               if (len < gap && abs(uy) < 0.75) side = 1;
@@ -1648,7 +1661,7 @@
       }
       function showEvidence(edges) {
         $("proof-body").innerHTML = edges.map(e => {
-          const title = e.a + " → " + e.b + "（" + e.l + "）";
+          const title = e.a + (catalog.undirected.has(e.i) ? " ― " : " → ") + e.b + "（" + e.l + "）";
           const proof = e.evidence;
           return "<h3>" + escapeText(title) + "</h3>" +
             (proof ? "<p>" + escapeText(proof.note) + "</p>" + references(proof.sources)
@@ -1669,7 +1682,7 @@
         $("filters").innerHTML =
           family
             .map(
-              (f, i) =>
+              (f, i) => !visibleKind(i) ? "" :
                 '<button class="' +
                 (active[i] ? "" : "off") +
                 '" aria-pressed="' +
@@ -1679,9 +1692,9 @@
                 ')"><span style="color:' +
                 C[i] +
                 '">' +
-                ["━━", "┄┄", "····", "◆"][i] +
+                escapeText(marks[i]) +
                 "</span>" +
-                f +
+                escapeText(f) +
                 "</button>",
             )
             .join("") + '<i class="div"></i><button onclick="filterEdge(-1)">全て</button>';
@@ -1718,7 +1731,8 @@
                   '<span style="color:' +
                   C[e.i] +
                   '">' +
-                  (out ? a + " → " + b : b + " ← " + a) +
+                  escapeText(catalog.undirected.has(e.i) ? marks[e.i] + " " + e.l :
+                    (e.i >= 4 ? e.l + "　" : "") + (out ? a + " → " + b : b + " ← " + a)) +
                   "</span>"
                 );
               })
@@ -1737,7 +1751,8 @@
             "</small></button>";
           for (const edge of rel) {
             if (edge.evidence) {
-              const caption = rel.length > 1 ? edge.a + " → " + edge.b : edge.l;
+              const caption = escapeText(rel.length > 1 && !catalog.undirected.has(edge.i) ?
+                edge.l + " " + edge.a + " → " + edge.b : edge.l);
               contents += '<button class="edge-source" aria-label="' + n + 'との関係の根拠を見る（' + caption +
                 '）" onclick="showEvidence([E[' + edge.id + ']])">' + caption + 'の根拠を見る</button>';
             }
@@ -1778,7 +1793,8 @@
             continue;
           }
           if (neighbor !== cur) distance.set(neighbor, 1);
-          edges.push({from: edge.from, type: edge.type, to: edge.to});
+          const {from, type, to, directed} = edge;
+          edges.push({from, type, to, directed});
         }
         return JSON.stringify(
           {
@@ -1831,7 +1847,7 @@
         if (i < 0) active.fill(true);
         else {
           active[i] = !active[i];
-          if (!active.some(Boolean)) active.fill(true);
+          if (!active.some((on,k) => on && visibleKind(k))) active.fill(true);
         }
         highlight("");
         layout();
@@ -1908,7 +1924,8 @@
           stage.title = ed
             ? ed.list
                 .map(
-                  (v) => v.a + "（" + sides(v)[0] + "）→ " + v.b + "（" + sides(v)[1] + "） · " + v.l +
+                  (v) => (catalog.undirected.has(v.i) ? v.a + " ― " + v.b :
+                    v.a + "（" + sides(v)[0] + "）→ " + v.b + "（" + sides(v)[1] + "）") + " · " + v.l +
                     (v.evidence ? "\n" + v.evidence.note + " " + v.evidence.sources.join("・") : ""),
                 )
                 .join("\n")
@@ -2022,9 +2039,10 @@
         dirty = true;
         if (!first) msg(moving ? "アニメーションを再生" : "アニメーションを停止");
       }
-      $("key").innerHTML = family.map((name, i) =>
-        '<div style="color:' + C[i] + ';margin:6px 0">' + name +
-        (i === 3 ? "（類似する項目を強調）" : "（" + roles[i].join("→") + "）") + "</div>"
+      $("key").innerHTML = family.map((name, i) => !visibleKind(i) ? "" :
+        '<div style="color:' + C[i] + ';margin:6px 0">' + escapeText(marks[i] + " " + name) +
+        (i === 3 ? "（類似する項目を強調）" : catalog.undirected.has(i) ? "（方向なし）" :
+          "（" + escapeText(roles[i].join("→")) + "）") + "</div>"
       ).join("");
       $("key").append("「座標軸」で X・Y・Z の関係や両端の項目を選び、⇄ で向きを反転できます。相対は選択項目を中心に、絶対は全項目の重心を原点に表示します。線の色と矢印は元の関係を示します。");
       function syncFrame() {

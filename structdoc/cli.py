@@ -30,11 +30,11 @@ def main(argv=None):
         if operation=="read":
             p.add_argument("--max-chars",type=int,default=12000)
             p.add_argument("--source",action="store_true",help="YAML raw subtree; requires depth=-1")
-    from .graph import FAMILIES
     p=sub.add_parser("graph", help="Read only the focused summary and nearby typed links")
     p.add_argument("file")
     p.add_argument("node")
-    p.add_argument("--family", choices=["all", *FAMILIES], default="all")
+    p.add_argument("--family", default="all",
+                   help="all, causal, hierarchy, subject, index, or a key declared in relations")
     p.add_argument("--depth", type=int, default=1)
     p.add_argument("--max-nodes", type=int, default=12)
     p.add_argument("--max-chars", type=int, default=320)
