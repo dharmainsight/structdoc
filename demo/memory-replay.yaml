@@ -1,0 +1,35 @@
+# 架空の例。公開済みの設問なので独立した試験ではない。
+schema: structdoc.replay/v1
+id: demo-replay-01
+scope: demo
+baseline: full
+max_chars: 2000
+limit: 4
+cases:
+  - id: editor
+    split: train
+    group: editor
+    scope: demo/ui
+    query: 部分編集
+    expected:
+      m-5b22d09c5db779050ba48571: [対象を特定, preview, version]
+  - id: cli
+    split: validation
+    group: cli
+    scope: demo/agent
+    query: 限定更新
+    expected:
+      m-5b22d09c5db779050ba48571: [差分, version, apply]
+  - id: other
+    split: test
+    group: other
+    scope: demo/other
+    query: 安全な部分更新
+    expected:
+      m-5b22d09c5db779050ba48571: [対象を特定, 差分, version]
+  - id: unrelated
+    split: test
+    group: deployment
+    scope: demo/other
+    query: 配備先の設定
+    expected: {}

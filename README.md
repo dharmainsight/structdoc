@@ -7,6 +7,23 @@ StructDoc は、文書操作エンジン **YuzuDoc** と、知識のつながり
 
 YuzuDoc で Markdown と YAML の構造を保ったまま読み書きし、NenMap で YAML に記述した項目間の関係をたどれます。すべてローカルで動作します。人間はブラウザのツリーから、エージェントはCLIまたはMCPから同じ操作を利用します。既存のファイルを正本とします。専用DBへの移行や手動の索引管理は不要です。
 
+## 記憶管理
+
+[StructDoc 管理スキル](SKILL.md) は、作業中のコンテキストに方針と必要な原理だけを戻します。原文を保存する場合は指定した箇所をローカルに保全し、通常の取得では要約から手順、根拠へと段階的に開きます。観測と評価を追加すると、同じ原理を上位の範囲で使えるかを再計算します。人間はブラウザと NenMap、エージェントは CLI・MCP で操作できます。
+
+リポジトリ直下の `SKILL.md` が起動手順です。スキルをディレクトリで読み込む環境では本体と参照資料を含む `structdoc/` を登録し、[起動](#起動) の手順で CLI または MCP を利用可能にします。既存のプロジェクトには [AGENTS.example.md](AGENTS.example.md) の記憶管理の節を必要に応じて組み込めます。
+
+七科三十七道品と三学に対応する運用規約、スキーマ、評価と最適化の手順は [MEMORY.md](MEMORY.md) に記載しています。架空の実例を試すには以下を実行します。
+
+```sh
+structdoc --root demo --pretty memory-recall memory.yaml demo/other --query '限定更新' --profile summary
+structdoc --root demo --pretty memory-index memory.yaml demo/other --query '部分編集'
+structdoc --root demo --pretty memory-cycle memory.yaml --brief
+structdoc --root demo --pretty memory-optimize memory.yaml memory-replay.yaml
+```
+
+比較には必須情報と取得した原理の一致度、返却 JSON の文字数を使います。実際の回答品質やトークン消費は、対象エージェントの実課題で別途確認します。
+
 ## 名前の由来 / Behind the names
 
 - **YuzuDoc** の「融通（ゆうずう）」は、何ものにも妨げられず自在に通じ合うことを表す仏教語「融通無碍」に由来します。
@@ -191,6 +208,8 @@ python -m unittest discover -s tests -v
 ```
 
 構造取得、深さ指定、同名見出しの一括置換、子見出しの保持、YAMLのスカラーと子ツリーの置換、CRLF・コメントの保持、競合検知、検索、出力制限、HTTP経由の操作を検証するテストを同梱しています。
+
+[StructDoc 自身を使った開発実験](evaluation/self/README.md) では、3種類の取得方法を試し、ローカルモデルの実際の入出力トークンと根拠付き正解数を比較しました。実験用のコードと記録の再構成手順は通常の機能から分けています。
 
 ## 七科三十七道品のサンプル
 

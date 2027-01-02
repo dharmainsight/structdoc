@@ -1,0 +1,198 @@
+schema: structdoc.memory/v1
+project:
+  id: demo
+  governance:
+    right_view: 構造化された文書から必要な情報を取得し、指定範囲だけを更新する。
+    right_intention: 利用者の目的・条件を保持し、無関係な変更を避ける。
+    right_speech: 事実・仮説・評価を区別し、根拠を明示する。
+    right_action: previewの差分とversionを確認してからapplyする。
+    right_livelihood: 権限、プライバシー、費用、ライセンスを守る。
+    right_effort: 発生した問題を解消し、再発を防ぎ、有効な手順を維持する。
+    right_mindfulness: 必須要件、現在の状態、未解決事項を保持する。
+    right_concentration: 必要なノードだけを取得し、検査を省略しない。
+  policy:
+    min_support: 2
+    min_evaluations: 2
+    min_branches: 2
+records:
+  m-5b22d09c5db779050ba48571:
+    kind: claim
+    faculty: effort
+    topic: 安全な部分更新
+    content:
+      summary: 対象を特定し、previewの差分とversionを確認してapplyする。
+      problem: 同名見出しを意図せず一括更新する。
+      root_cause: 更新対象の出現番号と範囲を指定していない。
+      target: 指定対象だけを更新する。
+      steps:
+      - 単一対象ならoccurrenceを指定する。
+      - previewで一致件数・差分・versionを確認する。
+      - 確認したversionでapplyする。
+  obs-ui-A:
+    kind: observation
+    scope: demo/ui
+    chat: chat-ui-A
+    effort: prevent
+    facets:
+      dhamma: 更新対象とversionを確認する。
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - UIの観測 A
+      occurrence: 1
+      digest: a8267167a12a38952415dfc87272cd8edc5819983db4cad9a9904d05fa6d08b7
+    claim: m-5b22d09c5db779050ba48571
+  obs-ui-B:
+    kind: observation
+    scope: demo/ui
+    chat: chat-ui-B
+    effort: prevent
+    facets:
+      dhamma: 更新対象とversionを確認する。
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - UIの観測 B
+      occurrence: 1
+      digest: 9adfae7408f1ba535c93de1e6796b55b460a6f6673ac6db612a25aebd03af568
+    claim: m-5b22d09c5db779050ba48571
+  eval-ui-A:
+    kind: evaluation
+    scope: demo/ui
+    claim: m-5b22d09c5db779050ba48571
+    case: case-ui-A
+    passed: true
+    required_complete: true
+    evaluator: human
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - UIの検査 A
+      occurrence: 1
+      digest: 26af994fd93b86fe5226fefa6d089cde49879744ddc503da7a6f79d0ae78712d
+  eval-ui-B:
+    kind: evaluation
+    scope: demo/ui
+    claim: m-5b22d09c5db779050ba48571
+    case: case-ui-B
+    passed: true
+    required_complete: true
+    evaluator: human
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - UIの検査 B
+      occurrence: 1
+      digest: 079b07975d0f21fa3d24ad11c62043a03f281437926804e8f847a0aa0391ca35
+  obs-agent-A:
+    kind: observation
+    scope: demo/agent
+    chat: chat-agent-A
+    effort: prevent
+    facets:
+      dhamma: 更新対象とversionを確認する。
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - Agentの観測 A
+      occurrence: 1
+      digest: 36639ef719fd90e5f0f681085d3bfbe838f7e7969d0b13de7f624e8216316d66
+    claim: m-5b22d09c5db779050ba48571
+  obs-agent-B:
+    kind: observation
+    scope: demo/agent
+    chat: chat-agent-B
+    effort: prevent
+    facets:
+      dhamma: 更新対象とversionを確認する。
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - Agentの観測 B
+      occurrence: 1
+      digest: c499ac2ebc776436566486c4e403f12bfda080d29cef14bcdd730c8c1b77bb2a
+    claim: m-5b22d09c5db779050ba48571
+  eval-agent-A:
+    kind: evaluation
+    scope: demo/agent
+    claim: m-5b22d09c5db779050ba48571
+    case: case-agent-A
+    passed: true
+    required_complete: true
+    evaluator: ai
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - Agentの検査 A
+      occurrence: 1
+      digest: 3fc2fd516987077683e64510375fd6c5759f50279d80d1eb2a004314ecab894c
+  eval-agent-B:
+    kind: evaluation
+    scope: demo/agent
+    claim: m-5b22d09c5db779050ba48571
+    case: case-agent-B
+    passed: true
+    required_complete: true
+    evaluator: ai
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - Agentの検査 B
+      occurrence: 1
+      digest: f0553a45ef639838a7a9c85f8d838a4e73770fe1609c9f1de3725d2764ad5a14
+  eval-project-A:
+    kind: evaluation
+    scope: demo
+    claim: m-5b22d09c5db779050ba48571
+    case: case-project-A
+    passed: true
+    required_complete: true
+    evaluator: automation
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - プロジェクトの検査 A
+      occurrence: 1
+      digest: 32c408faf9e664a427cd67f7795aca39e5b2a38a8a29915be3a21397c4568c25
+  eval-project-B:
+    kind: evaluation
+    scope: demo
+    claim: m-5b22d09c5db779050ba48571
+    case: case-project-B
+    passed: true
+    required_complete: true
+    evaluator: automation
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - プロジェクトの検査 B
+      occurrence: 1
+      digest: cf898c192aa0f6675cdb309e8cde112b8c06a391bbb4366ad90f3ce47911a9a1
+  concept-update:
+    kind: concept
+    scope: demo
+    claim: m-5b22d09c5db779050ba48571
+    aliases:
+    - 部分編集
+    - 限定更新
+    related: []
+    metric: 差分に指定対象以外の変更がないこと
+    review: certified
+    reviewer: demo-reviewer
+    sources:
+    - file: memory-evidence.md
+      selector:
+      - 架空の観測・評価記録
+      - 用語の確認
+      occurrence: 1
+      digest: 47ddc435df3584189777ee0a8d1ea782d36201fbb85e4a9447c4f575ccb8d4be

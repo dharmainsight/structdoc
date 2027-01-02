@@ -59,6 +59,50 @@ def main(argv=None):
         content=p.add_mutually_exclusive_group(required=True)
         content.add_argument("--content")
         content.add_argument("--content-file",help="UTF-8 file, or - for stdin")
+    from .ledger import FACULTIES, PROFILES
+    for command in ("memory-cycle", "memory-map"):
+        p=sub.add_parser(command, help="Compute recursive memory state" if command == "memory-cycle" else "Render a derived NenMap")
+        p.add_argument("file")
+        p.add_argument("--scope")
+        p.add_argument("--limit", type=int, default=64)
+        if command == "memory-cycle":
+            p.add_argument("--brief", action="store_true", help="Return counts and one next action only")
+    for command in ("memory-index", "memory-recall"):
+        recall = command == "memory-recall"
+        p=sub.add_parser(command, help="Retrieve verified claims and governance" if recall
+                         else "Discover concepts and pending experiences without raw evidence")
+        p.add_argument("file")
+        p.add_argument("scope")
+        p.add_argument("--query", default="")
+        p.add_argument("--faculty", choices=FACULTIES)
+        p.add_argument("--limit", type=int, default=12)
+        p.add_argument("--max-chars", type=int, default=12000 if recall else 6000)
+        if recall:
+            p.add_argument("--profile", choices=PROFILES, default="full")
+    p=sub.add_parser("memory-raw", help="Read an explicitly archived source fragment by experience ID")
+    p.add_argument("file")
+    p.add_argument("experience")
+    p.add_argument("--source", type=int, default=0)
+    p.add_argument("--offset", type=int, default=0)
+    p.add_argument("--max-chars", type=int, default=1200)
+    p=sub.add_parser("memory-optimize", help="Replay a fixed YAML evaluation plan without writes")
+    p.add_argument("file")
+    p.add_argument("plan")
+    p.add_argument("--expected-plan", help="Expected SHA-256 of the replay plan")
+    p=sub.add_parser("memory-inspect", help="Inspect a stable claim and its evidence")
+    p.add_argument("file")
+    p.add_argument("claim")
+    p.add_argument("--scope")
+    p.add_argument("--limit", type=int, default=24)
+    for command in ("memory-preview", "memory-apply"):
+        p=sub.add_parser(command, help="Preview or atomically append one memory event")
+        p.add_argument("file")
+        p.add_argument("--event-file", required=True, help="JSON event file, or - for stdin")
+        p.add_argument("--version", required=command == "memory-apply")
+        if command == "memory-apply":
+            p.add_argument("--expected", required=True, help="new_version from memory-preview")
+        else:
+            p.add_argument("--max-diff", type=int, default=12000)
     p=sub.add_parser("serve")
     p.add_argument("--port",type=int,default=8765)
     sub.add_parser("mcp")
@@ -82,6 +126,17 @@ def main(argv=None):
             from .mcp_server import run
             run(w)
             return 0
+        if command.startswith("memory-"):
+            from .memory import Memory
+            if command in ("memory-preview", "memory-apply"):
+                path=options.pop("event_file")
+                options["event"]=json.loads(sys.stdin.read() if path=="-" else Path(path).read_text(encoding="utf-8"))
+            result=getattr(Memory(w),command.removeprefix("memory-"))(**options)
+            if command == "memory-map":
+                sys.stdout.buffer.write(result.encode("utf-8"))
+            else:
+                print(json.dumps(result,ensure_ascii=False,indent=2 if pretty else None,separators=None if pretty else (",",":")))
+            return 0
         if command in ("preview","apply"):
             path=options.pop("content_file")
             if path is not None:
@@ -89,7 +144,7 @@ def main(argv=None):
         result=getattr(w,command)(**options)
         print(json.dumps(result,ensure_ascii=False,indent=2 if pretty else None,separators=None if pretty else (",",":")))
         return 0
-    except (ValueError,OSError,ImportError) as e:
+    except (ValueError,OSError,ImportError,TypeError,RecursionError) as e:
         print(json.dumps({"error":str(e)},ensure_ascii=False),file=sys.stderr)
         return 1
 

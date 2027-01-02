@@ -16,13 +16,22 @@ def create_http(workspace,port=0):
         return {"html": render_map(workspace.load(file), node)}
 
     operations["map"] = snapshot
+    from .memory import Memory
+    memory = Memory(workspace)
+    for name in ("cycle", "index", "recall", "inspect", "raw", "optimize", "preview", "apply"):
+        operations["memory_" + name] = getattr(memory, name)
+
+    def memory_snapshot(file, scope=None, limit=64):
+        return {"html": memory.map(file, scope, limit)}
+
+    operations["memory_map"] = memory_snapshot
 
     class Handler(BaseHTTPRequestHandler):
         def allowed(self):
             host=self.headers.get("Host","")
             return host in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}")
         def respond(self,status,value,typ="application/json"):
-            data=value if isinstance(value,bytes) else json.dumps(value,ensure_ascii=False).encode("utf-8")
+            data=value if isinstance(value,bytes) else json.dumps(value,ensure_ascii=False,separators=(",",":")).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type",typ+"; charset=utf-8")
             self.send_header("Content-Length",str(len(data)))

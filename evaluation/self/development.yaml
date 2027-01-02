@@ -1,0 +1,14 @@
+schema: structdoc.memory/v1
+project:
+  id: structdoc
+  governance:
+    right_view: 実際の開発資料に基づき正しい回答に必要な情報を取り出す。
+    right_intention: 必須の根拠と回答品質を保ち、推論の入出力を減らす。
+    right_speech: 実測と推定、開発用と最終比較用、退行と改善を区別する。
+    right_action: 元資料と既定動作を維持し、選択箇所以外を変更しない。
+    right_livelihood: 許可された開発資料のみを扱い、非公開情報を持ち出さない。
+    right_effort: 観測された失敗を次の仮説に使い、同一例で退行を検査する。
+    right_mindfulness: 設問、出典、回答、使用量、採否と制約を追跡する。
+    right_concentration: 固定した計画で候補を三つ検証し、未達なら保留する。
+records:
+  {}
