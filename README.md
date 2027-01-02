@@ -7,6 +7,17 @@ StructDoc は、文書操作エンジン **YuzuDoc** と、知識のつながり
 
 YuzuDoc で Markdown と YAML の構造を保ったまま読み書きし、NenMap で YAML に記述した項目間の関係をたどれます。すべてローカルで動作します。人間はブラウザのツリーから、エージェントはCLIまたはMCPから同じ操作を利用します。既存のファイルを正本とします。専用DBへの移行や手動の索引管理は不要です。
 
+## 記憶管理
+
+観測・原理・評価・失効を記録し、独立した根拠から有効な原理をチャット横断・プロジェクト全体へ再帰的に昇格させます。YAMLが正本で、索引・適用状態・評価傾向を毎回計算します。人間はブラウザとNenMap、AIはCLI・MCPから共通の操作を利用できます。
+
+七科三十七道品と三学に対応する運用規約、スキーマ、評価と最適化の手順は [MEMORY.md](MEMORY.md) に記載しています。架空の実例を試すには以下を実行します。
+
+```sh
+structdoc --root demo --pretty memory-cycle memory.yaml
+structdoc --root demo --pretty memory-recall memory.yaml demo/other --query '安全'
+```
+
 ## 名前の由来 / Behind the names
 
 - **YuzuDoc** の「融通（ゆうずう）」は、何ものにも妨げられず自在に通じ合うことを表す仏教語「融通無碍」に由来します。

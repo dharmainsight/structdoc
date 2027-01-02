@@ -8,6 +8,7 @@
 *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,select,input,textarea{border:1px solid var(--line);background:white;color:var(--ink);border-radius:7px}button,select{cursor:pointer;padding:7px 10px}button:hover{background:#edf3ec}button:disabled{opacity:.45;cursor:not-allowed}input,textarea{padding:9px 10px;width:100%}textarea{resize:vertical;min-height:100px;font-family:ui-monospace,Consolas,monospace;line-height:1.55}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover{background:#1a4e3e}.top{height:66px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;padding:0 28px;gap:12px}.logo{font-size:21px;font-weight:750;letter-spacing:-.035em}.mark{display:grid;place-items:center;width:30px;height:30px;background:#dcebe2;color:#296452;border-radius:8px;font-weight:bold}.top small,.muted{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);min-height:calc(100vh - 66px)}aside{border-right:1px solid var(--line);background:#fbfcf8;padding:20px 16px}main{padding:25px clamp(14px,3vw,42px);max-width:1080px;width:100%}h1,h2,h3,p{margin:0}h1{font-size:26px;margin:8px 0;letter-spacing:-.03em;overflow-wrap:anywhere}h2{font-size:15px}h3{font-size:13px}label{display:block;font-weight:650;margin-bottom:6px}.section{margin-bottom:22px}.heading-row,.toolbar,.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.heading-row{justify-content:space-between;margin-bottom:7px}.tree{margin-top:11px}.tree-item{display:flex;gap:5px;align-items:center;margin:2px 0}.tree-item button{border:none;background:transparent;padding:6px 3px;min-width:25px}.tree-item .label{flex:1;text-align:left;overflow-wrap:anywhere;padding:7px 5px}.tree-item.active{background:#deebe2;border-radius:7px}.tree-kids{margin-left:15px;border-left:1px solid var(--line);padding-left:7px}.count{font-size:11px;color:#376b55;background:#e6eee4;padding:2px 5px;border-radius:4px}.panel{background:white;border:1px solid var(--line);border-radius:10px;margin-top:18px;padding:18px;box-shadow:0 2px 8px #234a2e06}.entry{border-left:3px solid #d5e3d5;padding:10px 12px;margin:10px 0}.entry-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.entry-name{font-weight:650;overflow-wrap:anywhere}.kind{font-size:11px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;margin:8px 0 0;padding:9px 12px;background:#f6f7f3;border-radius:6px}pre.diff{background:#f4f6f6;color:#204237;max-height:320px;overflow:auto}.children{margin-left:8px}.hint{margin:8px 0;font-size:12px;color:var(--muted);line-height:1.5}.error{color:#a1362c;margin:10px 0;white-space:pre-wrap}.result{width:100%;display:block;text-align:left;margin:5px 0;padding:8px}.result strong{font-size:12px;overflow-wrap:anywhere}.result span{display:block;color:var(--muted);font:12px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}.crumb{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.spacer{flex:1}.inline-check{display:inline-flex;font-weight:400;align-items:center;gap:4px;margin:0}.inline-check input{width:auto}.success{color:var(--green);font-size:13px}.empty{padding:26px 6px;color:var(--muted)}#file{width:100%}#search-form{display:grid;gap:7px}#search-results{max-height:420px;overflow:auto}.leaf-pad{width:25px;flex:none}
 @media(max-width:720px){.layout{grid-template-columns:1fr}.top{height:54px;padding:0 16px}aside{border-right:0;border-bottom:1px solid var(--line);padding:16px}main{padding:20px 14px}.panel{padding:13px}.tree{max-height:280px;overflow:auto}h1{font-size:22px}.top small{display:none}}
 .rendered{font-size:14px;line-height:1.7;overflow-wrap:anywhere}.rendered p,.rendered ul,.rendered ol,.rendered table,.rendered blockquote{margin:8px 0}.rendered table{border-collapse:collapse;max-width:100%}.rendered td,.rendered th{border:1px solid var(--line);padding:5px 8px}.rendered img{max-width:100%}.rendered blockquote{padding-left:10px;border-left:3px solid var(--line);color:var(--muted)}.rendered code{background:#f0f2ec;padding:1px 2px}.rendered pre code{background:transparent}.rendered a{color:var(--green)}
+.memory-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.memory-result{padding:10px 0;border-top:1px solid var(--line)}.memory-result button{margin-top:5px}.memory-record{margin-top:16px}.memory-record summary{font-weight:650;cursor:pointer}.memory-record textarea{margin-top:8px}.memory-state{display:inline-block;font-size:12px;padding:3px 6px;border-radius:5px;background:#e6eee4;margin-right:6px}.memory-state.blocked{background:#f5e6d9;color:#794a27}@media(max-width:540px){.memory-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -29,6 +30,21 @@
 <div class="toolbar"><span id="match" class="muted"></span><div class="spacer"></div><label for="depth" style="margin:0">読み込み深さ</label><select id="depth"><option value="0">0 · 選択ノード</option><option value="1">1 · 直下</option><option value="2">2 · 2階層</option><option value="-1">全階層（上限あり）</option></select></div>
 <div class="error" id="error" role="alert"></div>
 <section class="panel"><div class="heading-row"><h2>内容</h2><span id="budget" class="muted"></span></div><div id="content"><div class="empty">左のツリーから項目を選択してください。</div></div></section>
+<section class="panel" id="memory-panel" hidden>
+<div class="heading-row"><h2>記憶管理</h2><button id="memory-map">NenMap を開く ↗</button></div>
+<div class="memory-controls">
+  <div><label for="memory-scope">適用範囲</label><input id="memory-scope" placeholder="project/module"></div>
+  <div><label for="memory-query">検索語</label><input id="memory-query" placeholder="原理・問題・手順"></div>
+</div>
+<div class="toolbar"><button class="primary" id="memory-recall">必要な記憶を取得</button><button id="memory-cycle">評価・改善状況</button><span id="memory-status" class="muted" role="status"></span></div>
+<div id="memory-results" aria-live="polite"></div>
+<details class="memory-record"><summary>観測・評価・失効を記録</summary>
+<div class="toolbar" style="margin-top:10px"><label for="memory-kind" style="margin:0">種類</label><select id="memory-kind"><option value="observation">観測</option><option value="evaluation">評価</option><option value="decision">失効・復帰</option></select><button id="memory-example">入力例を表示</button></div>
+<p class="hint">根拠のファイル・セレクターを指定します。実際の観測と評価だけを記録してください。</p>
+<label for="memory-event">記録イベント（JSON）</label><textarea id="memory-event" spellcheck="false"></textarea>
+<div class="toolbar" style="margin-top:8px"><button id="memory-preview">差分を確認</button><button id="memory-apply" class="primary" disabled>記録を適用</button></div><pre id="memory-diff" class="diff" hidden></pre>
+</details>
+</section>
 <section class="panel" id="edit-panel" hidden><div class="heading-row"><h2>更新</h2><select id="operation" aria-label="操作"><option value="replace">置換</option><option value="append">追記</option><option value="prepend">先頭に追加</option></select></div>
 <div id="edit-hint" class="hint"></div><button id="load-source" hidden style="margin-bottom:8px">編集用ソースを読み込む</button><textarea id="edit" aria-label="更新する内容" spellcheck="false"></textarea>
 <div class="toolbar" style="margin-top:10px"><button id="preview">差分を確認</button><button class="primary" id="apply" disabled>変更を適用</button><span class="success" id="status"></span></div><pre class="diff" id="diff" hidden></pre>
@@ -41,6 +57,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const key=p=>JSON.stringify(p);
 let file="",selected=[],version=null,format="",preview=null,currentRead=0,expanded=new Set();
+let memoryPreview=null,memoryRequest=0;
 const api=async(name,args={})=>{
  const res=await fetch("/api/"+name,{method:"POST",headers:{"Content-Type":"application/json","X-Structdoc-Token":token},body:JSON.stringify(args)});
  const body=await res.json();if(!res.ok)throw Error(body.error||res.status);return body;
@@ -99,7 +116,22 @@ async function selectPath(path){
  $("edit-hint").textContent=(r.match_count>1?"同じパスの "+r.match_count+" 件すべてに適用します。 ":"")+hint;
  }catch(e){if(request===currentRead)fail(e)}
 }
-async function openFile(f){file=f;selected=[];expanded.clear();clearPreview();$("error").textContent="";if(!file){$("tree").replaceChildren();return}await populateTree($("tree"));await selectPath([])}
+async function openFile(f){
+ file=f;selected=[];expanded.clear();clearPreview();clearMemoryPreview();memoryRequest++;
+ $("memory-panel").hidden=true;$("memory-results").replaceChildren();$("memory-status").textContent="";
+ $("memory-event").value="";$("error").textContent="";
+ if(!file){$("tree").replaceChildren();return}
+ await populateTree($("tree"));await selectPath([]);
+ if(f!==file||format!=="yaml")return;
+ try{
+   const schema=await api("read",{file:f,selector:["schema"],depth:0,max_chars:100});
+   if(f!==file||schema.nodes[0]?.content?.trim().replace(/^['"]|['"]$/g,"")!=="structdoc.memory/v1")return;
+   $("memory-panel").hidden=false;$("memory-scope").value="";$("memory-query").value="";
+   const d=await api("memory_cycle",{file:f,limit:1});
+   if(f!==file)return;
+   $("memory-scope").value=d.project;
+ }catch(e){if(f===file&&!$("memory-panel").hidden)fail(e)}
+}
 async function refresh(){
  const r=await api("files");const old=file;
  $("file").replaceChildren(el("option","ファイルを選択"));
@@ -119,6 +151,91 @@ $("map").onclick=async()=>{
   tab.location.replace(url);
   setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(e){tab.close();fail(e)}
+};
+function clearMemoryPreview(){
+ memoryPreview=null;$("memory-apply").disabled=true;$("memory-diff").hidden=true;
+}
+function memoryRow(title,body,status=null,inspect=null){
+ const row=el("div",undefined,"memory-result");
+ if(status){row.append(el("span",status,"memory-state"+(status==="active"?"":" blocked")))}
+ row.append(el("strong",title));
+ if(body)row.append(el("pre",typeof body==="string"?body:JSON.stringify(body,null,2)));
+ if(inspect){const b=el("button","根拠・評価を確認");b.onclick=inspect;row.append(b)}
+ $("memory-results").append(row);
+}
+async function inspectMemory(claim,scope){
+ const f=file,request=++memoryRequest;
+ try{
+   const result=await api("memory_inspect",{file:f,claim,scope});
+   if(f!==file||request!==memoryRequest)return;
+   $("memory-results").replaceChildren();memoryRow(result.claim.topic,result);
+   $("memory-status").textContent=result.truncated?"取得上限あり":"根拠・評価";
+ }catch(e){fail(e)}
+}
+$("memory-recall").onclick=async()=>{
+ const f=file,request=++memoryRequest;
+ try{
+   const d=await api("memory_recall",{file:f,scope:$("memory-scope").value,query:$("memory-query").value});
+   if(f!==file||request!==memoryRequest)return;
+   $("memory-results").replaceChildren();
+   memoryRow("プロジェクト方針",d.governance);
+   for(const m of d.memories)memoryRow(m.topic+" · "+m.scope,m.content,"active",()=>inspectMemory(m.id,m.scope));
+   for(const b of d.blocked)memoryRow(b.topic,b.candidates,"保留");
+   $("memory-status").textContent=d.memories.length+" 件取得 · "+d.blocked.length+" 件保留"+(d.truncated?" · 取得上限あり":"");
+ }catch(e){fail(e)}
+};
+$("memory-cycle").onclick=async()=>{
+ const f=file,request=++memoryRequest;
+ try{
+   const d=await api("memory_cycle",{file:f});
+   if(f!==file||request!==memoryRequest)return;
+   $("memory-results").replaceChildren();
+   memoryRow("評価・最適化",{counts:d.counts,measurements:d.measurements,evaluators:d.evaluators,optimization:d.optimization,trends:d.trends});
+   for(const b of d.bindings)memoryRow(b.topic+" · "+b.scope,
+       {id:b.id,support:b.support,passed:b.passed,failed:b.failed,reasons:b.reasons,cost:b.cost},
+       b.status,()=>inspectMemory(b.id,b.scope));
+   $("memory-status").textContent=d.truncated?"取得上限あり":"評価状態を再計算しました";
+ }catch(e){fail(e)}
+};
+$("memory-map").onclick=async()=>{
+ const tab=window.open("about:blank","_blank");if(!tab)return fail(Error("新しいタブを許可してください。"));
+ tab.opener=null;
+ try{
+   const d=await api("memory_map",{file});
+   const url=URL.createObjectURL(new Blob([d.html],{type:"text/html;charset=utf-8"}));
+   tab.location.replace(url);setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){tab.close();fail(e)}
+};
+$("memory-example").onclick=()=>{
+ const kind=$("memory-kind").value,scope=$("memory-scope").value;
+ const sources=[{file:"evidence.md",selector:["根拠"]}];
+ const sample=kind==="observation"?{id:"obs-001",kind,scope,chat:"chat-001",faculty:"effort",topic:"更新",content:{summary:""},facets:{body:""},effort:"prevent",sources}:
+     kind==="evaluation"?{id:"eval-001",kind,scope,claim:"m-...",case:"case-001",passed:false,required_complete:false,sources}:
+     {id:"decision-001",kind,scope,claim:"m-...",action:"retire",reason:""};
+ $("memory-event").value=JSON.stringify(sample,null,2);clearMemoryPreview();
+};
+$("memory-event").oninput=clearMemoryPreview;
+$("memory-preview").onclick=async()=>{
+ clearMemoryPreview();
+ const f=file,raw=$("memory-event").value;
+ try{
+   const event=JSON.parse(raw),p=await api("memory_preview",{file:f,event});
+   if(f!==file||raw!==$("memory-event").value)return;
+   memoryPreview={file:f,event,raw,p};$("memory-diff").textContent=p.diff||"変更なし";
+   $("memory-diff").hidden=false;$("memory-apply").disabled=!p.changed||p.truncated;
+   $("memory-status").textContent=p.truncated?"差分上限あり":"差分を確認";
+ }catch(e){fail(e)}
+};
+$("memory-apply").onclick=async()=>{
+ const snapshot=memoryPreview;
+ if(!snapshot||snapshot.file!==file||snapshot.raw!==$("memory-event").value)return;
+ $("memory-apply").disabled=true;
+ try{
+   const d=await api("memory_apply",{file:snapshot.file,event:snapshot.event,version:snapshot.p.version,expected:snapshot.p.new_version});
+   if(snapshot.file!==file)return;
+   clearMemoryPreview();$("memory-status").textContent="記録しました: "+d.claim;
+   await populateTree($("tree"));await selectPath(["records"]);$("memory-cycle").click();
+ }catch(e){clearMemoryPreview();fail(e)}
 };
 $("file").onchange=()=>openFile($("file").value).catch(fail);
 $("refresh").onclick=()=>refresh().catch(fail);

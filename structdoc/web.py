@@ -16,6 +16,15 @@ def create_http(workspace,port=0):
         return {"html": render_map(workspace.load(file), node)}
 
     operations["map"] = snapshot
+    from .memory import Memory
+    memory = Memory(workspace)
+    for name in ("cycle", "recall", "inspect", "preview", "apply"):
+        operations["memory_" + name] = getattr(memory, name)
+
+    def memory_snapshot(file, scope=None, limit=64):
+        return {"html": memory.map(file, scope, limit)}
+
+    operations["memory_map"] = memory_snapshot
 
     class Handler(BaseHTTPRequestHandler):
         def allowed(self):

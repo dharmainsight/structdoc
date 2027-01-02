@@ -59,6 +59,28 @@ class TestHTTP(unittest.TestCase):
         self.assertNotIn("__MAP_DATA__", html)
         self.assertIn("example", html)
 
+    def test_memory_http_cycle_preview_apply_and_map(self):
+        template=Path(__file__).resolve().parents[1] / "demo" / "memory-template.yaml"
+        (self.root / "memory.yaml").write_bytes(template.read_bytes())
+        event={"id":"obs-1","kind":"observation","scope":"demo","chat":"chat-1",
+               "faculty":"effort","topic":"updates","content":{"summary":"Preview carefully"},
+               "sources":[{"file":"a.md","selector":["A"],"occurrence":1}]}
+        args={"file":"memory.yaml","event":event}
+        p=self.call("memory_preview",args)
+        args.update(version=p["version"],expected=p["new_version"])
+        with self.assertRaises(HTTPError) as e:
+            self.call("memory_apply",args,token="bad")
+        self.assertEqual(e.exception.code,403)
+        written=self.call("memory_apply",args)
+        self.assertEqual(written["claim"],p["claim"])
+        self.assertEqual(self.call("memory_cycle",{"file":"memory.yaml"})["counts"],{"candidate":1})
+        result=self.call("memory_recall",{"file":"memory.yaml","scope":"demo"})
+        self.assertEqual(len(result["blocked"]),1)
+        self.assertIn(written["claim"],self.call("memory_map",{"file":"memory.yaml"})["html"])
+        with self.assertRaises(HTTPError) as e:
+            self.call("memory_apply",args)
+        self.assertEqual(e.exception.code,409)
+
     def test_request_token(self):
         with self.assertRaises(HTTPError) as e:
             self.call("files",{},token="bad")

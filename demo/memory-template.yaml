@@ -1,0 +1,18 @@
+schema: structdoc.memory/v1
+project:
+  id: demo
+  governance:
+    right_view: 構造化された文書から必要な情報を取得し、指定範囲だけを更新する。
+    right_intention: 利用者の目的・条件を保持し、無関係な変更を避ける。
+    right_speech: 事実・仮説・評価を区別し、根拠を明示する。
+    right_action: previewの差分とversionを確認してからapplyする。
+    right_livelihood: 権限、プライバシー、費用、ライセンスを守る。
+    right_effort: 発生した問題を解消し、再発を防ぎ、有効な手順を維持する。
+    right_mindfulness: 必須要件、現在の状態、未解決事項を保持する。
+    right_concentration: 必要なノードだけを取得し、検査を省略しない。
+  policy:
+    min_support: 2
+    min_evaluations: 2
+    min_branches: 2
+records:
+  {}
