@@ -209,6 +209,8 @@ python -m unittest discover -s tests -v
 
 構造取得、深さ指定、同名見出しの一括置換、子見出しの保持、YAMLのスカラーと子ツリーの置換、CRLF・コメントの保持、競合検知、検索、出力制限、HTTP経由の操作を検証するテストを同梱しています。
 
+[StructDoc 自身を使った開発実験](evaluation/self/README.md) では、3種類の取得方法を試し、ローカルモデルの実際の入出力トークンと根拠付き正解数を比較しました。実験用のコードと記録の再構成手順は通常の機能から分けています。
+
 ## 七科三十七道品のサンプル
 
 [公開ページ](https://www.teebusinessinsights.com/bodhipakkhiya-dhamma.html#term-map)の135項目を、因果21本、親子149本、主客8本、索引40組で結びました。五根と五力の下には、それぞれの働きがどこに現れるかを親子の線で示しました（[相応部48.8](https://suttacentral.net/sn48.8)、[増支部5.15](https://suttacentral.net/an5.15)）。四預流支には、[相応部55.5](https://suttacentral.net/sn55.5)にある親近善士・聴聞正法・如理作意・法随法行を置きました。四不壊浄の下には、[相応部55.1](https://suttacentral.net/sn55.1)で預流者が備えると説かれた四つを置きました。demo/dhamma.yaml では四聖諦から始まります。demo/bodhipakkhiya/terms.yaml をNenMapで開くと、八正道から正思惟の三つの枝をたどれます。labels.json の列は英語、韓国語、繁体字、スペイン語、ポルトガル語、パーリ語、サンスクリット語のデーヴァナーガリー表記とローマ字表記です。
